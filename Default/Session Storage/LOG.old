@@ -1,0 +1,47 @@
+2025/10/31-21:09:46.882 f1c Reusing MANIFEST C:\Users\usuario\Documents\2\Default\Session Storage/MANIFEST-000001
+2025/10/31-21:09:46.883 f1c Recovering log #379
+2025/10/31-21:09:46.885 f1c Level-0 table #382: started
+2025/10/31-21:09:46.894 f1c Level-0 table #382: 47299 bytes OK
+2025/10/31-21:09:46.904 f1c Delete type=0 #379
+2025/10/31-21:20:21.359 2338 Level-0 table #385: started
+2025/10/31-21:20:21.367 2338 Level-0 table #385: 47299 bytes OK
+2025/10/31-21:20:21.375 2338 Delete type=0 #383
+2025/10/31-21:20:21.377 2338 Compacting 4@0 + 1@1 files
+2025/10/31-21:20:21.392 2338 Generated table #386@0: 524 keys, 151333 bytes
+2025/10/31-21:20:21.393 2338 Compacted 4@0 + 1@1 files => 151333 bytes
+2025/10/31-21:20:21.394 2338 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/31-21:20:21.395 2338 Delete type=2 #375
+2025/10/31-21:20:21.395 2338 Delete type=2 #377
+2025/10/31-21:20:21.396 2338 Delete type=2 #380
+2025/10/31-21:20:21.396 2338 Delete type=2 #382
+2025/10/31-21:20:21.396 2338 Delete type=2 #385
+2025/10/31-21:30:44.506 2338 Level-0 table #388: started
+2025/10/31-21:30:44.514 2338 Level-0 table #388: 47145 bytes OK
+2025/10/31-21:30:44.517 2338 Delete type=0 #384
+2025/10/31-21:38:41.264 f1c Level-0 table #390: started
+2025/10/31-21:38:41.270 f1c Level-0 table #390: 47128 bytes OK
+2025/10/31-21:38:41.273 f1c Delete type=0 #387
+2025/10/31-21:52:20.993 2338 Level-0 table #392: started
+2025/10/31-21:52:21.002 2338 Level-0 table #392: 47145 bytes OK
+2025/10/31-21:52:21.005 2338 Delete type=0 #389
+2025/10/31-22:09:36.548 2338 Level-0 table #394: started
+2025/10/31-22:09:36.556 2338 Level-0 table #394: 47145 bytes OK
+2025/10/31-22:09:36.561 2338 Delete type=0 #391
+2025/10/31-22:09:36.565 2338 Compacting 4@0 + 1@1 files
+2025/10/31-22:09:36.584 2338 Generated table #395@0: 524 keys, 151333 bytes
+2025/10/31-22:09:36.584 2338 Compacted 4@0 + 1@1 files => 151333 bytes
+2025/10/31-22:09:36.585 2338 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/31-22:09:36.587 2338 Delete type=2 #386
+2025/10/31-22:09:36.587 2338 Delete type=2 #388
+2025/10/31-22:09:36.587 2338 Delete type=2 #390
+2025/10/31-22:09:36.587 2338 Delete type=2 #392
+2025/10/31-22:09:36.588 2338 Delete type=2 #394
+2025/10/31-22:32:42.987 2338 Level-0 table #397: started
+2025/10/31-22:32:42.996 2338 Level-0 table #397: 47145 bytes OK
+2025/10/31-22:32:42.999 2338 Delete type=0 #393
+2025/10/31-22:56:14.868 2338 Level-0 table #399: started
+2025/10/31-22:56:14.884 2338 Level-0 table #399: 47145 bytes OK
+2025/10/31-22:56:14.887 2338 Delete type=0 #396
+2025/10/31-23:01:30.345 2338 Level-0 table #401: started
+2025/10/31-23:01:30.355 2338 Level-0 table #401: 47090 bytes OK
+2025/10/31-23:01:30.357 2338 Delete type=0 #398

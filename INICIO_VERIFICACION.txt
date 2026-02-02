@@ -1,0 +1,312 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║           🎯 GUÍA DE VERIFICACIÓN - Ejecuta ahora para comprobar           ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+
+⏱️  CRONOGRAMA: QUÉ VER EN CADA MOMENTO
+═════════════════════════════════════════════════════════════════════════════
+
+
+▸ SEGUNDO 0-5: Preparación
+─────────────────────────
+En tu ventana de bot (python run_bot.py) verás:
+
+  [MONITOR] ✅ Real-time monitoring started with ASSET CYCLING
+  [MONITOR] 🎯 Top 10 high-payout assets detected:
+           1. USD/BRL: 95% payout
+           2. USD/BDT: 95% payout
+           ...
+  
+  ✓ Esto significa: Sistema listo
+
+
+▸ SEGUNDO 10-15: Primer Cambio de Activo
+─────────────────────────────────────────
+Verás (busca en logs con: Get-Content bot_output.log | Select-String "CYCLE"):
+
+  [CYCLE 1] ➡️ Switching to: USD/BRL
+  [CHANGE-ASSET] Initiating change to USD/BRL...
+  [CHANGE-ASSET] [1/5] Abriendo selector de activos...
+  [CHANGE-ASSET] ✓ Click exitoso
+  [CHANGE-ASSET] ✓ Término escrito: 'USD/BRL'
+  [CHANGE-ASSET] ✓ Cambio confirmado: USD/BRL
+  
+  ✓ Esto significa: Asset cycling funciona ✅
+
+
+▸ SEGUNDO 15-25: Esperando WebSocket Data
+──────────────────────────────────────────
+Verás (busca: "[WS-TICKER]"):
+
+  ✅ [WS-TICKER] Asset: USDBRL_otc, Price: 5.23456
+  ✅ [PRICE] USD/BRL (OTC): 5.23456
+  ✅ [WS-DATA] USD/BRL (OTC): 50 candles @ 5.23456
+  
+  ✓ Esto significa: WebSocket funciona ✅
+
+
+▸ SEGUNDO 25-35: Análisis y Generación de Señal
+───────────────────────────────────────────────
+Verás (busca: "[CALLBACK]" o "Signal detected"):
+
+  [ANALYSIS] 🔍 Analyzing USD/BRL at price 5.23456...
+  [ANALYSIS] Got 50 candles for USD/BRL
+  [CALLBACK] 🔔 Candle closed callback triggered for USD/BRL
+  [CALLBACK] Checking payout: USD/BRL = 95%
+  [CALLBACK] ✓ Payout OK: 95% >= 80%
+  [CALLBACK] Dataframe from callback: True (len=50)
+  [CALLBACK] ✓ Analyzing USD/BRL with 50 candles
+  [CALLBACK] Calculating indicators...
+  [CALLBACK] ✓ Indicators: RSI=25, MACD=crossed
+  [CALLBACK] Generating signal (OTC=True)...
+  [SIGNAL-GEN] OTC market for USD/BRL: ADX=22.5
+  [SIGNAL-GEN]     USD/BRL: Ranging market (ADX < 25). Trying REVERSAL...
+  [SIGNAL-GEN] ✓ OTC signal found: UP confidence=0.75
+  ✅ [REAL-TIME] Signal detected for USD/BRL: UP (75%) - Priority: HIGH
+  
+  ✓ Esto significa: SEÑAL GENERADA ✅ (ÉXITO!)
+
+
+▸ SEGUNDO 40-70: Repetición de Ciclos
+───────────────────────────────────────
+Verás múltiples ciclos:
+
+  [CYCLE 2] ➡️ Switching to: USD/BDT
+  [CHANGE-ASSET] Cambio confirmado: USD/BDT
+  ✅ [WS-TICKER] Asset: USDBDT_otc, Price: 109.456
+  ✅ [REAL-TIME] Signal detected for USD/BDT: DOWN (68%) - Priority: MEDIUM
+  
+  [CYCLE 3] ➡️ Switching to: NZD/CAD
+  [CHANGE-ASSET] Cambio confirmado: NZD/CAD
+  ✅ [WS-TICKER] Asset: NZDCAD_otc, Price: 0.82839
+  ✅ [REAL-TIME] Signal detected for NZD/CAD: UP (82%) - Priority: HIGH
+  
+  ✓ Esto significa: Sistema en modo OPERATIVO ✅
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+
+🎯 COMANDOS PARA MONITOREAR
+═════════════════════════════════════════════════════════════════════════════
+
+COMANDO 1: Ver TODOS los eventos importantes
+─────────────────────────────────────────────
+
+  Get-Content bot_output.log -Wait | Select-String "[CYCLE]|[CALLBACK]|Signal detected"
+
+Verás:
+  [CYCLE 1] ➡️ Switching to: USD/BRL
+  [CALLBACK] 🔔 Candle closed callback triggered for USD/BRL
+  ✅ [REAL-TIME] Signal detected for USD/BRL: UP (75%)
+  [CYCLE 2] ➡️ Switching to: USD/BDT
+  [CALLBACK] 🔔 Candle closed callback triggered for USD/BDT
+  ✅ [REAL-TIME] Signal detected for USD/BDT: DOWN (68%)
+
+
+COMANDO 2: Ver SOLO señales generadas
+──────────────────────────────────────
+
+  Get-Content bot_output.log -Wait | Select-String "Signal detected"
+
+Verás:
+  ✅ [REAL-TIME] Signal detected for USD/BRL: UP (75%)
+  ✅ [REAL-TIME] Signal detected for USD/BDT: DOWN (68%)
+  ✅ [REAL-TIME] Signal detected for NZD/CAD: UP (82%)
+
+
+COMANDO 3: Contar cuántas señales se generaron
+───────────────────────────────────────────────
+
+  (Get-Content bot_output.log | Select-String "Signal detected").Count
+
+Verás un número:
+  - Si es 0 → Problema
+  - Si es 1-10 → Bot acaba de empezar (espera 5 min)
+  - Si es 10+ → ✅ Todo funciona perfecto
+
+
+COMANDO 4: Ver estado actual del bot
+─────────────────────────────────────
+
+  Invoke-WebRequest -Uri "http://localhost:5000/api/status" | ConvertFrom-Json | ConvertTo-Json
+
+Verás (parcial):
+  {
+    "bot_status": {
+      "estado_del_bot": "EJECUTANDO",
+      "conexion_a_db": "CONECTADO",
+      "conexion_broker": "CONECTADO",
+      "activos_monitoreados": 10,
+      "tiempo_activo": "0h 5m",
+      "senales_detectadas": 8
+    }
+  }
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+
+✅ CHECKLIST DE VERIFICACIÓN
+═════════════════════════════════════════════════════════════════════════════
+
+Verifica esto en orden:
+
+□ Chrome está abierto en puerto 9222
+  → Comando: (Test-NetConnection -ComputerName localhost -Port 9222).TcpTestSucceeded
+  → Debe devolver: True
+
+□ Python bot está ejecutando
+  → Comando: (Get-Process python).Count
+  → Debe devolver: 1 o más
+
+□ Archivo bot_output.log existe y se actualiza
+  → Comando: Get-Item bot_output.log | Select -ExpandProperty LastWriteTime
+  → Debe ser hace pocos segundos
+
+□ Se ven [CYCLE] en logs
+  → Comando: Get-Content bot_output.log | Select-String "[CYCLE]" | Measure-Object -Line
+  → Debe devolver > 5
+
+□ Se ven [CALLBACK] en logs
+  → Comando: Get-Content bot_output.log | Select-String "[CALLBACK]" | Measure-Object -Line
+  → Debe devolver > 2
+
+□ Se ven "Signal detected" en logs
+  → Comando: Get-Content bot_output.log | Select-String "Signal detected" | Measure-Object -Line
+  → Debe devolver > 1
+
+□ Dashboard responde
+  → Comando: (Invoke-WebRequest -Uri "http://localhost:5000" -TimeoutSec 2).StatusCode
+  → Debe devolver: 200
+
+□ API status devuelve datos
+  → Comando: (Invoke-WebRequest -Uri "http://localhost:5000/api/status").StatusCode
+  → Debe devolver: 200
+
+□ Dashboard muestra estado real (no DESCONOCIDO)
+  → Abre: http://localhost:5000 en navegador
+  → Verifica: Estado del Bot = EJECUTANDO (no DESCONOCIDO)
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+
+🚨 SI ALGO NO APARECE
+═════════════════════════════════════════════════════════════════════════════
+
+❌ NO VES [CYCLE]
+   → Asset cycling no funciona
+   → Posible causa: real_time_monitor no inició
+   → Acción: Reinicia bot, espera 30 segundos
+
+❌ SÍ VES [CYCLE] PERO NO [CALLBACK]
+   → Asset cycling funciona pero callback no se ejecuta
+   → Posible causa: real_time_monitor sin conectar callback
+   → Acción: Verifica main.py línea 150: self.real_time_monitor.on_candle_closed = self._on_candle_closed
+
+❌ SÍ VES [CALLBACK] PERO NO "Signal detected"
+   → Callback ejecuta pero signal_generator retorna None
+   → Posible causa: Indicadores fallan o condiciones muy estrictas
+   → Acción: Busca "[SIGNAL-GEN]" en logs para ver qué sale
+
+❌ DASHBOARD MUESTRA "DESCONOCIDO"
+   → update_bot_status() no funciona
+   → Posible causa: bot_instance sin atributos necesarios
+   → Acción: Verifica web_interface.py línea 432 y 446
+
+❌ PESTAÑAS SIGUEN ACUMULÁNDOSE
+   → _close_unused_tabs() no funciona
+   → Posible causa: broker_capture.py línea 1550 no se ejecuta
+   → Acción: Verifica que real_time_monitor.start() se ejecute
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+
+📊 EJEMPLO DE SALIDA CORRECTA
+═════════════════════════════════════════════════════════════════════════════
+
+Cuando todo funciona, debería verse así en los logs:
+
+─────────────────────────────────────────────────────────────────────────────
+2025-10-26 07:15:30 - INFO - [CYCLE 1] ➡️ Switching to: USD/BRL
+2025-10-26 07:15:31 - INFO - [CHANGE-ASSET] ✓ Cambio confirmado: USD/BRL
+2025-10-26 07:15:32 - INFO - ✅ [WS-TICKER] Asset: USDBRL_otc, Price: 5.23456
+2025-10-26 07:15:33 - INFO - ✅ [WS-DATA] USD/BRL (OTC): 50 candles @ 5.23456
+2025-10-26 07:15:34 - INFO - [CALLBACK] 🔔 Candle closed callback triggered
+2025-10-26 07:15:34 - INFO - [CALLBACK] Checking payout: USD/BRL = 95%
+2025-10-26 07:15:34 - INFO - [CALLBACK] ✓ Payout OK: 95% >= 80%
+2025-10-26 07:15:34 - INFO - [CALLBACK] Dataframe from callback: True (len=50)
+2025-10-26 07:15:34 - INFO - [CALLBACK] Calculating indicators...
+2025-10-26 07:15:34 - INFO - [SIGNAL-GEN] OTC market: ADX=22.5
+2025-10-26 07:15:34 - INFO - [SIGNAL-GEN] ✓ OTC signal found: UP (confidence=0.75)
+2025-10-26 07:15:34 - INFO - ✅ [REAL-TIME] Signal detected: USD/BRL UP (75%)
+
+2025-10-26 07:15:45 - INFO - [CYCLE 2] ➡️ Switching to: USD/BDT
+2025-10-26 07:15:46 - INFO - [CHANGE-ASSET] ✓ Cambio confirmado: USD/BDT
+2025-10-26 07:15:47 - INFO - ✅ [WS-TICKER] Asset: USDBDT_otc, Price: 109.456
+2025-10-26 07:15:48 - INFO - [CALLBACK] 🔔 Candle closed callback triggered
+...
+2025-10-26 07:15:48 - INFO - ✅ [REAL-TIME] Signal detected: USD/BDT DOWN (68%)
+─────────────────────────────────────────────────────────────────────────────
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+
+🎉 CUANDO TODO FUNCIONA
+═════════════════════════════════════════════════════════════════════════════
+
+Verás esto:
+
+✅ Logs mostrando ciclos de activos ............................ [CYCLE 1, 2, 3...]
+✅ Logs mostrando cambios confirmados ......................... [CHANGE-ASSET ✓]
+✅ Logs mostrando datos WebSocket ............................... [WS-TICKER]
+✅ Logs mostrando callbacks ejecutándose ....................... [CALLBACK]
+✅ Logs mostrando generación de señales ........................ [SIGNAL-GEN]
+✅ Logs mostrando señales finales .............................. Signal detected
+✅ Dashboard: ESTADO DEL BOT = EJECUTANDO (no DESCONOCIDO)
+✅ Dashboard: CONEXIÓN A DB = CONECTADO (no DESCONOCIDO)
+✅ Dashboard: ACTIVOS MONITOREADOS = 10 (no 0)
+✅ Dashboard: TIEMPO ACTIVO = tiempo real (no 0h 4m)
+✅ Chrome: Solo 1 pestaña abierta (no 15+)
+✅ Señales cada 30-60 segundos en logs
+✅ API /api/status respondiendo con datos correctos
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+
+🚀 PRÓXIMA ACCIÓN
+═════════════════════════════════════════════════════════════════════════════
+
+1. Cierra todo (Chrome, Python, ventanas)
+2. Abre esta serie de comandos en orden:
+
+   TERMINAL 1:
+   chrome.exe --remote-debugging-port=9222 https://qxbroker.com/es/demo-trade
+
+   TERMINAL 2:
+   python run_bot.py
+
+   TERMINAL 3:
+   Get-Content bot_output.log -Wait | Select-String "[CYCLE]|[CALLBACK]|Signal"
+
+3. Observa los logs
+4. Espera 60 segundos para ver señales
+5. Abre http://localhost:5000 en navegador
+6. Verifica que todo muestre datos correctos
+
+¡Listo!
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+Creado: 2025-10-26
+Versión: Verification v1.0
+Propósito: Verificar que todos los arreglos funcionan
+
+═════════════════════════════════════════════════════════════════════════════

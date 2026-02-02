@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARGENTUM Dashboard | Professional Analytics</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00d4ff;
+            --primary-dark: #0099cc;
+            --success: #00ff88;
+            --danger: #ff6b6b;
+            --warning: #ffa500;
+            --dark: #0f1419;
+            --darker: #0a0e12;
+            --light: #1a1f26;
+            --lighter: #242d37;
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 100%);
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(10, 14, 18, 0.95) !important;
+            border-bottom: 2px solid rgba(0, 212, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, #00ffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Main Container */
+        .main-container {
+            padding: 2rem 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Cards */
+        .stat-card {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(0, 255, 136, 0.05) 100%);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(0, 212, 255, 0.5);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #a0a0a0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* KPI Grid */
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Signals Table */
+        .signals-container {
+            background: linear-gradient(135deg, rgba(36, 45, 55, 0.8) 0%, rgba(26, 31, 38, 0.8) 100%);
+            border: 1px solid rgba(0, 212, 255, 0.15);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .signals-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .signals-table thead {
+            background: rgba(0, 212, 255, 0.1);
+            border-bottom: 2px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .signals-table th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .signals-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .signals-table tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        .signals-table tbody tr:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        /* Signal Badges */
+        .badge-call {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .badge-put {
+            background: rgba(255, 107, 107, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .badge-win {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--success);
+        }
+
+        .badge-loss {
+            background: rgba(255, 107, 107, 0.2);
+            color: var(--danger);
+        }
+
+        .badge-draw {
+            background: rgba(255, 165, 0, 0.2);
+            color: var(--warning);
+        }
+
+        /* Confidence Bar */
+        .confidence-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            height: 6px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--success) 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* Charts Section */
+        .chart-container {
+            background: linear-gradient(135deg, rgba(36, 45, 55, 0.8) 0%, rgba(26, 31, 38, 0.8) 100%);
+            border: 1px solid rgba(0, 212, 255, 0.15);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Performance Metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .metric-item {
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.15);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: #a0a0a0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Status Indicator */
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        .status-online {
+            background-color: var(--success);
+        }
+
+        .status-offline {
+            background-color: var(--danger);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+
+            .kpi-container {
+                grid-template-columns: 1fr;
+            }
+
+            .signals-table {
+                font-size: 0.9rem;
+            }
+
+            .signals-table th,
+            .signals-table td {
+                padding: 0.75rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card {
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        .stat-card:nth-child(n) {
+            animation-delay: calc(0.1s * var(--order));
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 212, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 212, 255, 0.5);
+        }
+
+        /* Loading Animation */
+        .skeleton {
+            background: linear-gradient(90deg, rgba(0, 212, 255, 0.1), rgba(0, 212, 255, 0.2), rgba(0, 212, 255, 0.1));
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 4px;
+            height: 20px;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Alert */
+        .alert-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        .alert {
+            border: 1px solid;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        .alert-success {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .alert-error {
+            background: rgba(255, 107, 107, 0.1);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .alert-warning {
+            background: rgba(255, 165, 0, 0.1);
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-robot"></i> Trading Bot
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <span class="status-indicator status-online"></span>
+                    <span id="status-text">Bot Online</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- KPI Cards -->
+        <div class="kpi-container">
+            <div class="stat-card" style="--order: 1;">
+                <div class="stat-label"><i class="bi bi-graph-up"></i> Total Signals</div>
+                <div class="stat-value" id="total-signals">0</div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: 75%"></div>
+                </div>
+            </div>
+
+            <div class="stat-card" style="--order: 2;">
+                <div class="stat-label"><i class="bi bi-percent"></i> Win Rate</div>
+                <div class="stat-value" id="win-rate">0%</div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <div class="stat-card" style="--order: 3;">
+                <div class="stat-label"><i class="bi bi-cash-coin"></i> Total Profit</div>
+                <div class="stat-value" id="total-profit">$0.00</div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: 65%"></div>
+                </div>
+            </div>
+
+            <div class="stat-card" style="--order: 4;">
+                <div class="stat-label"><i class="bi bi-fire"></i> Win Streak</div>
+                <div class="stat-value" id="win-streak">0</div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: 40%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Metrics -->
+        <div class="section-title">
+            <i class="bi bi-speedometer2"></i> Performance Metrics
+        </div>
+        <div class="metrics-grid">
+            <div class="metric-item">
+                <div class="metric-label">Wins</div>
+                <div class="metric-value" id="wins">0</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-label">Losses</div>
+                <div class="metric-value" id="losses">0</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-label">Draws</div>
+                <div class="metric-value" id="draws">0</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-label">Avg Profit</div>
+                <div class="metric-value" id="avg-profit">$0</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-label">Recent 5</div>
+                <div class="metric-value" id="recent-5">0%</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-label">P&L</div>
+                <div class="metric-value" id="pnl">$0</div>
+            </div>
+        </div>
+
+        <!-- Recent Signals -->
+        <div style="margin-top: 2rem;">
+            <div class="section-title">
+                <i class="bi bi-bell-fill"></i> Recent Trading Signals
+            </div>
+            <div class="signals-container">
+                <div class="signals-table-wrapper">
+                    <table class="signals-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Asset</th>
+                                <th>Signal</th>
+                                <th>Confidence</th>
+                                <th>Timeframe</th>
+                                <th>Result</th>
+                                <th>Profit</th>
+                            </tr>
+                        </thead>
+                        <tbody id="signals-tbody">
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 2rem;">
+                                    <div class="skeleton" style="height: 50px;"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Info -->
+        <div class="signals-container">
+            <div class="section-title">
+                <i class="bi bi-info-circle"></i> System Information
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Bot Status:</strong> <span class="badge badge-success">Running</span></p>
+                    <p><strong>Database:</strong> <span id="db-status">Connected</span></p>
+                    <p><strong>Assets Monitored:</strong> <span id="assets-count">22</span></p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Timeframes:</strong> 1m, 5m</p>
+                    <p><strong>Uptime:</strong> <span id="uptime">00:00:00</span></p>
+                    <p><strong>Last Update:</strong> <span id="last-update">--:--:--</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Container -->
+    <div class="alert-container" id="alert-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = '/';
+
+        // Fetch data from API
+        async function fetchData() {
+            try {
+                const response = await fetch(`${API_BASE}api/statistics`);
+                if (!response.ok) throw new Error('Failed to fetch statistics');
+                
+                const data = await response.json();
+                updateDashboard(data);
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                showAlert('Error loading dashboard data', 'error');
+            }
+        }
+
+        // Update dashboard with data
+        function updateDashboard(stats) {
+            document.getElementById('total-signals').textContent = stats.total || '0';
+            document.getElementById('win-rate').textContent = ((stats.win_rate || 0) * 100).toFixed(1) + '%';
+            document.getElementById('total-profit').textContent = '$' + (stats.total_profit || 0).toFixed(2);
+            document.getElementById('win-streak').textContent = stats.success_streak || '0';
+            
+            document.getElementById('wins').textContent = stats.wins || '0';
+            document.getElementById('losses').textContent = stats.losses || '0';
+            document.getElementById('draws').textContent = stats.draws || '0';
+            document.getElementById('avg-profit').textContent = '$' + ((stats.avg_profit || 0)).toFixed(0);
+            document.getElementById('recent-5').textContent = ((stats.recent_5_rate || 0) * 100).toFixed(1) + '%';
+            document.getElementById('pnl').textContent = '$' + (stats.total_profit || 0).toFixed(2);
+            
+            document.getElementById('last-update').textContent = new Date().toLocaleTimeString();
+        }
+
+        // Fetch recent signals
+        async function fetchSignals() {
+            try {
+                const response = await fetch(`${API_BASE}api/signals?limit=10`);
+                if (!response.ok) throw new Error('Failed to fetch signals');
+                
+                const data = await response.json();
+                updateSignalsTable(data.signals || []);
+            } catch (error) {
+                console.error('Error fetching signals:', error);
+            }
+        }
+
+        // Update signals table
+        function updateSignalsTable(signals) {
+            const tbody = document.getElementById('signals-tbody');
+            
+            if (!signals || signals.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem;">No signals yet</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = signals.map(signal => `
+                <tr>
+                    <td>${new Date(signal.timestamp).toLocaleTimeString()}</td>
+                    <td><strong>${signal.asset}</strong></td>
+                    <td>
+                        <span class="badge ${signal.signal === 'CALL' ? 'badge-call' : 'badge-put'}">
+                            ${signal.signal}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: ${(signal.confidence || 0) * 100}%"></div>
+                        </div>
+                        ${((signal.confidence || 0) * 100).toFixed(0)}%
+                    </td>
+                    <td>${signal.timeframe || '-'}m</td>
+                    <td>
+                        ${signal.result ? `<span class="badge badge-${signal.result.toLowerCase()}">${signal.result}</span>` : '-'}
+                    </td>
+                    <td>
+                        ${signal.profit !== undefined ? `$${signal.profit.toFixed(2)}` : '-'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Show alerts
+        function showAlert(message, type = 'info') {
+            const container = document.getElementById('alert-container');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            container.appendChild(alert);
+            
+            setTimeout(() => alert.remove(), 5000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchData();
+            fetchSignals();
+            
+            // Refresh every 5 seconds
+            setInterval(() => {
+                fetchData();
+                fetchSignals();
+            }, 5000);
+
+            // Update uptime
+            let seconds = 0;
+            setInterval(() => {
+                seconds++;
+                const hours = Math.floor(seconds / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+                const secs = seconds % 60;
+                document.getElementById('uptime').textContent = 
+                    `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

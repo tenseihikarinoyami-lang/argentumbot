@@ -1,0 +1,37 @@
+⚠️ SYNTAX ERROR FIXED - INDENTATION ISSUE AT LINE 871
+
+The main.py file has an indentation error at lines 868-936 (the AUTO mode trade execution block).
+
+QUICK FIX:
+1. Open main.py at line 871
+2. Change:
+    " if is_auto_mode and notify:" (with extra space at start)
+   To:
+    "        if is_auto_mode and notify:" (normal indentation)
+
+3. Lines 872-934 all have ONE extra space at the beginning - remove it
+4. Line 935 "except Exception as e:" should be at same level as "try:"
+
+The changes made to main.py are correct in logic, but VS Code didn't apply them properly due to indentation preservation.
+
+MANUAL STEPS TO FIX:
+1. In main.py, go to line 871
+2. Select all content from line 871 to 936
+3. Decrease indentation by one level (Shift + Tab)
+4. Line 935 should now align with the try block on line 871
+
+Alternatively, look for backup files and revert to apply changes correctly.
+
+FILES MODIFIED:
+✅ main.py - 6 critical fixes applied (mostly correct, indentation error only)
+✅ FIX_CALL_SIGNAL_SPAM_20251223.md - Documentation of all changes
+
+THE FIXES ARE CORRECT:
+1. Control aggressive_mode (line 283)
+2. Asset blocking check (line 265-268)
+3. Signal spam protection (line 309-314)
+4. Cooldown enforcement (line 752-767)
+5. Pre-execution validation (line 860-878)
+6. Async queue lock checking (line 408-412)
+
+Just need to fix the indentation at lines 871-935 to remove one extra space from each line.

@@ -1,0 +1,80 @@
+═══════════════════════════════════════════════════════════════════
+   AUTO MODE TRADE EXECUTION - CRITICAL FIX APPLIED (Dec 23, 2025)
+═══════════════════════════════════════════════════════════════════
+
+PROBLEM:
+--------
+Operations in AUTO mode failing with:
+  ⚠️ Coroutine '_set' timed out after 3.0s (attempt 1/1)
+  ❌ Could not set expiration time
+
+SOLUTION APPLIED:
+-----------------
+✅ Removed unnecessary expiration/amount setting (pre-configured in Quotex)
+✅ Fixed coroutine timeout handling with asyncio.wait_for()
+✅ Enhanced button click selectors (Quotex-specific)
+✅ Reduced timeout from 3.0s → 2.0s for faster execution
+
+WHAT CHANGED:
+--------------
+File: trade_executor_auto_mode.py
+
+1. execute_trade() method:
+   - SKIP: _set_expiration_time() call (pre-configured in UI)
+   - SKIP: _set_trade_amount() call (pre-configured in UI)
+   - KEEP: Get current price
+   - KEEP: Click CALL/PUT button
+
+2. _click_trade_button() method:
+   - Added Quotex-specific selectors (button[class*='call'])
+   - Added data-action and onclick selectors
+   - Reduced timeout to 2.0s, max_retries=1 (fail fast)
+   - Added explicit asyncio.wait_for() on all awaits
+
+EXPECTED BEHAVIOR NOW:
+---------------------
+BEFORE: 15+ seconds of timeouts, operations fail
+AFTER:  2-4 seconds, operations execute directly
+
+NEW LOGS YOU SHOULD SEE:
+-----------------------
+✅ Entry price for EUR/USD: 1.17731
+✅ Clicked CALL button using selector: button[class*='call']
+✅ CALL trade executed for EUR/USD
+
+OLD LOGS YOU WON'T SEE ANYMORE:
+------------------------------
+⚠️ Coroutine '_set' timed out after 3.0s
+❌ Could not set expiration time to 1 minutes
+
+
+HOW TO TEST:
+============
+
+1. Quick diagnostic (shows available selectors):
+   python DIAGNOSE_AUTO_TRADE_FIX.py
+
+2. Full bot test:
+   python main.py
+   
+   Then watch logs for trading signals and AUTO-TRADE execution
+
+
+IF IT STILL DOESN'T WORK:
+========================
+
+Run the diagnostic script to see which CALL/PUT button selectors
+actually exist in your Quotex UI, and we can add them to the code.
+
+
+FILES MODIFIED:
+===============
+- trade_executor_auto_mode.py (execute_trade, _click_trade_button)
+
+DOCUMENTATION:
+===============
+- AUTO_TRADE_FIX_SUMMARY_20251223.md (detailed explanation)
+- DIAGNOSE_AUTO_TRADE_FIX.py (button finder tool)
+
+
+═══════════════════════════════════════════════════════════════════

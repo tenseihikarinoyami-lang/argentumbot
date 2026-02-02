@@ -1,0 +1,143 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                    CORRECCIÓN DE DIRECCIÓN DE SEÑALES                           ║
+║                        CALL/PUT LOGIC FIX - FINAL                              ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROBLEMA ORIGINAL:
+─────────────────
+"Todas las operaciones se colocaron hacia arriba (CALL) incluso cuando 
+ claramente iban hacia abajo (PUT)"
+
+CAUSA:
+  → Umbrales de RSI y Stochastic demasiado RELAJADOS
+  → Lógica con OR en lugar de AND (muy permisiva)
+  → Valores de referencia incorrectos
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CORRECCIONES REALIZADAS:
+───────────────────────
+
+Archivo: signal_generator.py
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 1. get_ranging_reversal_signal() - LÍNEAS 312-320                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                               │
+│  SEÑAL CALL (Reversión en banda inferior):                                   │
+│  ─────────────────────────────────────────                                  │
+│    ANTES: is_at_bottom_band AND (RSI < 45 OR Stoch < 40)  ← MUY RELAJADO   │
+│    AHORA: is_at_bottom_band AND (RSI < 30 AND Stoch < 25) ← ESTRICTO + AND  │
+│                                                                               │
+│  SEÑAL PUT (Reversión en banda superior):                                    │
+│  ────────────────────────────────────────                                   │
+│    ANTES: is_at_top_band AND (RSI > 55 OR Stoch > 60)   ← MUY RELAJADO      │
+│    AHORA: is_at_top_band AND (RSI > 70 AND Stoch > 75)  ← ESTRICTO + AND    │
+│                                                                               │
+│  IMPACTO: ✓ Doble confirmación requerida                                    │
+│           ✓ Umbrales técnicamente correctos                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 2. get_otc_reversal_signal() - LÍNEAS 339-344                                │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                               │
+│  SEÑAL CALL (Sobreventa extrema):                                            │
+│  ───────────────────────────────                                            │
+│    ANTES: RSI < 38 AND Stoch < 30  ← No es oversold (38 es neutral)         │
+│    AHORA: RSI < 25 AND Stoch < 20  ← Oversold real + extremo                │
+│                                                                               │
+│  SEÑAL PUT (Sobrecompra extrema):                                            │
+│  ──────────────────────────────────                                         │
+│    ANTES: RSI > 62 AND Stoch > 70  ← No es overbought (62 es neutral)       │
+│    AHORA: RSI > 75 AND Stoch > 80  ← Overbought real + extremo              │
+│                                                                               │
+│  IMPACTO: ✓ Valores técnicamente válidos                                    │
+│           ✓ Solo en extremos claros                                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 3. _generate_oscillator_signal() - LÍNEAS 516-525                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                               │
+│  SEÑAL CALL (Oversold mediante osciladores):                                 │
+│  ──────────────────────────────────────────                                 │
+│    ANTES: (RSI < 35) OR (Stoch < 25 AND Stoch_D < 25) ← Solo RSI = FALSE CALL │
+│    AHORA: (RSI < 30) AND (Stoch < 25 AND Stoch_D < 25) ← AMBAS confirmadas  │
+│                                                                               │
+│  SEÑAL PUT (Overbought mediante osciladores):                                │
+│  ──────────────────────────────────────────                                 │
+│    ANTES: (RSI > 65) OR (Stoch > 75 AND Stoch_D > 75) ← Solo RSI = FALSE PUT │
+│    AHORA: (RSI > 70) AND (Stoch > 75 AND Stoch_D > 75) ← AMBAS confirmadas  │
+│                                                                               │
+│  IMPACTO: ✓ Eliminado OR (que causaba falsos positivos)                    │
+│           ✓ Requiere confirmación de AMBOS osciladores                     │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 4. get_strong_trend_direction() - LÍNEAS 396-401                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                               │
+│  SEÑAL CALL (Tendencia alcista):                                             │
+│  ───────────────────────────────                                            │
+│    ANTES: RSI > 35  ← Muy bajo, casi neutral                                │
+│    AHORA: RSI > 40  ← Neutral-alcista                                        │
+│                                                                               │
+│  SEÑAL PUT (Tendencia bajista):                                              │
+│  ──────────────────────────────                                             │
+│    ANTES: RSI < 65  ← Muy alto, casi neutral                                │
+│    AHORA: RSI < 60  ← Neutral-bajista                                        │
+│                                                                               │
+│  IMPACTO: ✓ Alineación con zona neutra real (50)                            │
+│           ✓ Tendencia más clara                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+REFERENCIA TÉCNICA - Escala RSI (0-100):
+───────────────────────────────────────
+   0-30:   OVERSOLD extremo (muy posible reversión UP = CALL)
+  30-50:   Neutral bajo
+     50:   Completamente neutral
+  50-70:   Neutral alto
+ 70-100:   OVERBOUGHT extremo (muy posible reversión DOWN = PUT)
+
+Escala Stochastic K (0-100):
+  0-20:   OVERSOLD extremo
+ 20-80:   Zona normal
+ 80-100:  OVERBOUGHT extremo
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+VERIFICACIÓN ANTES/DESPUÉS:
+──────────────────────────
+
+Métrica                  Antes       Después     Esperado
+─────────────────────────────────────────────────────────────
+Win Rate               37.3%        ???%        +5-10%
+Total Profit          -$125.55      ???         Positivo
+CALL Signals (falsas)   Alto        Bajo ✓      Bajo
+PUT Signals (verda.)    Bajo        Medio ✓     Balanceado
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PRÓXIMOS PASOS:
+───────────────
+
+1. ✓ COMPLETADO: Correcciones aplicadas a signal_generator.py
+2. PENDIENTE:   Reiniciar bot
+3. PENDIENTE:   Monitorear primeros 50 trades
+4. PENDIENTE:   Comparar estadísticas después de 500 operaciones
+5. PENDIENTE:   Ajustar si es necesario según resultados reales
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+COMANDO PARA REINICIAR:
+───────────────────────
+
+cd "c:\Users\usuario\Documents\2"
+python main.py
+
+═══════════════════════════════════════════════════════════════════════════════

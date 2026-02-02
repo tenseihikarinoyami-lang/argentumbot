@@ -1,0 +1,224 @@
+================================================================================
+                        CUÁL ARCHIVO .BAT USAR
+================================================================================
+
+Se crearon 2 opciones:
+
+================================================================================
+OPCIÓN 1: RUN_BOT.bat (RECOMENDADA - MÁS SIMPLE)
+================================================================================
+
+Uso: Haz DOBLE CLICK en RUN_BOT.bat
+
+Qué hace:
+  1. Abre ventana de comandos
+  2. Navega al directorio del bot
+  3. Ejecuta: python main.py
+  4. Pausa al final (para leer mensajes de error)
+
+Cuándo usar:
+  ✓ Inicio rápido
+  ✓ Ya verificaste que todo está instalado
+  ✓ No quieres mensajes de verificación
+
+Resultado:
+  - Bot inicia
+  - Browser se abre
+  - Dashboard en http://localhost:8080
+  - Logs en consola
+
+================================================================================
+OPCIÓN 2: START_BOT_FIXED.bat (COMPLETA - CON VERIFICACIONES)
+================================================================================
+
+Uso: Haz DOBLE CLICK en START_BOT_FIXED.bat
+
+Qué hace:
+  1. Abre ventana de comandos
+  2. Verifica que Python está instalado
+  3. Verifica que main.py existe
+  4. Verifica que config.json existe
+  5. Verifica que las 3 FIXES están aplicadas
+  6. Muestra instrucciones de acceso
+  7. Ejecuta: python main.py
+  8. Pausa al final
+
+Cuándo usar:
+  ✓ Primera vez que ejecutas
+  ✓ Quieres confirmar que fixes están aplicados
+  ✓ Troubleshooting si algo falla
+  ✓ Para documentar que verificaste todo
+
+Resultado:
+  - Reporte de verificaciones
+  - Bot inicia
+  - Browser se abre
+  - Dashboard en http://localhost:8080
+  - Logs en consola
+
+================================================================================
+RECOMENDACIÓN
+================================================================================
+
+Para AHORA (inicio rápido):
+  → Usa: RUN_BOT.bat
+  
+  Simplemente:
+  1. Haz doble click en RUN_BOT.bat
+  2. ¡Listo! El bot inicia
+
+Si quieres VERIFICAR que todo está bien:
+  → Usa: START_BOT_FIXED.bat
+  
+  Este muestra checklist antes de iniciar
+
+================================================================================
+INSTRUCCIONES DETALLADAS
+================================================================================
+
+Paso 1: Abre File Explorer
+  Presiona: Windows Key + E
+
+Paso 2: Navega a la carpeta del bot
+  C:\Users\usuario\Documents\2
+
+Paso 3: Busca el archivo .bat
+  RUN_BOT.bat  (RECOMENDADO)
+  o
+  START_BOT_FIXED.bat (si quieres verificaciones)
+
+Paso 4: Haz DOBLE CLICK
+  El bot inicia automáticamente
+
+Paso 5: Verifica que todo funciona
+  - Ventana de navegador debe abrir
+  - Deberías ver "http://localhost:8080" en navegador
+  - Logs deben mostrar señales generándose
+
+================================================================================
+QUÉ ESPERAR DESPUÉS DE HACER DOBLE CLICK
+================================================================================
+
+Segundos 0-5:
+  - Ventana negra de comandos se abre
+  - Ves mensajes de inicialización
+
+Segundos 5-10:
+  - Browser Chrome se abre
+  - Accedes a Quotex (si está configurado)
+
+Segundos 10-30:
+  - Dashboard carga en http://localhost:8080
+  - Ves estadísticas en tiempo real
+  - Logs muestran análisis de activos
+
+Minuto 1+:
+  - Bot empieza a generar señales
+  - Gráficos rotan entre activos
+  - Dashboard actualiza con trades
+
+Si TODO esto sucede:
+  ✓ BOT ESTÁ FUNCIONANDO CORRECTAMENTE
+
+================================================================================
+SOLUCIÓN DE PROBLEMAS
+================================================================================
+
+Problema: Ventana .bat se abre y cierra inmediatamente
+--------
+Solución: Abre Command Prompt manualmente:
+  1. Presiona Windows Key + R
+  2. Escribe: cmd
+  3. Presiona Enter
+  4. Copia y pega:
+     cd C:\Users\usuario\Documents\2
+     python main.py
+  5. Presiona Enter
+
+Problema: "Python not found"
+--------
+Solución: Instala Python:
+  1. Ve a: https://www.python.org/downloads/
+  2. Descarga Python 3.9+
+  3. Instala marcando "Add Python to PATH"
+  4. Reinicia la computadora
+  5. Intenta de nuevo
+
+Problema: "main.py not found"
+--------
+Solución: Verifica que estés en directorio correcto:
+  1. Abre File Explorer
+  2. Ve a: C:\Users\usuario\Documents\2
+  3. Verifica que ves: main.py, database.py, config.json
+
+Problema: Port 8080 ya está en uso
+--------
+Solución: Cambia puerto en config.json:
+  1. Abre config.json con Notepad
+  2. Busca: "web_server": { "port": 8080 }
+  3. Cambia 8080 a otro número: 8081, 8082, etc.
+  4. Guarda
+  5. Intenta de nuevo
+
+Problema: Browser no abre
+--------
+Solución: Abre manualmente:
+  1. Abre Chrome
+  2. Escribe en barra: http://localhost:8080
+  3. Presiona Enter
+
+================================================================================
+ATAJOS DE TECLADO
+================================================================================
+
+Mientras el bot está corriendo:
+
+  Ctrl + C         : Detiene el bot (gracefully)
+  Ctrl + L         : Limpia pantalla de logs
+  Ctrl + Z         : Pausa el bot (Windows)
+  
+Para cerrar ventana:
+  Alt + F4         : Cierra ventana
+  
+Nota: Siempre usa Ctrl+C primero para cerrar limpiamente
+
+================================================================================
+AUTOMATIZAR (OPCIONAL)
+================================================================================
+
+Si quieres que el bot se inicie automáticamente cada vez que enciendes PC:
+
+Paso 1: Crea shortcut
+  - Click derecho en RUN_BOT.bat
+  - "Send to" > "Desktop (create shortcut)"
+
+Paso 2: Abre Startup folder
+  - Presiona Windows Key + R
+  - Escribe: shell:startup
+  - Presiona Enter
+
+Paso 3: Copia shortcut al Startup folder
+  - Copia el shortcut que creaste
+  - Pégalo en Startup folder
+  
+Resultado: Bot inicia automáticamente cuando enciendes PC ✓
+
+================================================================================
+RESUMEN
+================================================================================
+
+OPCIÓN RÁPIDA:
+  Doble click en: RUN_BOT.bat
+
+OPCIÓN CON CHECKS:
+  Doble click en: START_BOT_FIXED.bat
+
+LÍNEA DE COMANDOS:
+  cd C:\Users\usuario\Documents\2
+  python main.py
+
+Todas funcionan igual, elige la que prefieras.
+
+¡Suerte! 🚀
+
+================================================================================

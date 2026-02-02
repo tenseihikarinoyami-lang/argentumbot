@@ -1,0 +1,108 @@
+================================================================================
+VERIFICAR FIX: AUTO MODE SIGNAL EXECUTION
+================================================================================
+
+INSTRUCCIONES PARA VERIFICAR QUE EL FIX FUNCIONA
+================================================================================
+
+1. INICIAR EL BOT
+   - python main.py
+   - Esperar a que se conecte a Chrome y esté listo
+
+2. CAMBIAR A AUTO MODE
+   - Abrir http://localhost:5000 en navegador
+   - Presionar botón "AGGRESSIVE MODE" 
+   - O enviar: curl -X POST http://localhost:5000/api/mode -d "mode=aggressive"
+
+3. OBSERVAR LOS LOGS
+
+QUÉ BUSCAR EN LOS LOGS:
+================================================================================
+
+✅ Cuando se genera una señal PUT o CALL:
+   [ASYNC] 🤖 AUTO MODE: Forcing signal execution for [ASSET] (skipping ML filters)
+
+✅ Cuando se procesa para ejecutar:
+   [FINALIZE] 🤖 AUTO MODE: Forcing notify=True for [ASSET]
+
+✅ Cuando ignora cooldown:
+   [FINALIZE] 🤖 AUTO MODE: Ignoring cooldown for [ASSET]
+
+✅ Cuando no hay precio disponible:
+   [FINALIZE] ⚠️ AUTO MODE: Using placeholder price 0 for [ASSET]
+
+❌ SI VES ESTO, EL FIX NO FUNCIONÓ:
+   [ASYNC] Signal filtered by ML: [ASSET]
+   (En AUTO mode, NO debería filtrar)
+
+   ⚠️ No se pudo obtener el precio de entrada para [ASSET]. Omitiendo.
+   (En AUTO mode, debería reintentar o usar placeholder)
+
+
+COMPORTAMIENTO ESPERADO EN AUTO MODE:
+================================================================================
+
+1. Señal PUT generada → ✅ Se ejecuta (aunque confidence sea baja)
+2. Señal CALL generada → ✅ Se ejecuta (aunque confidence sea baja)
+3. Sin precio disponible → ✅ Usa placeholder, no rechaza
+4. Cooldown 30s vs 60s → ✅ Más operaciones por minuto
+5. Múltiples señales → ✅ Todas se operan en paralelo
+
+
+TEST RÁPIDO (5 MINUTOS):
+================================================================================
+
+1. Inicia bot en AUTO mode
+2. Espera 5 minutos
+3. Cuenta operaciones ejecutadas:
+   - En MONITOR mode: 1-3 operaciones (muy conservador)
+   - En AUTO mode: 5-15 operaciones (agresivo pero consistente)
+
+Si AUTO mode ejecuta significativamente más operaciones → FIX FUNCIONANDO ✅
+
+
+VERIFICAR ARCHIVOS MODIFICADOS:
+================================================================================
+
+main.py - Línea 252 (_process_queued_signal):
+   ✓ Tiene: is_auto_mode = self.mode_manager.get_current_mode() == OperationMode.AUTO
+   ✓ Tiene: if is_auto_mode: signal_data['notify'] = True
+
+main.py - Línea 603 (finalize_and_save_signal):
+   ✓ Tiene: is_auto_mode = self.mode_manager.get_current_mode() == OperationMode.AUTO
+   ✓ Tiene: Force notify=True for AUTO mode
+   ✓ Tiene: min_cooldown = 30 if is_auto_mode else 60
+   ✓ Tiene: entry_price = 0 (placeholder) instead of return
+
+
+REVERTIR CAMBIOS (Si necesario):
+================================================================================
+
+git diff main.py  # Ver los cambios exactos
+git checkout main.py  # Revertir todos los cambios
+
+O revertir específico:
+git checkout main.py~1 main.py  # Volver a la versión anterior
+
+
+TESTING:
+================================================================================
+
+python TEST_AUTO_MODE_SIGNALS.py
+
+Output esperado:
+   ✓ Bot initialized
+   ✓ Successfully switched to AUTO mode
+   ✓ Signal processed without errors
+   ✓ ALL TESTS PASSED
+
+
+SOPORTE:
+================================================================================
+
+Si tienes problemas:
+1. Verifica logs: busca mensajes con "AUTO MODE"
+2. Comprueba modo actual: http://localhost:5000 → Estado en la esquina superior
+3. Reinicia bot: Ctrl+C y python main.py de nuevo
+4. Limpiar cache: rm trading_signals.db (si es necesario)
+

@@ -1,0 +1,458 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║           📊 SISTEMA DE HISTORIAL - COMANDOS Y OPERACIONES                ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+
+🔧 COMANDOS DE TERMINAL
+═══════════════════════════════════════════════════════════════════════════════
+
+1️⃣  VALIDAR INSTALACIÓN
+─────────────────────────────────────────────────────────────────────────────
+
+  python validate_history_system.py
+
+  Resultado:
+    ✅ Verifica que todos los archivos estén instalados
+    ✅ Valida la base de datos
+    ✅ Comprueba los imports
+    ✅ Ejecuta prueba funcional
+
+
+2️⃣  INICIAR BOT CON HISTORIAL
+─────────────────────────────────────────────────────────────────────────────
+
+  python main.py
+
+  Resultado:
+    ✅ Bot inicia normalmente
+    ✅ Historial se registra automáticamente
+    ✅ Ver en logs: grep "Trade guardado" logs/bot.log
+
+
+3️⃣  MONITOREAR LOGS DE HISTORIAL
+─────────────────────────────────────────────────────────────────────────────
+
+  tail -f logs/bot.log | grep HISTORY
+
+  Verás mensajes:
+    ✅ Trade guardado: ID=1, Asset=EUR/USD, Direction=CALL
+    ✅ Trade actualizado: ID=1, Result=WIN, Profit=10.50
+    ✅ Sincronización completada: {'created': 5, 'updated': 2}
+
+
+4️⃣  MONITOREAR TODOS LOS LOGS
+─────────────────────────────────────────────────────────────────────────────
+
+  tail -f logs/bot.log
+
+  Muestra:
+    • Trades ejecutados
+    • Resultados obtenidos
+    • Estadísticas calculadas
+    • Errores (si los hay)
+
+
+5️⃣  VERIFICAR BASE DE DATOS
+─────────────────────────────────────────────────────────────────────────────
+
+  sqlite3 timeseries.db
+
+  Luego ejecutar:
+    .tables
+    SELECT COUNT(*) FROM trade_executions;
+    SELECT * FROM trade_executions LIMIT 5;
+    .quit
+
+
+6️⃣  EXPORTAR BASE DE DATOS
+─────────────────────────────────────────────────────────────────────────────
+
+  sqlite3 timeseries.db ".dump trade_executions" > backup.sql
+
+  Crea archivo SQL con todos los trades
+
+
+7️⃣  VER ESTADÍSTICAS EN VIVO
+─────────────────────────────────────────────────────────────────────────────
+
+  sqlite3 timeseries.db
+  > SELECT COUNT(*), SUM(profit) FROM trade_executions WHERE status='CLOSED';
+  > .quit
+
+
+8️⃣  LIMPIAR BASE DE DATOS (¡CUIDADO!)
+─────────────────────────────────────────────────────────────────────────────
+
+  rm timeseries.db
+
+  ⚠️  ELIMINA TODOS LOS TRADES HISTÓRICOS
+  ✅ Se recreará automáticamente la siguiente vez
+
+
+9️⃣  HACER BACKUP
+─────────────────────────────────────────────────────────────────────────────
+
+  cp timeseries.db timeseries.db.backup
+
+  Copia segura de todos tus datos
+
+
+🔟  VERIFICAR SALUD DEL SISTEMA
+─────────────────────────────────────────────────────────────────────────────
+
+  curl http://localhost:5000/api/history/health
+
+  Respuesta:
+    {
+      "status": "healthy",
+      "last_trade": "2025-12-23T14:35:00",
+      "total_trades": 245,
+      "win_rate": 58.5
+    }
+
+
+🌐 API REST - CURL COMMANDS
+═══════════════════════════════════════════════════════════════════════════════
+
+OBTENER TODOS LOS TRADES:
+────────────────────────
+
+  curl "http://localhost:5000/api/history/trades"
+
+  Parámetros opcionales:
+    ?asset=EUR/USD
+    ?status=closed
+    ?days=30
+    ?limit=500
+
+Ejemplo:
+  curl "http://localhost:5000/api/history/trades?asset=EUR/USD&days=7&limit=50"
+
+
+CREAR UN NUEVO TRADE:
+───────────────────
+
+  curl -X POST http://localhost:5000/api/history/trades \
+    -H "Content-Type: application/json" \
+    -d '{
+      "asset": "EUR/USD",
+      "direction": "CALL",
+      "entry_price": 1.0750,
+      "entry_time": "2025-12-23T14:30:00",
+      "confidence": 0.85
+    }'
+
+
+ACTUALIZAR UN TRADE:
+────────────────────
+
+  curl -X PUT http://localhost:5000/api/history/trades/1 \
+    -H "Content-Type: application/json" \
+    -d '{
+      "exit_price": 1.0760,
+      "exit_time": "2025-12-23T14:35:00",
+      "result": "WIN",
+      "profit": 10.50
+    }'
+
+
+OBTENER ESTADÍSTICAS:
+──────────────────────
+
+  curl "http://localhost:5000/api/history/stats?days=30"
+
+  Respuesta:
+    {
+      "status": "success",
+      "stats": {
+        "total": 245,
+        "wins": 143,
+        "losses": 97,
+        "draws": 5,
+        "win_rate": 58.36,
+        "total_profit": 3450.50,
+        "avg_profit": 14.08
+      }
+    }
+
+
+EXPORTAR A CSV:
+───────────────
+
+  curl "http://localhost:5000/api/history/export/csv?days=30" \
+    -o trades_history.csv
+
+
+VALIDAR UN TRADE:
+──────────────────
+
+  curl "http://localhost:5000/api/history/trades/1/validate"
+
+  Respuesta:
+    {
+      "status": "success",
+      "trade_id": 1,
+      "is_valid": true,
+      "errors": []
+    }
+
+
+SALUD DEL SISTEMA:
+──────────────────
+
+  curl "http://localhost:5000/api/history/health"
+
+
+🐍 PYTHON - INTEGRACIÓN PROGRAMÁTICA
+═══════════════════════════════════════════════════════════════════════════════
+
+USAR HISTORY TRACKER EN CÓDIGO:
+────────────────────────────────
+
+from history_tracker import HistoryTracker
+from datetime import datetime
+
+# Inicializar
+tracker = HistoryTracker()
+
+# Guardar un trade
+trade_id = tracker.save_trade_execution({
+    'asset': 'EUR/USD',
+    'direction': 'CALL',
+    'entry_price': 1.0750,
+    'entry_time': datetime.now(),
+    'confidence': 0.85
+})
+
+print(f"Trade guardado: ID={trade_id}")
+
+# Actualizar con resultado
+tracker.update_trade_exit(trade_id, {
+    'exit_price': 1.0760,
+    'exit_time': datetime.now(),
+    'result': 'WIN',
+    'profit': 10.50
+})
+
+# Obtener historial
+trades = tracker.get_trades_history(days=7, limit=100)
+for trade in trades:
+    print(f"{trade['asset']} {trade['direction']} {trade['profit']}")
+
+# Calcular estadísticas
+stats = tracker.calculate_statistics(trades)
+print(f"Win Rate: {stats['win_rate']:.2f}%")
+print(f"Total Profit: ${stats['total_profit']:.2f}")
+
+
+USAR API SYNC EN CÓDIGO:
+────────────────────────
+
+from history_api_sync import HistoryAPISync
+from flask import Flask
+
+app = Flask(__name__)
+database = ...  # tu base de datos
+history_tracker = ...  # tu tracker
+
+# Integrar
+api_sync = HistoryAPISync(database, history_tracker)
+app.register_blueprint(api_sync.get_blueprint())
+
+# La API estará disponible automáticamente:
+# GET  /api/history/trades
+# POST /api/history/trades
+# etc.
+
+
+📊 QUERIES SQL ÚTILES
+═══════════════════════════════════════════════════════════════════════════════
+
+VER TODOS LOS TRADES:
+─────────────────────
+
+  sqlite3 timeseries.db
+  > SELECT timestamp, asset, direction, entry_price, exit_price, result, profit 
+    FROM trade_executions 
+    ORDER BY timestamp DESC 
+    LIMIT 10;
+
+
+ESTADÍSTICAS GENERALES:
+──────────────────────
+
+  > SELECT 
+      COUNT(*) as total,
+      SUM(CASE WHEN result='WIN' THEN 1 ELSE 0 END) as wins,
+      SUM(CASE WHEN result='LOSS' THEN 1 ELSE 0 END) as losses,
+      SUM(profit) as total_profit,
+      ROUND(SUM(CASE WHEN result='WIN' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) as win_rate
+    FROM trade_executions
+    WHERE status='CLOSED';
+
+
+ESTADÍSTICAS POR ACTIVO:
+───────────────────────
+
+  > SELECT 
+      asset,
+      COUNT(*) as total,
+      SUM(CASE WHEN result='WIN' THEN 1 ELSE 0 END) as wins,
+      SUM(profit) as total_profit
+    FROM trade_executions
+    WHERE status='CLOSED'
+    GROUP BY asset
+    ORDER BY total_profit DESC;
+
+
+TRADES DE HOY:
+──────────────
+
+  > SELECT * FROM trade_executions 
+    WHERE DATE(timestamp) = DATE('now')
+    ORDER BY timestamp DESC;
+
+
+TRADES POR DIRECCIÓN:
+─────────────────────
+
+  > SELECT 
+      direction,
+      COUNT(*) as total,
+      ROUND(SUM(CASE WHEN result='WIN' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) as win_rate,
+      SUM(profit) as total_profit
+    FROM trade_executions
+    WHERE status='CLOSED'
+    GROUP BY direction;
+
+
+PEOR TRADE:
+───────────
+
+  > SELECT * FROM trade_executions 
+    WHERE profit = (SELECT MIN(profit) FROM trade_executions)
+    LIMIT 1;
+
+
+MEJOR TRADE:
+────────────
+
+  > SELECT * FROM trade_executions 
+    WHERE profit = (SELECT MAX(profit) FROM trade_executions)
+    LIMIT 1;
+
+
+HISTORIAL DE CAMBIOS:
+─────────────────────
+
+  > SELECT trade_id, update_type, old_value, new_value, updated_at 
+    FROM history_updates 
+    WHERE trade_id = 1
+    ORDER BY updated_at;
+
+
+🔗 URLS ÚTILES
+═══════════════════════════════════════════════════════════════════════════════
+
+DASHBOARD PRINCIPAL:
+  http://localhost:5000/dashboard_history.html
+
+API REST HEALTH:
+  http://localhost:5000/api/history/health
+
+OBTENER TRADES (API):
+  http://localhost:5000/api/history/trades?days=30&limit=100
+
+OBTENER STATS (API):
+  http://localhost:5000/api/history/stats?days=30
+
+EXPORTAR CSV (DESCARGAR):
+  http://localhost:5000/api/history/export/csv?days=30
+
+
+🚀 SCRIPTS DE AUTOMATIZACIÓN
+═══════════════════════════════════════════════════════════════════════════════
+
+INICIAR BOT Y MONITOREAR HISTORIAL:
+────────────────────────────────────
+
+bash:
+  #!/bin/bash
+  echo "🚀 Iniciando bot..."
+  python main.py &
+  sleep 2
+  echo "📊 Monitoreando historial..."
+  tail -f logs/bot.log | grep -E "Trade guardado|Trade actualizado|Sincronización"
+
+
+HACER BACKUP DIARIO:
+────────────────────
+
+bash:
+  #!/bin/bash
+  TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+  cp timeseries.db backups/timeseries.db.$TIMESTAMP
+  echo "✅ Backup creado: timeseries.db.$TIMESTAMP"
+
+
+LIMPIAR LOGS ANTIGUOS:
+──────────────────────
+
+bash:
+  #!/bin/bash
+  find logs/ -name "*.log" -mtime +7 -delete
+  echo "✅ Logs antiguos eliminados"
+
+
+📝 EJEMPLOS DE TESTING
+═══════════════════════════════════════════════════════════════════════════════
+
+PROBAR GUARDAR Y ACTUALIZAR TRADE:
+────────────────────────────────────
+
+python:
+  from history_tracker import HistoryTracker
+  from datetime import datetime
+  
+  tracker = HistoryTracker()
+  
+  # Crear
+  id = tracker.save_trade_execution({
+      'asset': 'EUR/USD',
+      'direction': 'CALL',
+      'entry_price': 1.0750,
+      'entry_time': datetime.now(),
+      'confidence': 0.85
+  })
+  
+  print(f"Trade creado: {id}")
+  
+  # Actualizar
+  success = tracker.update_trade_exit(id, {
+      'exit_price': 1.0760,
+      'exit_time': datetime.now(),
+      'result': 'WIN',
+      'profit': 10.50
+  })
+  
+  print(f"Trade actualizado: {success}")
+  
+  # Validar
+  valid, errors = tracker.validate_trade_data(id)
+  print(f"Trade válido: {valid}")
+  
+  # Estadísticas
+  trades = tracker.get_trades_history()
+  stats = tracker.calculate_statistics(trades)
+  print(f"Win Rate: {stats['win_rate']:.2f}%")
+
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║                    ✅ COMANDOS LISTOS PARA USAR                           ║
+║                                                                            ║
+║            Copia y pega cualquiera en tu terminal                         ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝

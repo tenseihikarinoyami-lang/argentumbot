@@ -1,0 +1,80 @@
+═══════════════════════════════════════════════════════════════════════════════
+  REINICIAR BOT CON CORRECCIONES DE SEÑALES (CALL/PUT)
+═══════════════════════════════════════════════════════════════════════════════
+
+CAMBIOS REALIZADOS:
+───────────────────
+
+✅ signal_generator.py - 4 correcciones críticas:
+
+  1. get_ranging_reversal_signal() [Líneas 312-320]
+     - CALL: RSI < 30 (antes 45) AND Stoch < 25 (antes 40)
+     - PUT:  RSI > 70 (antes 55) AND Stoch > 75 (antes 60)
+     - Cambió OR → AND (requiere AMBOS indicadores)
+
+  2. get_otc_reversal_signal() [Líneas 339-344]
+     - CALL: RSI < 25 (antes 38) AND Stoch < 20 (antes 30)
+     - PUT:  RSI > 75 (antes 62) AND Stoch > 80 (antes 70)
+
+  3. _generate_oscillator_signal() [Líneas 516-525]
+     - CALL: RSI < 30 AND Stoch < 25 (cambió OR → AND)
+     - PUT:  RSI > 70 AND Stoch > 75 (cambió OR → AND)
+
+  4. get_strong_trend_direction() [Líneas 396-401]
+     - CALL: RSI > 40 (antes 35)
+     - PUT:  RSI < 60 (antes 65)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+RESULTADOS ESPERADOS:
+──────────────────────
+
+✓ Menos señales CALL falsas
+✓ Más señales PUT cuando hay reversión real
+✓ Mayor confirmación (AMBOS indicadores deben coincidir)
+✓ Mejor precision en extremos de mercado
+
+═══════════════════════════════════════════════════════════════════════════════
+
+INSTRUCCIONES PARA REINICIAR:
+─────────────────────────────
+
+1. DETENER el bot actual (Ctrl+C en PowerShell)
+
+2. ESPERAR 5 segundos para que Chrome se cierre
+
+3. REINICIAR el bot:
+   
+   cd "c:\Users\usuario\Documents\2"
+   python main.py
+
+4. MONITOREAR los primeros 20 trades:
+   - Verificar que las direcciones CALL/PUT sean consistentes
+   - Observar los logs para ver qué señales se generan
+   - Comparar con el análisis técnico (visual)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+VERIFICACIÓN RÁPIDA:
+────────────────────
+
+Después de 100 operaciones, comparar:
+
+ANTES:  Total: 1394, Win Rate: 37.3%, Profit: -125.55
+DESPUÉS: Total: ????, Win Rate: ???%, Profit: ????
+
+Esperado: Win Rate debe mejorar 5-10 puntos
+
+═══════════════════════════════════════════════════════════════════════════════
+
+LOGS A BUSCAR:
+──────────────
+
+✅ [Rango] REVERSIÓN (CALL) - RSI debe mostrar < 30
+✅ [Rango] REVERSIÓN (PUT) - RSI debe mostrar > 70
+✅ [Oscillator] OVERSOLD signal for CALL - RSI < 30
+✅ [Oscillator] OVERBOUGHT signal for PUT - RSI > 70
+
+Si ves valores fuera de estos rangos, las condiciones no se cumplen.
+
+═══════════════════════════════════════════════════════════════════════════════

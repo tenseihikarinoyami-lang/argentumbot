@@ -1,0 +1,98 @@
+AGGRESSIVE MODE ⚡ - FIX EN 2 MINUTOS
+══════════════════════════════════════════════════════════════════════════════════
+
+PROBLEMA:
+❌ Aggressive Mode → "Error: Failed to switch mode"
+
+CAUSA:
+Faltaban parámetros (capital, risk_per_trade) en el endpoint /api/mode
+
+SOLUCIÓN:
+✅ Agregados valores por defecto automáticos
+   - Aggressive: capital=$1000, risk=2%
+   - Conservative: asset=EURUSD
+   - Learning: sin parámetros (solo lectura)
+
+VERIFICAR EN 30 SEGUNDOS:
+═════════════════════════
+
+Terminal 1:
+  python main.py
+
+Terminal 2:
+  python TEST_ALL_TRADING_MODES.py
+
+Esperado:
+  ✅ SUCCESS: aggressive mode activated!
+  ✅ SUCCESS: conservative mode activated!
+  ✅ SUCCESS: learning mode activated!
+
+
+VERIFICAR EN LA WEB:
+═══════════════════
+
+1. http://localhost:5000
+2. Haz clic en "⚡ Aggressive Mode"
+3. Deberías ver: ✅ "Aggressive mode activated!"
+
+
+LOGS QUE DEBERÍAS VER:
+═════════════════════
+
+[API-MODE] Received request: mode=aggressive, action=start
+[API-MODE] AUTO mode params: capital=1000, risk_per_trade=0.02
+[PHASE1] Successfully set mode to AUTO
+[MODE] Successfully switched to aggressive (AUTO) mode
+
+Si ves esto ✅ → FUNCIONA PERFECTO
+
+
+CAMBIOS HECHOS:
+═══════════════
+
+Archivo: web_interface.py
+Endpoint: POST /api/mode (línea 390-435)
+
+ANTES:
+  success = bot.phase1_system.set_operation_mode(internal_mode)  # ❌ Sin parámetros
+
+AHORA:
+  kwargs = {}
+  if internal_mode == 'AUTO':
+      kwargs['capital'] = data.get('capital', 1000)
+      kwargs['risk_per_trade'] = data.get('risk_per_trade', 0.02)
+  
+  success = bot.phase1_system.set_operation_mode(internal_mode, **kwargs)  # ✅ Con parámetros
+
+
+ARCHIVOS PARA ENTENDER:
+══════════════════════
+
+- FIX_AGGRESSIVE_MODE_ERROR.md          ← Explicación técnica
+- AGGRESSIVE_MODE_FIX_VISUAL.txt        ← Diagramas del flujo
+- TEST_ALL_TRADING_MODES.py             ← Script de testing
+- web_interface.py                      ← Cambio en línea 390-435
+
+
+SI FALLA:
+═════════
+
+1. ¿python main.py está corriendo?
+   → Deberías ver "[INIT] Web server starting"
+
+2. ¿Ves [API-MODE] en los logs?
+   → Si NO → JavaScript no está enviando la solicitud
+
+3. ¿Ves [PHASE1] en los logs?
+   → Si NO → Bot no tiene phase1_system
+
+4. ¿Ves "Successfully set mode"?
+   → Si NO → operation_modes.py tiene un problema
+
+
+═════════════════════════════════════════════════════════════════════════════════
+
+RESULTADO:
+❌ "Error: Failed to switch mode" → ✅ "Aggressive mode activated!"
+
+═════════════════════════════════════════════════════════════════════════════════

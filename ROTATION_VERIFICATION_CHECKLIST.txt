@@ -1,0 +1,185 @@
+================================================================================
+CHECKLIST DE VERIFICACIÓN DEL SISTEMA DE ROTACIÓN
+================================================================================
+
+ANTES DE INTEGRAR:
+─────────────────
+☐ Leer ROTATION_SYSTEM_INTEGRATION.md
+☐ Leer ROTATION_SYSTEM_SUMMARY.md
+☐ Ejecutar: python test_rotation_manager.py
+☐ Verificar que todos los tests pasen (8/8)
+☐ Entender los 5 pasos de integración
+
+
+DURANTE LA INTEGRACIÓN:
+──────────────────────
+☐ Paso 1: Importar AssetRotationManager en main.py línea ~30
+☐ Paso 2: Inicializar en __init__ línea ~140
+☐ Paso 3: Validar señales con can_execute_signal()
+☐ Paso 4: Registrar operaciones con register_operation()
+☐ Paso 5: Cerrar operaciones con close_operation()
+
+Optional:
+☐ Paso 6: Bloquear cambio de activos con can_switch_asset()
+☐ Paso 7: Agregar logging de status
+
+
+VALIDACIÓN DESPUÉS DE INTEGRACIÓN:
+──────────────────────────────────
+☐ main.py importa AssetRotationManager
+☐ TradingBot.__init__() inicializa rotation_manager
+☐ process_signal_candidate() valida con can_execute_signal()
+☐ process_signal_candidate() registra con register_operation()
+☐ handle_signal_result() cierra con close_operation()
+☐ Logs muestran [ROTATION-MGR] cuando opera
+
+
+TESTING COMPLETO:
+─────────────────
+☐ Ejecutar el bot
+☐ Verificar que primera operación se registra
+☐ Ver logs: [ROTATION-MGR] ✅ Operation X registered
+☐ Ver logs: [ROTATION-MGR] 🔒 Asset LOCKED
+☐ Esperar a que cierre operación (~5 minutos)
+☐ Ver logs: [ROTATION-MGR] ✅ Operation X closed
+☐ Ver logs: [ROTATION-MGR] 🔓 Asset UNLOCKED
+☐ Ejecutar segunda operación en mismo activo
+☐ Verificar contador: 2/3
+☐ Ejecutar tercera operación
+☐ Verificar contador: 3/3 y LIMIT REACHED
+
+
+TEST DE RECHAZO DE ML BAJO:
+───────────────────────────
+☐ Intentar ejecutar con ML confidence < 65%
+☐ Verificar logs: ML confidence X% below threshold
+☐ Verificar que NO se registra la operación
+☐ Verificar que activo NO se bloquea
+
+
+TEST DE BLOQUEO DE CAMBIO:
+──────────────────────────
+☐ Ejecutar operación en EURUSD
+☐ Intentar cambiar a GBPUSD
+☐ Verificar bloqueo: Cannot switch: EURUSD has active operations
+☐ Esperar a que cierre la operación
+☐ Intentar cambiar de nuevo
+☐ Verificar que ahora es permitido
+
+
+TEST DE RESET:
+──────────────
+☐ Completar 3 operaciones (3/3)
+☐ Llamar reset_asset_rotation(asset)
+☐ Verificar logs: Rotation reset
+☐ Verificar contador vuelve a 0/3
+☐ Ejecutar nueva operación
+☐ Verificar que funciona (1/3)
+
+
+MONITOREO CONTÍNUO:
+───────────────────
+☐ Revisar logs [ROTATION-MGR] regularmente
+☐ Ejecutar status report: print(manager.get_status_report())
+☐ Verificar locked_assets: print(manager.get_locked_assets())
+☐ Verificar rotation_progress: print(manager.get_rotation_progress(asset))
+
+
+PERFORMANCE:
+─────────────
+☐ No hay lag en ejecución de operaciones
+☐ Operaciones se registran en < 1 segundo
+☐ Cambios de estado son inmediatos
+☐ Logs se escriben correctamente
+
+
+SEGURIDAD:
+──────────
+☐ No se ejecuta operación sin validación ML
+☐ No se cambia de activo con operaciones activas
+☐ No se ejecuta más de 3 operaciones por ciclo
+☐ Thread-safe (sin race conditions)
+
+
+DOCUMENTACIÓN:
+───────────────
+☐ Código está bien comentado
+☐ Funciones tienen docstrings
+☐ Logs son claros y descriptivos
+☐ Errores son informativos
+
+
+LOGS ESPERADOS:
+────────────────
+Búscar estos patrones en los logs:
+
+[ROTATION-MGR] Initialized
+[ROTATION-MGR] ✅ Operation X registered
+[ROTATION-MGR] 📊 Asset: X/3 ops
+[ROTATION-MGR] 🔒 LOCKED
+[ROTATION-MGR] 🤖 ML Confidence
+[ROTATION-MGR] ✅ Operation X closed
+[ROTATION-MGR] 🔓 UNLOCKED
+[ROTATION-MGR] ⚠️ ROTATION LIMIT REACHED
+
+
+TROUBLESHOOTING:
+────────────────
+Si no ves logs [ROTATION-MGR]:
+☐ Verificar que asset_rotation_manager.py está en carpeta correcta
+☐ Verificar import en main.py
+☐ Verificar inicialización en __init__
+
+Si operaciones no se registran:
+☐ Verificar que can_execute_signal() se llama
+☐ Verificar que register_operation() se llama
+☐ Revisar logs de can_execute_signal
+
+Si activo no se bloquea:
+☐ Verificar que register_operation() retorna True
+☐ Verificar que el activo se inicializa correctamente
+☐ Ver estado con get_status_report()
+
+Si no puede cambiar de activo:
+☐ Verificar can_switch_asset() resultado
+☐ Ver active_operations en status_report
+☐ Esperar a que operaciones se cierren
+
+
+CONFIGURACIÓN RECOMENDADA:
+──────────────────────────
+max_operations_per_rotation = 3
+ml_confidence_threshold = 0.65
+
+Alternativas:
+- Agresivo: threshold=0.60, ops=3
+- Conservador: threshold=0.75, ops=3  
+- Ultra-conservador: threshold=0.80, ops=2
+
+
+PRÓXIMO PASO DESPUÉS DE VERIFICAR TODO:
+───────────────────────────────────────
+✅ Sistema funcionando correctamente
+✅ Todo integrado y validado
+✅ Listo para trading en vivo
+
+Próximo: Monitorear logs regularmente y ajustar thresholds si es necesario.
+
+
+================================================================================
+FECHA DE SETUP: _________________
+
+RESPONSABLE: ____________________
+
+VERIFIED ON: _____________________
+
+STATUS: [ ] EN PROGRESO  [ ] COMPLETADO  [ ] ROLLBACK
+
+NOTES:
+________________________________________________________________________
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+================================================================================

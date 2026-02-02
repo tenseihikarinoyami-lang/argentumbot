@@ -1,0 +1,69 @@
+═══════════════════════════════════════════════════════════════════
+🔧 CORRECCIÓN DE SEÑALES - TENDENCIA vs CALL/PUT
+═══════════════════════════════════════════════════════════════════
+
+PROBLEMA IDENTIFICADO:
+- El bot estaba generando CALL en TODAS las tendencias bajistas
+- No respetaba la dirección de la tendencia
+- Invertía la lógica: CALL en downtrend, PUT en uptrend
+
+SOLUCIÓN IMPLEMENTADA:
+═══════════════════════════════════════════════════════════════════
+
+1. ✅ CORREGIDA LA LÓGICA INVERSA (líneas 342-368)
+   
+   ANTES (INCORRECTO):
+   - Downtrend + RSI < 35 = CALL ❌
+   - Uptrend + RSI > 65 = PUT ❌
+   
+   AHORA (CORRECTO):
+   - Downtrend + RSI < 35 = PUT ✅ (OVERSOLD)
+   - Downtrend + RSI < 50 = PUT ✅ (CONTINUATION)
+   - Uptrend + RSI > 65 = CALL ✅ (OVERBOUGHT)
+   - Uptrend + RSI > 50 = CALL ✅ (CONTINUATION)
+
+2. ✅ MEJORADA LA DETECCIÓN DE TENDENCIA
+   
+   ANTES:
+   - Solo usaba: Price vs EMA21 + MACD
+   - Muy sensible a ruido
+   
+   AHORA:
+   - Usa: Price vs EMA21, EMA21 vs EMA50, MACD histogram
+   - Más robusto, evita falsas señales
+   
+3. ✅ AGREGADOS NIVELES DE CONFIANZA
+   
+   - OVERSOLD/OVERBOUGHT extremo: 60% confianza
+   - CONTINUATION normal: 55% confianza
+   - En AUTO mode: se ejecutan todos (skips ML filter)
+
+═══════════════════════════════════════════════════════════════════
+
+LÓGICA CORRECTA AHORA:
+
+TENDENCIA BAJISTA (DOWNTREND):
+  ├─ RSI < 35  → PUT (OVERSOLD) - 60% confianza
+  ├─ RSI < 50  → PUT (CONTINUATION) - 55% confianza
+  └─ RSI ≥ 50  → SIN SEÑAL (esperar mejor setup)
+
+TENDENCIA ALCISTA (UPTREND):
+  ├─ RSI > 65  → CALL (OVERBOUGHT) - 60% confianza
+  ├─ RSI > 50  → CALL (CONTINUATION) - 55% confianza
+  └─ RSI ≤ 50  → SIN SEÑAL (esperar mejor setup)
+
+RANGO (RANGE):
+  └─ SIN SEÑAL (no hay tendencia clara)
+
+═══════════════════════════════════════════════════════════════════
+
+CAMBIOS EN main.py:
+- Línea 339-368: Nueva lógica de fallback
+- Detección de tendencia más robusta
+- Generación de PUT en downtrend
+- Generación de CALL en uptrend
+
+═══════════════════════════════════════════════════════════════════
+
+PRÓXIMO PASO: Reinicia el bot para aplicar los cambios
+═══════════════════════════════════════════════════════════════════

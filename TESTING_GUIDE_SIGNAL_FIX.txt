@@ -1,0 +1,124 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                    TESTING GUIDE - SIGNAL GENERATION FIX                     ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+CRITICAL FIXES APPLIED:
+1. ✅ Signal generation thresholds lowered (ADX deadlock resolved)
+2. ✅ 5-minute rotation period (was 60 seconds)
+3. ✅ Range signals now allowed with higher ADX
+4. ✅ Trend signals accept high ADX (>30) as volatility indicator
+
+═══════════════════════════════════════════════════════════════════════════════
+
+TEST STEP 1: START BOT AND MONITOR SIGNAL GENERATION
+─────────────────────────────────────────────────────
+
+Expected Behavior:
+  ✓ Bot starts on EUR/USD (or first asset)
+  ✓ Performs ~50+ analyses in first 3 minutes
+  ✓ Logs show signal generation attempts even with high ADX
+  
+Watch For (In Logs):
+  ✅ [FOREX] Buscando señal de TENDENCIA... → Should find signals
+  ✅ [REAL-TIME] Signal detected for EUR/USD → Signals being generated
+  ✅ [Tendencia] ENCONTRADA señal OR [Rango] ENCONTRADA señal
+  
+Bad Signs (Should NOT see):
+  ❌ "Volatilidad o fuerza insuficiente" repeating constantly
+  ❌ "Reversión bloqueada" at every candle close
+  ❌ No signal generation messages for 2+ minutes
+
+═══════════════════════════════════════════════════════════════════════════════
+
+TEST STEP 2: VERIFY 5-MINUTE ROTATION
+───────────────────────────────────────
+
+Expected Behavior:
+  ✓ Bot stays on first asset for ~5 minutes
+  ✓ Rotates to second asset around 5-minute mark
+  ✓ Log shows "[FOCUS] ✅ 5-minute focused phase complete"
+
+Watch For (In Logs):
+  ✅ [FOCUS] 🎯 Starting 5-minute focused phase on EUR/USD
+  ✅ [FOCUS] ✅ 5-minute focused phase complete on EUR/USD (X analyses)
+  ✅ [CYCLE 2] ➡️ Rotando a: GBP/USD (at ~5 minute mark)
+  
+Bad Signs (Should NOT see):
+  ❌ Rotation to new asset in 60 seconds
+  ❌ "[FOCUS] ✅ 60-second" in logs
+
+═══════════════════════════════════════════════════════════════════════════════
+
+TEST STEP 3: MONITOR ADX HANDLING
+──────────────────────────────────
+
+Watch For (In Logs):
+  ✓ With ADX=60+: 
+    - [Tendencia] Volatilidad o fuerza insuficiente → OK (still tries range)
+    - OR ✅ [Tendencia] ENCONTRADA señal (if ATR > 0.01)
+    - Followed by [Rango] attempts (should not be blocked)
+  
+  ✓ Signal generation with ADX=60 should work if:
+    - ATR normalized > 0.01, AND
+    - Bollinger bands or other indicators support the signal
+
+═══════════════════════════════════════════════════════════════════════════════
+
+TEST STEP 4: VERIFY SIGNAL EXECUTION
+──────────────────────────────────────
+
+Expected Signals in First 30 Minutes:
+  ✓ At least 5-10 signals attempted (even if not executed)
+  ✓ Some signals reach execution phase
+  
+Check Web Dashboard:
+  ✓ Statistics updating with new signal counts
+  ✓ History showing recent trades (if auto mode enabled)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+QUICK TROUBLESHOOTING
+─────────────────────
+
+If STILL NO SIGNALS after fixes:
+1. Check ATR normalized value in logs
+   - If ATR < 0.01: Market movement too low
+   - Solution: Lower ATR threshold further in config
+   
+2. Check Bollinger Bands / RSI / Stochastic
+   - May be missing "buy" or "sell" signals
+   - Solution: Adjust RSI/Stochastic thresholds in indicators.py
+   
+3. Check if asset has oscillating price
+   - If price stuck (no updates): Change asset or check WebSocket
+   
+4. Verify config.json has correct settings:
+   - ml_settings.min_confidence should be 0.60-0.70
+   - indicators.atr_min_threshold_for_trend should be 0.02 or lower
+
+═══════════════════════════════════════════════════════════════════════════════
+
+PERFORMANCE METRICS (After Fix)
+────────────────────────────────
+
+Expected After 1 Hour:
+  • Signals generated: 20-50+
+  • Assets rotated: 8-12 times
+  • Analyses per asset: 50-100+
+  • Time per asset: 5 minutes (exactly)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+FILES MODIFIED:
+  ✓ signal_generator.py (lines 145-158, 198-207)
+  ✓ real_time_monitor.py (line 71, 369, 396)
+
+RUN BOT:
+  $ python main.py
+
+MONITOR LOGS:
+  Watch for: [REAL-TIME] Signal detected
+             [Tendencia] ENCONTRADA
+             [Rango] ENCONTRADA
+
+═══════════════════════════════════════════════════════════════════════════════

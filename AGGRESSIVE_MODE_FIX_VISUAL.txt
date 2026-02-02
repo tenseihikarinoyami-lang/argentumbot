@@ -1,0 +1,228 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║               FIX: AGGRESSIVE MODE ⚡ - "Failed to switch mode"                  ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+
+❌ ANTES (PROBLEMA):
+════════════════════════════════════════════════════════════════════════════════
+
+Usuario hace clic en "⚡ Aggressive Mode":
+│
+└─→ JavaScript envía:
+    POST /api/mode
+    {"mode": "aggressive", "action": "start"}
+    │
+    └─→ web_interface.py procesa:
+        ├─ Mapea "aggressive" → "AUTO"  ✓
+        ├─ Llama: set_operation_mode("AUTO")  ← ❌ SIN PARÁMETROS
+        │         ↑
+        │         └─ AUTO REQUIERE: capital, risk_per_trade
+        │
+        ├─ operation_modes.py valida:
+        │  if capital is None or risk_per_trade is None:
+        │      return False  ← ❌ FALLA AQUÍ
+        │
+        └─→ Retorna: {"status": "error", "message": "Failed to switch mode"}
+            │
+            └─→ Usuario ve: ❌ Error: Failed to switch mode
+
+
+LOGS DE ERROR:
+──────────────
+[PHASE1] Invalid operation mode string: AUTO  ← Mentira, el problema es otro
+[MODE] Failed to switch mode                  ← Mensaje genérico sin detalles
+
+
+✅ DESPUÉS (SOLUCIÓN):
+════════════════════════════════════════════════════════════════════════════════
+
+Usuario hace clic en "⚡ Aggressive Mode":
+│
+└─→ JavaScript envía:
+    POST /api/mode
+    {"mode": "aggressive", "action": "start"}
+    │
+    └─→ web_interface.py AHORA procesa:
+        ├─ Logguea: [API-MODE] Received request: mode=aggressive, action=start
+        ├─ Mapea "aggressive" → "AUTO"  ✓
+        │
+        ├─ Prepara parámetros automáticamente:
+        │  kwargs = {
+        │      'capital': 1000,           ← 💡 Valor por defecto agregado
+        │      'risk_per_trade': 0.02     ← 💡 2% para modo agresivo
+        │  }
+        │
+        ├─ Llama: set_operation_mode("AUTO", capital=1000, risk_per_trade=0.02)  ✓
+        │
+        ├─ phase1_integration.py procesa:
+        │  └─ Logguea: [PHASE1] Setting operation mode: AUTO with kwargs: {...}
+        │
+        ├─ operation_modes.py valida:
+        │  if capital is None or risk_per_trade is None:
+        │      return False  ← ✓ AHORA TIENE VALORES
+        │  return True  ✓
+        │
+        ├─ phase1_integration.py actualiza:
+        │  trading_state['current_mode'] = 'AUTO'
+        │  Logguea: [PHASE1] Successfully set mode to AUTO
+        │
+        └─→ Retorna: {"status": "success", "message": "aggressive mode activated"}
+            │
+            └─→ Usuario ve: ✅ Aggressive mode activated!
+
+
+LOGS DE ÉXITO:
+──────────────
+[API-MODE] Received request: mode=aggressive, action=start          ✓
+[API-MODE] AUTO mode params: capital=1000, risk_per_trade=0.02    ✓
+[API-MODE] Calling set_operation_mode(AUTO, {...})                ✓
+[PHASE1] Setting operation mode: AUTO with kwargs: {...}          ✓
+[PHASE1] Successfully set mode to AUTO                            ✓
+[MODE] Successfully switched to aggressive (AUTO) mode            ✓
+
+
+════════════════════════════════════════════════════════════════════════════════
+                            COMPARACIÓN DE FLUJOS
+════════════════════════════════════════════════════════════════════════════════
+
+ANTES:                                    AHORA:
+────────────────────────────────────────  ────────────────────────────────────────
+
+┌─────────────────┐                       ┌─────────────────┐
+│   User clicks   │                       │   User clicks   │
+│ Aggressive Mode │                       │ Aggressive Mode │
+└────────┬────────┘                       └────────┬────────┘
+         │                                         │
+         ▼                                         ▼
+    /api/mode                              [API-MODE] Log request
+    {"mode": ..}                                   │
+         │                                         ▼
+         ▼                                  Map: aggressive → AUTO
+    Map mode to AUTO                               │
+         │                                         ▼
+         ▼                                  Add default params:
+    Call set_operation_mode                capital=1000
+    (WITHOUT params) ← ❌ PROBLEMA              risk=0.02
+         │                                       │
+         ▼                                       ▼
+    Validation fails                       Call set_operation_mode
+    └─ Missing capital ❌                  (WITH params) ✓
+    └─ Missing risk ❌                          │
+         │                                      ▼
+         ▼                                 Validation succeeds ✓
+    Return False                                │
+         │                                      ▼
+         ▼                                 Update state
+    Error response                              │
+         │                                      ▼
+         ▼                                 Return success
+    ❌ Failed to switch mode
+         │
+         ▼
+    User confused :(
+
+
+════════════════════════════════════════════════════════════════════════════════
+                        CAMBIOS EN web_interface.py
+════════════════════════════════════════════════════════════════════════════════
+
+FUNCIÓN: api_mode() - Endpoint POST /api/mode
+
+ANTES (línea 402):
+───────────────────
+    success = bot.phase1_system.set_operation_mode(internal_mode)
+    #  ↑
+    #  └─ Sin parámetros → AUTO falla
+
+
+AHORA (línea 412-424):
+──────────────────────
+    kwargs = {}
+    if internal_mode == 'AUTO':
+        kwargs['capital'] = data.get('capital', 1000)
+        kwargs['risk_per_trade'] = data.get('risk_per_trade', 0.02)
+    elif internal_mode == 'SEMI_AUTO':
+        kwargs['asset'] = data.get('asset', 'EURUSD')
+    
+    success = bot.phase1_system.set_operation_mode(internal_mode, **kwargs)
+    #  ↑
+    #  └─ Con parámetros → Funciona ✓
+
+
+════════════════════════════════════════════════════════════════════════════════
+                    PARÁMETROS POR DEFECTO INTELIGENTES
+════════════════════════════════════════════════════════════════════════════════
+
+AGGRESSIVE Mode:
+├─ Internal Mode: AUTO
+├─ Capital: $1000 (default, puede customizarse)
+└─ Risk per Trade: 2% (agresivo, normal es 1%)
+   → Resultado: Más señales, mayor riesgo
+
+CONSERVATIVE Mode:
+├─ Internal Mode: SEMI_AUTO
+├─ Asset: EURUSD (par mayor, más estable)
+└─ Duration: 60 minutos
+   → Resultado: Un solo par, baja frecuencia, bajo riesgo
+
+LEARNING Mode:
+├─ Internal Mode: MONITOR
+└─ Sin parámetros (solo lectura)
+   → Resultado: Genera señales pero NO ejecuta
+
+
+════════════════════════════════════════════════════════════════════════════════
+                        ARCHIVOS AFECTADOS
+════════════════════════════════════════════════════════════════════════════════
+
+✅ web_interface.py
+   └─ Endpoint /api/mode (línea 390-435)
+   └─ Agregó manejo automático de parámetros
+   └─ Agregó logging con prefijo [API-MODE]
+
+✅ dashboard_pro_modes.html
+   └─ Sin cambios necesarios
+   └─ Los botones ahora funcionan correctamente
+
+
+════════════════════════════════════════════════════════════════════════════════
+                            COMO VERIFICAR
+════════════════════════════════════════════════════════════════════════════════
+
+1. DESDE LA WEB:
+   ─────────────
+   http://localhost:5000
+   ↓
+   Haz clic en "⚡ Aggressive Mode"
+   ↓
+   Deberías ver: ✅ "Aggressive mode activated!"
+
+2. DESDE LOS LOGS:
+   ───────────────
+   Busca en los logs del bot:
+   
+   [API-MODE] Received request: mode=aggressive, action=start
+   [API-MODE] AUTO mode params: capital=1000, risk_per_trade=0.02
+   [API-MODE] Calling set_operation_mode(AUTO, {...})
+   [PHASE1] Setting operation mode: AUTO
+   [PHASE1] Successfully set mode to AUTO
+   [MODE] Successfully switched to aggressive (AUTO) mode
+   
+   Si ves todos estos logs → ✅ FUNCIONA PERFECTO
+
+3. CON SCRIPT DE TEST:
+   ──────────────────
+   python TEST_ALL_TRADING_MODES.py
+   
+   Verás:
+   ✅ SUCCESS: aggressive mode activated!
+   ✅ SUCCESS: conservative mode activated!
+   ✅ SUCCESS: learning mode activated!
+
+
+════════════════════════════════════════════════════════════════════════════════
+
+ANTES:  ❌ Error: Failed to switch mode
+DESPUÉS: ✅ Aggressive mode activated!
+
+═════════════════════════════════════════════════════════════════════════════════

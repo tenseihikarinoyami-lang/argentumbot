@@ -1,0 +1,97 @@
+═══════════════════════════════════════════════════════════════
+  FIX APPLIED: ML Learning Signals System
+═══════════════════════════════════════════════════════════════
+
+PROBLEMA:
+─────────
+Cuando la pérdida diaria excedía -10%, el bot bloqueaba todas las señales.
+Esto impedía que los modelos de ML aprendieran con nuevos datos.
+
+Resultado: Modelos nunca mejoraban, siempre cometían los mismos errores.
+
+
+SOLUCIÓN IMPLEMENTADA:
+──────────────────────
+Se creó un sistema de dos modos:
+
+1. NORMAL (Trading permitido)
+   └─ Genera señal → La ejecuta → Gana/Pierde dinero
+
+2. LEARNING (Trading pausado por pérdida)
+   └─ Genera señal → NO la ejecuta → Guarda para entrenar ML
+
+
+ARCHIVOS MODIFICADOS:
+─────────────────────
+
+1. account_risk_manager.py (Línea ~417)
+   ✅ Nuevo método: can_generate_learning_signals()
+   - Permite generar señales incluso si trading está pausado
+   - Solo bloquea si hay límite de pérdidas consecutivas
+
+2. main.py - Línea ~335 (_on_candle_closed callback)
+   ✅ Cambio: Si trading está pausado pero puede generar:
+   - Marca signal['learning_mode'] = True
+   - Permite continuar procesando
+
+3. main.py - Línea ~391 (_process_queued_signal)
+   ✅ Cambio: Duplica el check para aprendizaje
+   - Genera con learning_mode si es necesario
+
+4. main.py - Línea ~452 (Ejecución)
+   ✅ Nuevo: Skip execution para learning_mode
+   - Guarda en BD sin ejecutar orden
+   - Modelos ML aprenden del dato
+
+
+COMPORTAMIENTO ESPERADO:
+────────────────────────
+
+ANTES:
+  23:55:44 - Signal generated: True
+  23:55:44 - ⚠️ Trading paused: Daily loss exceeded: -10.0%
+  23:55:44 - Signal IGNORED  ❌
+  23:55:45 - Signal generated: False  ❌
+
+DESPUÉS:
+  23:55:44 - Signal generated: True
+  23:55:44 - ⚠️ Trading paused... Signal marked for ML learning  ✅
+  23:55:44 - 📚 Learning mode: Saving signal...  ✅
+  23:55:45 - Signal generated: True  ✅
+  23:55:45 - 📚 Learning mode: Saving signal...  ✅
+
+
+VENTAJAS:
+─────────
+✅ Modelos ML aprenden 24/7
+✅ Generan 1-2 señales por activo siempre
+✅ Sin riesgo (learning_mode no ejecuta)
+✅ Más datos de entrenamiento = mejor accuracy
+✅ Recuperación más rápida de pérdidas
+
+
+QUÉ HACE AHORA:
+───────────────
+El bot continuará generando:
+- 1-2 señales por activo cada 60 segundos
+- TODAS en modo NORMAL se ejecutan
+- TODAS en modo LEARNING se guardan (sin ejecutar)
+- Los modelos ML entrenan con todos los datos
+
+Resultado esperado:
+→ Próxima sesión: Modelos más inteligentes
+→ Menos fallos de predicción
+→ Mejor tasa de ganancia
+
+
+MONITOREO EN LOGS:
+──────────────────
+Busca estos mensajes:
+  📚 Learning mode: Signal marked/Saving
+  ℹ️ Trading paused: Processing signal for ML learning
+  Signal marked for ML learning only
+
+═══════════════════════════════════════════════════════════════
+Implementado: 2025-12-11
+Status: ✅ LISTA PARA USAR
+═══════════════════════════════════════════════════════════════

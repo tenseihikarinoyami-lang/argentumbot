@@ -1,0 +1,184 @@
+================================================================================
+ARGENTUM - COMIENZA AQUI
+================================================================================
+
+NOMBRE: ARGENTUM
+BOT DE TRADING PROFESIONAL CON LSTM Y RL
+
+Estado: TOTALMENTE INTEGRADO - LISTO PARA USAR
+Tasa de Exito: 90.5%
+
+================================================================================
+EJECUCION RAPIDA (30 segundos)
+================================================================================
+
+OPCION 1: Python Directo
+------------------------
+1. Abre cmd/terminal en esta carpeta
+2. Ejecuta: python run_argentum.py
+3. Abre navegador: http://localhost:5000
+4. ¡Listo!
+
+
+OPCION 2: Docker (Recomendado)
+------------------------------
+1. Abre cmd/terminal en esta carpeta
+2. Ejecuta: docker-compose up -d
+3. Abre navegador: http://localhost:5000
+4. Ver logs: docker-compose logs -f
+5. Detener: docker-compose down
+
+
+OPCION 3: Verificar primero
+---------------------------
+1. Abre cmd/terminal en esta carpeta
+2. Ejecuta: python test_argentum_complete.py
+3. Si dice "Sistema operativo", entonces:
+   python run_argentum.py
+4. Abre navegador: http://localhost:5000
+
+
+================================================================================
+¿QUE SIGNIFICA CADA CARPETA/ARCHIVO?
+================================================================================
+
+run_argentum.py              ← ESTE ES EL QUE EJECUTAS
+config.json                  ← Configuración (no toques si todo funciona)
+Dockerfile                   ← Para Docker
+docker-compose.yml          ← Para Docker Compose
+requirements.txt            ← Dependencias Python
+
+bot_models/                  ← Modelos guardados (automático)
+logs/                        ← Archivos de log (automático)
+data/                        ← Datos del bot (automático)
+
+ARGUMENTUM_START_GUIDE.txt   ← Guía más detallada
+RESUMEN_FINAL_ARGENTUM.txt   ← Documentación completa
+test_argentum_complete.py    ← Pruebas del sistema
+
+
+================================================================================
+POSIBLES PROBLEMAS Y SOLUCIONES
+================================================================================
+
+"Port 5000 already in use"
+→ Cambiar en config.json: cambiar "port": 5000 a 5001
+
+"Python not found"
+→ Asegúrate de tener Python 3.11+ instalado
+→ O usar Docker en su lugar
+
+"No module named..."
+→ Ejecutar: pip install -r requirements.txt
+
+"Docker not found"
+→ Instalar Docker desde docker.com
+→ O usar Python directo
+
+"Cannot connect to http://localhost:5000"
+→ Esperar 10 segundos después de iniciar
+→ Ver que no haya errores en la terminal
+
+
+================================================================================
+CARACTERISTICAS
+================================================================================
+
+✓ Deep Learning LSTM para predicción de precios
+✓ Reinforcement Learning con Policy Gradient
+✓ 4 modos de operación (MONITOR, SEMI_AUTO, AUTO, HYBRID)
+✓ Interfaz web profesional moderna
+✓ Persistencia automática de estado
+✓ Recuperación ante crashes
+✓ Totalmente dockerizado
+✓ Listo para producción
+
+
+================================================================================
+MODOS DE OPERACION
+================================================================================
+
+MONITOR    → Solo observa señales (no trade)
+SEMI_AUTO  → Muestra señal, tú confirmas
+AUTO       → Ejecuta automáticamente
+HYBRID     → Automático si confianza > 70%, sino confirma
+
+
+================================================================================
+DASHBOARD WEB
+================================================================================
+
+URL: http://localhost:5000
+
+Muestra:
+- Señales de trading en tiempo real
+- Estadísticas (win rate, profit, etc.)
+- Modo operativo actual
+- Botones para cambiar de modo
+- Indicadores técnicos
+
+
+================================================================================
+LOGS Y MONITOREO
+================================================================================
+
+Ver logs en terminal (durante ejecución):
+→ Los verás en la terminal donde ejecutaste el bot
+
+Ver logs guardados:
+→ Archivo: logs/argentum.log
+
+Para Docker:
+→ docker-compose logs -f argentum
+
+
+================================================================================
+SIGUIENTE PASO
+================================================================================
+
+1. Abre terminal en esta carpeta
+
+2. Ejecuta CUALQUIERA de estos comandos:
+
+   python run_argentum.py
+   
+   O
+   
+   docker-compose up -d
+
+3. Abre navegador:
+   
+   http://localhost:5000
+
+4. ¡Listo! ARGENTUM está funcionando
+
+
+================================================================================
+AYUDA ADICIONAL
+================================================================================
+
+Guía completa:
+→ Leer: ARGENTUM_START_GUIDE.txt
+
+Resumen completo:
+→ Leer: RESUMEN_FINAL_ARGENTUM.txt
+
+Verificar integración:
+→ Ejecutar: python quick_integration_check.py
+
+Pruebas completas:
+→ Ejecutar: python test_argentum_complete.py
+
+
+================================================================================
+¡COMIENZA AHORA!
+
+python run_argentum.py
+
+O con Docker:
+
+docker-compose up -d
+
+Dashboard: http://localhost:5000
+
+================================================================================

@@ -1,0 +1,165 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                     🚀 COMIENZA AQUÍ - SOLUCIÓN RÁPIDA                       ║
+║                    (Bot no ejecuta operaciones en AUTO MODE)                 ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+⚡ RESUMEN DEL PROBLEMA:
+========================
+
+❌ Bot no puede detectar el activo actual ("Asset detectado: None")
+❌ Bot no puede cambiar de activo ("No se encontró el botón de selección")
+❌ Sin activo = Sin señales = Sin operaciones
+
+CAUSA: Los selectores CSS de Quotex están desactualizados (interfaz cambió)
+
+
+✅ SOLUCIÓN EN 5 MINUTOS:
+=========================
+
+OPCIÓN 1: Test Rápido Primero
+─────────────────────────────
+
+1. Abre Chrome:
+   chrome.exe --remote-debugging-port=9222
+
+2. Navega a: https://qxbroker.com/es/demo-trade
+
+3. Espera a que cargue completamente
+
+4. En otra PowerShell ejecuta:
+   cd c:\Users\usuario\Documents\2
+   python TEST_ASSET_DETECTION.py
+
+5. Si ve ✅ en todos los tests → El problema está resuelto
+   Si ve ❌ → Continúa con la Opción 2
+
+
+OPCIÓN 2: Actualizar Selectores
+───────────────────────────────
+
+1. Abre Chrome:
+   chrome.exe --remote-debugging-port=9222
+
+2. Navega a: https://qxbroker.com/es/demo-trade
+
+3. Ejecuta el diagnosticador:
+   python DIAGNOSE_QUOTEX_SELECTORS.py
+
+4. Espera a que termine (1-2 minutos)
+
+5. Busca en la salida los selectores que funcionan para:
+   - "BUSCANDO NOMBRE DEL ACTIVO ACTUAL" (elemento que contiene EUR/USD, etc)
+   - "BUSCANDO BOTÓN DE SELECTOR" (botón clickeable)
+   - "BUSCANDO CAMPO DE BÚSQUEDA" (input text para escribir)
+
+6. Abre broker_capture.py en tu editor
+
+7. Ve a línea ~1639 (_get_current_chart_asset_async)
+   Reemplaza los selectores en la lista 'selectors' con los que funcionan
+
+8. Ve a línea ~1689 (_change_asset_on_chart_async)
+   Reemplaza 'asset_selector_buttons' y 'search_input_selectors'
+   con los selectores que funcionan
+
+9. Guarda el archivo
+
+10. Prueba el bot:
+    python main.py
+
+
+OPCIÓN 3: Usar Parche Rápido (Si las opciones anteriores son complicadas)
+──────────────────────────────────────────────────────────────────────────
+
+1. Abre PATCH_BROKER_CAPTURE_ROBUST.py en tu editor
+
+2. Copia la función PATCH_1_ROBUST_GET_ASSET (es la más importante)
+
+3. Abre broker_capture.py
+
+4. Busca la función "_get_current_chart_asset_async" (línea ~1624)
+
+5. Reemplaza TODA esa función con el código del parche
+
+6. Guarda
+
+7. Prueba:
+   python main.py
+
+
+ARCHIVOS QUE TE AYUDARÁN:
+========================
+
+📄 00_START_HERE.txt
+   → Este archivo (acciones inmediatas)
+
+📄 QUICK_FIX_AUTO_MODE.txt
+   → Solución en 3 pasos más simple
+
+📄 TEST_ASSET_DETECTION.py  🔧
+   → Script para verificar si funciona
+   
+📄 DIAGNOSE_QUOTEX_SELECTORS.py  🔧
+   → Script para encontrar selectores correctos
+   
+📄 PATCH_BROKER_CAPTURE_ROBUST.py
+   → Código mejorado para copiar/pegar
+
+📄 BOT_AUTO_MODE_ISSUE_ANALYSIS.md
+   → Análisis técnico completo
+
+
+LÍNEA DE TIEMPO ESTIMADA:
+=========================
+
+Opción 1: 5-10 minutos (si solo es test)
+Opción 2: 15-20 minutos (si necesita actualizar selectores)
+Opción 3: 5-10 minutos (parche rápido)
+
+
+ESPERAR... ¿SIMPLEMENTE NO FUNCIONA?
+====================================
+
+Si después de todo aún no funciona:
+
+1. Abre Chrome manualmente: chrome.exe --remote-debugging-port=9222
+2. Navega a https://qxbroker.com/es/demo-trade
+3. VERIFICA que ves el gráfico con precios reales (no una página blanca)
+4. Abre la Consola de Chrome (F12)
+5. Verifica que no hay errores en rojo
+6. Si ves errores, copialos y revísalos en PATCH_BROKER_CAPTURE_ROBUST.py
+
+Recuerda: Los selectores pueden cambiar si Quotex se actualiza.
+Cuando eso pase, necesitarás ejecutar el diagnóstico de nuevo.
+
+
+🎯 RECOMENDACIÓN:
+================
+
+1. Comienza con TEST_ASSET_DETECTION.py (rápido)
+2. Si falla, usa DIAGNOSE_QUOTEX_SELECTORS.py (más preciso)
+3. Si aún así no funciona, usa PATCH_BROKER_CAPTURE_ROBUST.py (más robusto)
+
+Eso debería resolver el 99% de los casos.
+
+
+NOTA IMPORTANTE:
+===============
+
+✅ El código para ejecutar trades en modo AUTO EXISTE y ESTÁ CORRECTO
+   (línea 312 en main.py)
+
+✅ Los problemas de ML débiles NO IMPORTAN en modo AUTO
+   (las señales se ejecutan de todas formas)
+
+❌ El ÚNICO problema es la DETECCIÓN DE ACTIVOS
+   (una vez arreglado, el bot debería funcionar)
+
+
+¿LISTO? Comienza por:
+
+   python TEST_ASSET_DETECTION.py
+
+Buena suerte! 🚀
+
+═══════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,176 @@
+════════════════════════════════════════════════════════════════════════════════
+                          ⚡ QUICK CHECK - BOTONES AUTOMÁTICOS
+════════════════════════════════════════════════════════════════════════════════
+
+Haz esto en 2 minutos para verificar que todo funciona:
+
+════════════════════════════════════════════════════════════════════════════════
+
+PASO 1: Verifica que los archivos cambios están en su lugar
+─────────────────────────────────────────────────────────────
+
+Abre terminal/PowerShell y ejecuta:
+
+dir c:\Users\usuario\Documents\2\dashboard_pro_modes.html
+dir c:\Users\usuario\Documents\2\web_interface.py
+
+✓ Ambos archivos deben existir
+
+════════════════════════════════════════════════════════════════════════════════
+
+PASO 2: Verifica que los endpoints existen
+──────────────────────────────────────────
+
+Abre terminal y busca:
+
+findstr /n "def api_mode" c:\Users\usuario\Documents\2\web_interface.py
+findstr /n "def api_settings" c:\Users\usuario\Documents\2\web_interface.py
+
+✓ Ambas funciones deben aparecer
+
+════════════════════════════════════════════════════════════════════════════════
+
+PASO 3: Verifica que los onclick están en el HTML
+──────────────────────────────────────────────────
+
+Abre dashboard_pro_modes.html en editor de texto y busca:
+
+onclick="startMode('aggressive')
+onclick="startMode('conservative')
+onclick="startMode('learning')
+onclick="applySettings()"
+onclick="resetDefaults()"
+onclick="stopMode()"
+
+✓ Debes encontrar TODAS estas 6 instancias
+
+════════════════════════════════════════════════════════════════════════════════
+
+PASO 4: Test en vivo (cuando el bot esté corriendo)
+────────────────────────────────────────────────────
+
+1. Abre en navegador:
+   http://127.0.0.1:5000
+
+2. Haz clic en tarjeta "⚡ Aggressive Mode"
+
+3. Presiona botón "Start Aggressive Mode"
+
+✓ Debes ver notificación verde: "✅ Aggressive mode activated!"
+✓ En logs del bot debes ver: [MODE] Switched to aggressive (AUTO) mode
+
+════════════════════════════════════════════════════════════════════════════════
+
+PASO 5: Test con curl (si tienes curl instalado)
+──────────────────────────────────────────────────
+
+Abre PowerShell y ejecuta:
+
+curl.exe -X POST http://127.0.0.1:5000/api/mode -H "Content-Type: application/json" -d "{\"mode\":\"aggressive\",\"action\":\"start\"}"
+
+✓ Debes obtener respuesta JSON con status "success"
+
+════════════════════════════════════════════════════════════════════════════════
+
+PASO 6: Test Stop Button
+────────────────────────
+
+En dashboard, presiona "Stop"
+
+✓ Debes ver: "✅ Bot stopped!"
+✓ En logs: [MODE] Bot stopped via API
+
+════════════════════════════════════════════════════════════════════════════════
+
+PASO 7: Test Configuración Avanzada
+───────────────────────────────────
+
+1. Haz clic en "🎯 Advanced"
+
+2. Cambia "Min Confidence" a 70
+
+3. Cambia "Target Win Rate" a 75
+
+4. Presiona "Apply Settings"
+
+✓ Debes ver: "✅ Settings applied!"
+✓ En logs: [SETTINGS] Applied: min_confidence=70%, target_win_rate=75%
+
+════════════════════════════════════════════════════════════════════════════════
+
+CHECKLIST DE VERIFICACIÓN:
+
+☐ dashboard_pro_modes.html existe y tiene botones con onclick
+☐ web_interface.py tiene endpoints /api/mode y /api/settings
+☐ Las funciones JavaScript startMode, stopMode, applySettings existen
+☐ Notificaciones visuales funcionan (verde, rojo, azul)
+☐ Bot responde a solicitudes de modo
+☐ Configuración se actualiza en el bot
+☐ Logs muestran todas las operaciones
+
+════════════════════════════════════════════════════════════════════════════════
+
+SI ALGO FALLA:
+
+❌ No aparecen botones:
+   → Verifica que dashboard_pro_modes.html está completo
+   → Recarga la página (Ctrl+F5)
+
+❌ Notificaciones no aparecen:
+   → Abre Consola (F12) y busca errores JavaScript
+   → Verifica que showNotification() está definida
+
+❌ API responde con error:
+   → Verifica que bot_instance está registrado
+   → Busca [MODE] o [SETTINGS] en logs
+   → Comprueba que bot.running se actualiza
+
+❌ Modo no cambia:
+   → Verifica logs para ver si set_operation_mode() fue llamado
+   → Comprueba que phase1_system existe
+   → Intenta con curl directamente
+
+════════════════════════════════════════════════════════════════════════════════
+
+LOGS A BUSCAR:
+
+Búsqueda en logs para confirmar operación:
+
+[MODE] Switched to aggressive (AUTO) mode      ← Modo Agresivo iniciado
+[MODE] Switched to conservative (SEMI_AUTO)   ← Modo Conservador iniciado
+[MODE] Switched to learning (MONITOR)         ← Modo Aprendizaje iniciado
+[MODE] Bot stopped via API                     ← Bot detenido
+[SETTINGS] Applied: min_confidence=%           ← Configuración aplicada
+[PHASE1] AUTO mode: Executing trade            ← Ejecutando trade automático
+
+════════════════════════════════════════════════════════════════════════════════
+
+PRUEBA DE STRESS TEST:
+
+Para verificar que funciona bajo presión:
+
+1. Inicia modo Aggressive
+2. Rápidamente presiona Stop
+3. Inicia modo Conservative
+4. Cambia configuración 3 veces
+5. Presiona Stop
+
+✓ Ningún error debe aparecer
+✓ Todos los cambios deben procesarse
+
+════════════════════════════════════════════════════════════════════════════════
+
+RESULTADO FINAL:
+
+Si completaste TODOS los pasos sin errores:
+
+🟢 ¡SISTEMA 100% FUNCIONAL!
+
+El bot está listo para operar completamente automático desde la interfaz web.
+
+════════════════════════════════════════════════════════════════════════════════
+
+Tiempo estimado: 2-5 minutos
+Dificultad: ⭐ Muy fácil (solo verificación)
+
+════════════════════════════════════════════════════════════════════════════════

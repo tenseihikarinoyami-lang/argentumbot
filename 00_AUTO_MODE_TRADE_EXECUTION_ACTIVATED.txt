@@ -1,0 +1,171 @@
+================================================================================
+AUTO MODE TRADE EXECUTION - FULLY ACTIVATED ✅
+================================================================================
+
+STATUS: Tu bot ejecutará trades AUTOMÁTICAMENTE haciendo clicks en la UI
+
+CAMBIOS APLICADOS:
+================================================================================
+
+1. ✅ Agregada importación de AutoModeTradeExecutor
+   Línea 31: from trade_executor_auto_mode import AutoModeTradeExecutor
+
+2. ✅ Lógica de selección automática de ejecutor
+   Línea 96-103: Detecta si auto_mode está habilitado en config
+   - Si auto_mode = true → Usa AutoModeTradeExecutor (clicks automáticos)
+   - Si auto_mode = false → Usa TradeExecutor (manual)
+
+3. ✅ Ejecución de trades con soporte a ambos modos
+   Línea 310-346: Llamadas adaptadas al tipo de ejecutor
+
+TU CONFIGURACIÓN:
+================================================================================
+
+File: config.json
+
+"auto_mode": {
+  "enabled": true,      ← ✅ HABILITADO - EJECUTARÁ AUTOMÁTICAMENTE
+  "execute_all": true,
+  "force_notify": true
+}
+
+"trade_amount": 10      ← Cantidad por trade: $10
+
+FLUJO COMPLETO AHORA:
+================================================================================
+
+1. Genera Señal    ← Análisis técnico detecta oportunidad
+2. Pasa Filtros    ← ML valida (>65% confianza)
+3. ✅ EJECUTA TRADE ← AutoModeTradeExecutor hace clicks automáticos
+4. Guarda en BD    ← Registra la operación
+5. Monitorea       ← Evaluador espera resultado
+6. Registra Resultado ← Win/Loss/Draw
+
+LOGS QUE VERÁS:
+================================================================================
+
+[TREND] 📈 BULLISH signal: 2 confirmations, RSI=53.8
+[TRADE-EXEC] 🤖 Auto Trade executed: EUR/USD CALL ($10)
+[EVALUATOR] Signal 12345 evaluated: WIN (+$8.50)
+
+O Si Falla:
+[TREND] 📈 BULLISH signal detected
+[ASYNC] Signal filtered by ML: EUR/USD (45% < 65%)    ← Bloqueado por filtro
+[TRADE-EXEC] ⚠️ Failed to execute auto trade          ← Error en clicks
+
+CÓMO FUNCIONA AUTO MODE:
+================================================================================
+
+1. Detecta que auto_mode = true en config.json
+2. Inicializa AutoModeTradeExecutor en lugar de TradeExecutor
+3. Cuando una señal pasa todos los filtros:
+   a) Extrae: asset, direction (CALL/PUT), expiration_minutes
+   b) Llama: execute_trade(asset, direction, expiration, amount)
+   c) AutoMode hace clicks automáticamente en:
+      - Botón de CALL
+      - O botón de PUT
+      - Confirma la operación
+
+ANTES DE REINICIAR:
+================================================================================
+
+✅ Verifica que:
+   - Browser (Chrome) está abierto
+   - Estás logueado en Quotex
+   - La página está cargada y lista
+   - El script tiene acceso a hacer clicks
+
+⚠️ Nota:
+   - El bot hará clicks automáticamente
+   - Si no funciona, recuerda que es automático y puede fallar
+   - Los clicks ocurren muy rápido (sub-segundo)
+
+CÓMO REINICIAR:
+================================================================================
+
+Opción 1 - Terminal Simple:
+python main.py
+
+Opción 2 - Script Automatizado (Recomendado):
+.\RESTART_BOT_WITH_FIX.ps1
+
+VALIDACIÓN INMEDIATA:
+================================================================================
+
+1. Espera 2-3 minutos (para que se genere una nueva señal)
+2. Busca [TRADE-EXEC] en los logs
+3. Deberías ver: [TRADE-EXEC] 🤖 Auto Trade executed: XXX CALL/PUT ($10)
+
+Si NO ves [TRADE-EXEC]:
+→ Revisa que se generen señales: [TREND] 📈 BULLISH signal
+→ Si ves [ASYNC] Signal filtered: el filtro bloqueó
+→ Si ves [TRADE-EXEC] ⚠️: hubo error en los clicks
+
+ESPERADO EN 30 MINUTOS:
+================================================================================
+
+✅ Múltiples [TRADE-EXEC] 🤖 Auto Trade executed
+✅ Dashboard muestra operaciones ejecutadas
+✅ Trades aparecen en el broker
+✅ Resultados se evalúan cuando expiren
+
+CONFIGURACIÓN RECOMENDADA:
+================================================================================
+
+Si quieres más agresividad:
+{
+  "auto_mode": {
+    "enabled": true,
+    "execute_all": true,        ← Ejecuta todas las señales
+    "force_notify": true         ← Fuerza notificación
+  },
+  "trade_amount": 20            ← Aumenta a $20 por trade
+}
+
+Si quieres más conservador:
+{
+  "auto_mode": {
+    "enabled": true,
+    "execute_all": false,       ← Solo señales filtradas
+    "force_notify": false
+  },
+  "trade_amount": 5             ← Solo $5 por trade
+}
+
+IMPORTANTE - MODO AUTOMÁTICO:
+================================================================================
+
+El bot HARÁ CLICKS AUTOMÁTICAMENTE en la UI del broker.
+
+✅ PRO:
+   - Ejecución instantánea
+   - Sin intervención manual
+   - Aproveita movimientos rápidos
+
+⚠️ CONTRA:
+   - Si hay error en los clicks, trades no se ejecutan
+   - Browser debe estar abierto y accesible
+   - Los clicks son muy rápidos
+
+SOPORTE:
+================================================================================
+
+Si algo falla:
+1. Reinicia: python main.py
+2. Espera 2 minutos
+3. Busca [TRADE-EXEC] en logs
+4. Verifica que Browser está listo
+
+Si sigue sin funcionar:
+→ Verifica AutoModeTradeExecutor.py existe
+→ Verifica broker = 'quotex' en config
+→ Verifica Browser está en foco y accesible
+
+================================================================================
+ESTADO: ✅ AUTO MODE ACTIVATION COMPLETE
+BOT EJECUTARÁ TRADES AUTOMÁTICAMENTE AL GENERAR SEÑALES
+================================================================================
+
+Fecha: 2025-12-30 16:05
+Cambios: +2 importaciones, +1 lógica de selección, +1 ejecución adaptada
+Status: LISTO PARA USAR

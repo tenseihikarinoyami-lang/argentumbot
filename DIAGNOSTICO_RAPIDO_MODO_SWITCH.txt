@@ -1,0 +1,138 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                    DIAGNÓSTICO RÁPIDO - CAMBIO DE MODO                         ║
+║                                                                                 ║
+║  Cuando intentes cambiar de modo en la interfaz web, busca estos LOGS:         ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+
+🔍 BUSCA ESTOS 4 LOGS EN ESTE ORDEN:
+
+   1️⃣  [API] Received set_mode request: mode=AUTO, data={...}
+       ↳ Si VES esto → JavaScript envió la solicitud ✓
+       ↳ Si NO ves → Problema en JavaScript (F12 Console)
+
+   2️⃣  [PHASE1] Setting operation mode: AUTO with kwargs: {...}
+       ↳ Si VES esto → Python recibió la solicitud ✓
+       ↳ Si NO ves → Bot no iniciado o no tiene phase1_system
+
+   3️⃣  [PHASE1] Successfully set mode to AUTO
+       ↳ Si VES esto → Cambio fue exitoso ✓
+       ↳ Si NO ves → Problema en operation_modes.py
+
+   4️⃣  [MODE] Successfully switched to AUTO mode
+       ↳ Si VES esto → Respuesta preparada ✓
+       ↳ Si NO ves → Error durante respuesta
+
+
+═════════════════════════════════════════════════════════════════════════════════
+
+📊 MATRIZ DE DIAGNÓSTICO:
+
+┌─────────────────────────────────────┬──────────────────────────────────────┐
+│ VES ESTOS LOGS                      │ SIGNIFICA                            │
+├─────────────────────────────────────┼──────────────────────────────────────┤
+│ ✓ 1 ✓ 2 ✓ 3 ✓ 4                    │ ✅ TODO PERFECTO                    │
+│                                     │    Cambio de modo funcionando        │
+├─────────────────────────────────────┼──────────────────────────────────────┤
+│ ✗ 1 ✗ 2 ✗ 3 ✗ 4                    │ ❌ BOT NO INICIADO                  │
+│                                     │    Ejecuta: python main.py          │
+├─────────────────────────────────────┼──────────────────────────────────────┤
+│ ✓ 1 ✗ 2 ✗ 3 ✗ 4                    │ ❌ FASE1 NO EXISTE                  │
+│                                     │    main.py no tiene phase1_system   │
+├─────────────────────────────────────┼──────────────────────────────────────┤
+│ ✓ 1 ✓ 2 ✗ 3 ✗ 4                    │ ❌ MODO INVÁLIDO O PARAMETROS       │
+│                                     │    Revisa operation_modes.py        │
+├─────────────────────────────────────┼──────────────────────────────────────┤
+│ ✓ 1 ✓ 2 ✓ 3 ✗ 4                    │ ⚠️  CAMBIO OK PERO RESPUESTA MALA   │
+│                                     │    Error al preparar respuesta JSON  │
+└─────────────────────────────────────┴──────────────────────────────────────┘
+
+
+═════════════════════════════════════════════════════════════════════════════════
+
+🛠️ COMANDOS PARA FILTRAR LOGS:
+
+PowerShell (Windows):
+────────────────────
+   python main.py | Select-String "\[API\]|\[PHASE1\]|\[MODE\]"
+
+Command Prompt (Windows):
+─────────────────────────
+   python main.py | find "[API]"
+   (ejecuta 3 veces, cambiando [API] por [PHASE1], [MODE])
+
+Linux/Mac:
+──────────
+   python main.py | grep -E "\[API\]|\[PHASE1\]|\[MODE\]"
+
+
+═════════════════════════════════════════════════════════════════════════════════
+
+⚡ TEST RÁPIDO (30 SEGUNDOS):
+
+   Terminal 1:
+   $ python main.py
+   
+   Terminal 2:
+   $ python TEST_MODE_SWITCH.py
+   
+   Resultado:
+   ✅ 4/4 tests passed → TODO FUNCIONA
+   ❌ Alguno falla → Busca el error en los logs
+
+
+═════════════════════════════════════════════════════════════════════════════════
+
+❓ ERRORES COMUNES:
+
+   ERROR: "Bot not initialized"
+   ────────────────────────────
+   Causa: python main.py no está corriendo
+   Fix: Abre Terminal 1 y ejecuta: python main.py
+
+
+   ERROR: "Phase1 system not initialized"
+   ──────────────────────────────────────
+   Causa: Bot no tiene phase1_system
+   Fix: Verifica que main.py inicialice: self.phase1_system = Phase1System(...)
+
+
+   ERROR: "Invalid mode: XXX"
+   ──────────────────────────
+   Causa: Modo inválido
+   Fix: Usa solo: MONITOR, SEMI_AUTO, AUTO, HYBRID
+
+
+   ERROR: "Connection refused"
+   ───────────────────────────
+   Causa: Web server no corre en localhost:5000
+   Fix: Verifica main.py está ejecutándose
+
+
+═════════════════════════════════════════════════════════════════════════════════
+
+✅ CHECKLIST FINAL:
+
+   □ python main.py ejecutándose
+   □ Logs muestran "[INIT] Web server starting"
+   □ http://localhost:5000 accesible
+   □ Haz clic en "Automático"
+   □ Llenas Capital: 1000, Riesgo: 1
+   □ Haz clic en "Confirmar"
+   □ Ves: ✅ "Modo cambiado a AUTO"
+   □ Logs muestran los 4 logs esperados
+
+
+═════════════════════════════════════════════════════════════════════════════════
+
+📚 DOCUMENTACION COMPLETA:
+
+   RESUMEN_2MIN_MODO_SWITCH.txt          ← Lee esto primero
+   INSTRUCCIONES_FIX_MODO_SWITCH.txt     ← Paso a paso detallado
+   MODO_SWITCH_FIX.md                    ← Documentación técnica
+   FIX_MODO_SWITCH_RESUMEN.txt           ← Resumen visual
+   TEST_MODE_SWITCH.py                   ← Script de prueba
+   DIAGNOSTICO_RAPIDO_MODO_SWITCH.txt    ← Este archivo
+
+
+═════════════════════════════════════════════════════════════════════════════════

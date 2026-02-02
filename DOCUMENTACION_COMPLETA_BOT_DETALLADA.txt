@@ -1,0 +1,1848 @@
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+                    DOCUMENTACIÓN COMPLETA DEL BOT DE TRADING - ARGENTUM
+                                   DETALLES MÁXIMOS Y COMPLETOS
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+📋 CONTENIDO DE LA DOCUMENTACIÓN:
+1. Flujo de Ejecución General del Bot
+2. Archivo: main.py (Módulo Principal - Orquestación)
+3. Archivo: logger_config.py (Sistema de Logging)
+4. Archivo: config.json (Configuración del Bot)
+5. Archivo: broker_capture.py (Captura de Datos del Broker)
+6. Archivo: indicators.py (Indicadores Técnicos)
+7. Archivo: signal_generator.py (Generador de Señales)
+8. Archivo: database.py (Base de Datos SQLite)
+9. Funciones de Apoyo y Componentes
+10. Orden de Ejecución en Tiempo Real
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+1. FLUJO DE EJECUCIÓN GENERAL DEL BOT
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                    INICIO DEL BOT (LÍNEA 965 DE main.py)                        │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+LÍNEA 965-985:
+if __name__ == '__main__':
+    bot = TradingBot()  # Crea instancia del bot
+    try:
+        bot.start()     # Inicia el bot
+        while bot.running:
+            time.sleep(0.5)  # Mantiene el hilo principal activo
+    except KeyboardInterrupt:
+        bot.stop()  # Detiene el bot si se presiona Ctrl+C
+
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                    SECUENCIA DE INICIALIZACIÓN (LÍNEAS 59-136)                  │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+PASO 1: __init__(self, config_path: str = 'config.json')
+────────────────────────────────────────────────────────────────
+
+LÍNEA 67-75: Cargar archivo de configuración
+    - Abre 'config.json' usando resource_path()
+    - Decodifica JSON a diccionario Python
+    - Si falla: lanza excepción JSONDecodeError
+
+LÍNEA 78-104: Inicializar componentes principales
+    - TradingDatabase: Conexión a SQLite (trading_signals.db)
+    - BrokerCapture: Automatización del navegador para capturar datos
+    - TechnicalIndicators: Calculadora de indicadores técnicos
+    - SignalGenerator: Generador de señales de trading
+    - MLTradingModel: Modelo de Machine Learning (XGBoost/LightGBM)
+    - Notifier: Envío de notificaciones por Telegram
+    - NewsFilter: Filtro de noticias económicas
+    - CorrelationManager: Gestor de correlaciones entre activos
+    - HistoryTracker: Rastreador de historial de operaciones
+    - TradeExecutor: Ejecutor de operaciones manuales O AutoModeTradeExecutor
+
+LÍNEA 97-103: Seleccionar modo de ejecución
+    - Si config['auto_mode']['enabled'] = true:
+        → Usar AutoModeTradeExecutor (ejecuta trades automáticamente)
+    - Si config['auto_mode']['enabled'] = false:
+        → Usar TradeExecutor (requiere confirmación manual)
+
+LÍNEA 108-110: Inicializar componentes de optimización
+    - DataCacheManager: Cache de datos (TTL 60 segundos)
+    - RealTimeMonitor: Monitor en tiempo real de candles
+    - SignalAsyncProcessor: Procesador asincrónico de señales (cola max 500)
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+PASO 2: bot.start() (LÍNEAS 138-206)
+────────────────────────────────────────
+
+LÍNEA 146-147: Iniciar navegador
+    - self.broker.start(headless=False)
+    - Abre Chrome con conexión a Quotex broker
+    - Inicia captura de WebSocket
+
+LÍNEA 149-156: Iniciar SignalEvaluator
+    - Crea instancia de SignalEvaluator
+    - Asigna callback: self.evaluator.on_signal_evaluated = self.handle_signal_result
+    - Inicia monitoreo de resultados de señales
+    - URL dinámica: http://localhost:5000/api/signal/update
+
+LÍNEA 158-160: Verificar estado del modelo ML
+    - Si ML model no está entrenado: cargar datos históricos para entrenar
+    - Si está entrenado: usarlo directamente
+
+LÍNEA 162-172: Iniciar componentes de optimización
+    - cache_manager.start(): Inicia cache con TTL de 60 segundos
+    - real_time_monitor.start(): Monitorea candles en tiempo real
+      ├─ Callback: _on_candle_closed() cuando cierra vela
+    - signal_processor.start(): Procesa señales de forma asincrónica
+
+LÍNEA 174-177: Iniciar servidor web
+    - Lanza Flask en hilo daemon
+    - URL de acceso: http://localhost:5000
+    - Proporciona dashboard interactivo
+
+LÍNEA 195-202: Iniciar loop de trading
+    - Lanza self.run_trading_loop_parallel() en hilo daemon
+    - Este hilo maneja el monitoreo continuo de activos
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+PASO 3: Monitoreo en Tiempo Real (LÍNEA 208-735)
+────────────────────────────────────────────────────────
+
+FUNCIÓN: _on_candle_closed(asset: str, data: Dict[str, Any])
+    Llamada automáticamente cuando cierra una vela de 1 minuto
+
+    LÍNEA 217-223: Verificar si activo está en cooldown
+        - Si asset está en cooldown_assets: salir (evitar múltiples trades)
+        - Si cooldown ha expirado: eliminar de cooldown_assets
+
+    LÍNEA 225-228: Verificar payout mínimo
+        - Si payout < 80: salir (payout insuficiente)
+        - asset_payouts[asset] debe ser >= 80
+
+    LÍNEA 230-233: Obtener datos del gráfico (con cache)
+        df_1m = self._get_dataframe_cached(asset, 1)
+        - Intenta usar cache primero (TTL 60s)
+        - Si cache vacío o < 50 candles: obtener nuevos datos
+        - Si falla: retornar None
+
+    LÍNEA 235-238: Calcular indicadores técnicos
+        indicators_1m = self.indicators_optimizer.calculate_all_optimized(df_1m)
+        - Calcula: RSI, MACD, Bollinger, EMA, Estocástico, ATR, ADX, OBV, Ichimoku
+        - Optimizado para velocidad
+
+    LÍNEA 240-242: Generar señal
+        signal = self.signal_generator.generate_signal(asset, indicators_1m, is_otc)
+        - Combina indicadores técnicos
+        - Aplica reglas de trading
+        - Retorna señal si confidence >= 65%
+
+    LÍNEA 244-260: Encolar señal para procesamiento asincrónico
+        - Si confidence > 80%: Priority = CRITICAL
+        - Si confidence > 70%: Priority = HIGH
+        - Si confidence > 65%: Priority = MEDIUM
+        - Agregar a cola de signal_processor
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+2. ARCHIVO: main.py (MÓDULO PRINCIPAL)
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+TAMAÑO: 985 líneas
+PROPÓSITO: Orquesta todos los componentes del bot de trading
+
+IMPORTACIONES PRINCIPALES (LÍNEAS 5-33):
+────────────────────────────────────────
+import json                                   # Lectura de configuración
+import time                                   # Delays y control de tiempo
+import threading                              # Multihilo
+import sys, os                               # Acceso a recursos
+from concurrent.futures import ThreadPoolExecutor  # Pool de hilos
+from typing import Dict, Optional, List, Any # Type hints
+import numpy as np                           # Operaciones numéricas
+from datetime import datetime, timedelta, UTC # Manejo de fechas
+
+# MÓDULOS INTERNOS IMPORTADOS:
+from logger_config import setup_logger       # Sistema de logging
+from broker_capture import BrokerCapture     # Automatización browser
+from indicators import TechnicalIndicators   # Indicadores técnicos
+from signal_generator import SignalGenerator # Generador de señales
+from database import TradingDatabase         # Base de datos
+from ml_model import MLTradingModel          # Modelo ML (XGBoost/LightGBM)
+from signal_evaluator import SignalEvaluator # Evaluador de resultados
+from notifications import Notifier          # Notificaciones Telegram
+from correlation_manager import CorrelationManager  # Correlaciones
+from news_filter import NewsFilter           # Filtro de noticias
+from web_interface import run_server, update_statistics  # Dashboard web
+from market_data_service import MarketDataService  # Datos de mercado
+from real_time_monitor import RealTimeMonitor     # Monitor en tiempo real
+from data_cache_manager import DataCacheManager   # Cache de datos
+from signal_async_processor import SignalAsyncProcessor, SignalPriority
+from indicators_optimizer import IndicatorsOptimizer  # Optimizador de indicadores
+from trade_executor import TradeExecutor    # Ejecución manual
+from trade_executor_auto_mode import AutoModeTradeExecutor  # Ejecución automática
+import requests                              # Solicitudes HTTP
+
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                    CLASE PRINCIPAL: TradingBot (LÍNEA 56)                       │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+ATRIBUTOS PRINCIPALES:
+──────────────────────
+
+self.config: Dict[str, Any]
+    - Diccionario con configuración del bot (cargado de config.json)
+    - Contiene: broker, assets, timeframes, indicadores, ML settings, etc.
+
+self.database: TradingDatabase
+    - Conexión a SQLite
+    - Almacena: señales, resultados, métricas de desempeño
+    - Tablas: signals, performance_metrics, model_history
+
+self.broker: BrokerCapture
+    - Automatiza el navegador Chrome
+    - Obtiene datos del gráfico de Quotex
+    - Ejecuta órdenes (CALL/PUT)
+    - Captura precios del WebSocket
+
+self.indicators_calculator: TechnicalIndicators
+    - Calcula todos los indicadores técnicos
+    - Entrada: DataFrame de OHLCV
+    - Salida: Diccionario con indicadores
+
+self.signal_generator: SignalGenerator
+    - Genera señales de trading combinando indicadores
+    - Calcula confidence basado en múltiples factores
+    - Retorna: Diccionario con signal_type (CALL/PUT) y confidence
+
+self.ml_model: MLTradingModel
+    - Modelo de Machine Learning (XGBoost/LightGBM/Neural Network)
+    - Puede estar entrenado o no entrenado
+    - Proporciona predicciones de precio
+
+self.trade_executor: TradeExecutor OR AutoModeTradeExecutor
+    - TradeExecutor: ejecuta trades manualmente
+    - AutoModeTradeExecutor: ejecuta trades automáticamente
+    - Selección basada en config['auto_mode']['enabled']
+
+self.history_tracker: HistoryTracker
+    - Rastrea historial completo de operaciones
+    - Almacena: asset, dirección, hora, resultado, ganancia/pérdida
+
+self.cache_manager: DataCacheManager
+    - Cache en memoria para datos de gráficos
+    - TTL: 60 segundos
+    - Reduce solicitudes al broker
+
+self.real_time_monitor: RealTimeMonitor
+    - Monitorea cierres de candles en tiempo real
+    - Ejecuta callback cuando cierra vela
+    - Permite procesamiento inmediato de señales
+
+self.signal_processor: SignalAsyncProcessor
+    - Procesa señales de forma asincrónica
+    - Cola máxima: 500 señales
+    - Prioridades: CRITICAL, HIGH, MEDIUM
+
+MÉTRICAS Y ESTADO:
+──────────────────
+
+self.running: bool
+    - Estado del bot (True = ejecutándose, False = detenido)
+
+self.last_signals: Dict[str, datetime]
+    - Timestamp de última señal por activo
+    - Evita múltiples señales en corto tiempo
+
+self.loss_streaks: Dict[str, int]
+    - Racha de pérdidas consecutivas por activo
+    - Si >= 3: activar stop-loss (cooldown)
+
+self.cooldown_assets: Dict[str, datetime]
+    - Activos en pausa después de 3 pérdidas
+    - Pausa: 30 minutos (configurable)
+
+self.asset_payouts: Dict[str, float]
+    - Payout actual de cada activo
+    - Solo señales si payout >= 80
+
+self.risk_levels: Dict[str, float]
+    - Nivel de riesgo actual por activo
+    - Aumenta con victorias, reinicia con pérdidas
+
+self.dynamic_ml_threshold: float
+    - Umbral ML ajustable dinámicamente
+    - Ajusta automáticamente según win rate
+    - Rango: 60% a 80%
+
+self.strict_mode_enabled: bool
+    - Activa filtros estrictos si ML model es "maduro"
+    - Criterios: 200+ señales y WR > 58%
+
+MÉTODOS PRINCIPALES:
+────────────────────
+
+1. __init__(config_path: str = 'config.json') → None
+   LÍNEA 59-136
+   - Inicializa todos los componentes
+   - Carga configuración
+   - Valida recursos necesarios
+   - Levanta excepción si hay error
+
+2. start() → None
+   LÍNEA 138-206
+   - Inicia navegador
+   - Inicia evaluador de señales
+   - Inicia componentes de optimización
+   - Inicia servidor web
+   - Inicia loop de trading
+   - Estado: self.running = True
+
+3. _on_candle_closed(asset: str, data: Dict[str, Any]) → None
+   LÍNEA 208-259
+   - Callback cuando cierra vela
+   - Valida activo no en cooldown
+   - Obtiene datos cached
+   - Calcula indicadores
+   - Genera y encola señal
+
+4. _get_dataframe_cached(asset: str, timeframe: int) → Optional[pd.DataFrame]
+   LÍNEA 260-...
+   - Obtiene datos del cache primero
+   - Si cache vacío: obtiene datos frescos del broker
+   - Retorna DataFrame con OHLCV
+
+5. _process_queued_signal(signal: Dict[str, Any]) → None
+   - Procesa señales de la cola asincrónica
+   - Ejecuta la operación si pasa validaciones
+   - Actualiza historial
+
+6. process_signal_candidate(asset_data: Dict, timeframe: int, df_1m: pd.DataFrame) → None
+   LÍNEA 695-760
+   - Procesa candidato de señal
+   - Calcula indicadores
+   - Genera señal
+   - Envía a interfaz web
+   - Registra en historial
+
+7. run_trading_loop_parallel() → None
+   - Loop principal de trading
+   - Ejecuta rotación de activos
+   - Monitorea activos en paralelo
+   - Ajusta umbrales dinámicamente
+
+8. adjust_dynamic_threshold(current_stats: Dict[str, Any]) → None
+   LÍNEA 760-789
+   - Ajusta umbral ML automáticamente
+   - Si WR bajo: reduce umbral (más señales)
+   - Si WR alto: aumenta umbral (menos señales)
+   - Cada 25 señales
+
+9. check_and_activate_strict_mode(current_stats: Dict[str, Any]) → None
+   LÍNEA 791-815
+   - Activa modo estricto si modelo es maduro
+   - Criterios: 200+ señales, WR > 58%
+   - Aplica filtros más estrictos
+
+10. handle_signal_result(asset: str, result: str) → None
+    LÍNEA 872-900
+    - Maneja resultado de señal (win/loss/draw)
+    - Actualiza racha de pérdidas
+    - Actualiza nivel de riesgo
+    - Activa stop-loss si racha >= 3
+
+11. analyze_on_demand(asset) → Dict
+    LÍNEA 902-961
+    - Analiza activo bajo demanda desde dashboard
+    - Cambia gráfico al activo
+    - Espera fin de vela
+    - Obtiene datos frescos
+    - Procesa señal
+
+12. stop() → None
+    LÍNEA 844-870
+    - Detiene todos los componentes
+    - Cierra navegador
+    - Detiene evaluador
+    - Limpia recursos
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+3. ARCHIVO: logger_config.py
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+TAMAÑO: 79 líneas
+PROPÓSITO: Sistema centralizado de logging para toda la aplicación
+
+FUNCIÓN PRINCIPAL: setup_logger()
+─────────────────────────────────
+
+def setup_logger(name: str, log_level: str = "INFO", log_dir: str = "logs") → logging.Logger
+
+PARÁMETROS:
+    name: str                   - Nombre del logger (típicamente __name__)
+    log_level: str = "INFO"    - Nivel de logging (DEBUG, INFO, WARNING, ERROR, CRITICAL)
+    log_dir: str = "logs"      - Directorio donde guardar archivos de log
+
+PROCESO INTERNO:
+─────────────────
+
+LÍNEA 29-30: Crear directorio de logs
+    - log_path = Path(log_dir)
+    - log_path.mkdir(exist_ok=True)  # Crea si no existe
+
+LÍNEA 32-36: Configurar logger
+    - logger = logging.getLogger(name)
+    - logger.setLevel(logger_level)
+    - Convierte string a nivel de logging
+
+LÍNEA 38-40: Evitar duplicación de handlers
+    - Si logger.handlers ya existe: retornar early
+    - Previene múltiples handlers
+
+LÍNEA 42-51: Crear formatters
+    detailed_formatter:
+        '%(asctime)s - %(name)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s'
+        Ejemplo: 2025-01-01 10:30:45 - main - INFO - [main.py:125] - Trading started
+    
+    console_formatter:
+        '%(asctime)s - %(levelname)s - %(message)s'
+        Ejemplo: 2025-01-01 10:30:45 - INFO - Trading started
+
+LÍNEA 53-57: Configurar file handler
+    - log_file = log_path / f"trading_bot_{YYYYMMDD}.log"
+    - Ejemplo: logs/trading_bot_20250101.log
+    - Encoding UTF-8 (soporta emoji en Windows)
+    - Nivel: DEBUG (registra todo)
+
+LÍNEA 59-62: Configurar console handler
+    - StreamHandler() para salida a consola
+    - Nivel: INFO (o lo especificado)
+    - Encoding UTF-8 para emoji
+
+LÍNEA 64-69: Forzar UTF-8 en Windows
+    - Si stream tiene método reconfigure(): usarlo
+    - Previene problemas de emoji en Windows
+
+LÍNEA 71-75: Agregar handlers a logger
+    - logger.addHandler(file_handler)
+    - logger.addHandler(console_handler)
+    - Retornar logger configurado
+
+LÍNEA 78-79: Logger raíz de aplicación
+    - root_logger = setup_logger("TradingBot", log_level=os.getenv("LOG_LEVEL", "INFO"))
+    - Se usa en toda la aplicación
+
+FLUJO EN PRÁCTICA:
+──────────────────
+
+En main.py:
+    logger = setup_logger(__name__)  # Retorna logger para módulo actual
+
+Uso:
+    logger.info("[BOT] Starting trading bot")      # Escribe en archivo y consola
+    logger.warning("[WARN] Insufficient balance")  # Escribe en archivo y consola
+    logger.error("[ERROR] Connection failed")      # Escribe en archivo y consola
+    logger.debug("[DEBUG] Variable x = 5")         # Solo en archivo
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+4. ARCHIVO: config.json
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+TAMAÑO: 213 líneas
+PROPÓSITO: Configuración completa del bot de trading
+
+ESTRUCTURA PRINCIPAL:
+─────────────────────
+
+{
+  "bot_name": "ARGENTUM",              # Nombre del bot
+  "broker": "quotex",                  # Broker a conectar
+  "timeframes": [1, 5],                # Timeframes en minutos
+  "assets": [...],                     # Lista de activos a monitorear
+  "indicators": {...},                 # Parámetros de indicadores
+  "ml_settings": {...},                # Configuración de ML
+  "monitor_settings": {...},           # Monitoreo
+  "signal_generation": {...},          # Generación de señales
+  "quality_filters": {...},            # Filtros de calidad
+  "web_server": {...},                 # Servidor web
+  "operation_modes": {...},            # Modos de operación
+  "risk_management": {...},            # Gestión de riesgo
+  "notifications": {...},              # Notificaciones
+  "auto_mode": {...},                  # Ejecución automática
+  ...
+}
+
+SECCIÓN: bot_name
+────────────────
+"bot_name": "ARGENTUM"
+- Nombre identificativo del bot
+- Usado en notificaciones y logs
+
+SECCIÓN: broker
+────────────────
+"broker": "quotex"
+- Broker a utilizar
+- Soportados: quotex, pocketoption
+- Afecta a: BrokerCapture, selecciones, URLs
+
+SECCIÓN: timeframes
+──────────────────
+"timeframes": [1, 5]
+- Marcos temporales a analizar (en minutos)
+- [1, 5] = análisis en velas de 1 y 5 minutos
+- Mayor detalle = más oportunidades pero más ruido
+
+SECCIÓN: assets
+──────────────
+"assets": [
+  "EUR/USD",           # Pares de forex principales
+  "GBP/USD",
+  ...
+  "Bitcoin",           # Criptomonedas
+  "Gold",              # Commodities
+  "US-30"              # Índices
+]
+- 120+ activos totales
+- Incluye: Forex, Criptomonedas, Commodities, Índices
+- OTC = activos con menos liquidez (over-the-counter)
+
+SECCIÓN: indicators
+───────────────────
+"indicators": {
+  "rsi_period": 14,                    # RSI lookback
+  "rsi_overbought": 70,                # RSI sobrecompra
+  "rsi_oversold": 30,                  # RSI sobreventa
+  "macd_fast": 12,                     # MACD fast EMA
+  "macd_slow": 26,                     # MACD slow EMA
+  "macd_signal": 9,                    # MACD signal line
+  "bb_period": 20,                     # Bollinger Bands período
+  "bb_std": 2,                         # Bollinger Bands desviación estándar
+  "ema_periods": [9, 21, 50],          # Períodos EMA
+  "stochastic_k": 14,                  # Estocástico K
+  "stochastic_d": 3,                   # Estocástico D
+  "bb_min_width_for_breakout": 0.15,  # Ancho mínimo BB para breakout
+  "atr_min_threshold_for_trend": 0.7,  # ATR mínimo para tendencia
+  "dynamic_expiration_atr_threshold": 1.5  # ATR para expiración
+}
+
+CÁLCULOS DE INDICADORES:
+- RSI(14): Momentum oscilador, rango 0-100
+- MACD(12,26,9): Convergencia/divergencia de medias móviles
+- Bollinger Bands(20,2): Bandas de volatilidad
+- EMA(9,21,50): Medias móviles exponenciales
+- Estocástico(14,3): Momentum relativo
+- ATR: Average True Range (volatilidad)
+- ADX: Average Directional Index (fuerza de tendencia)
+- OBV: On-Balance Volume (volumen)
+- Ichimoku: Nube Ichimoku (análisis multidimensional)
+
+SECCIÓN: ml_settings
+────────────────────
+"ml_settings": {
+  "min_confidence": 0.65,              # Confianza mínima (65%)
+  "min_ml_win_probability": 0.65,      # Probabilidad mínima ML
+  "learning_rate": 0.05,               # Tasa de aprendizaje
+  "training_window": 2000,             # Ventana de entrenamiento
+  "payout_assumed": 0.85,              # Payout asumido (85%)
+  "use_xgboost": true,                 # Usar XGBoost
+  "use_lightgbm": true,                # Usar LightGBM
+  "use_neural_network": true,          # Usar Red Neural
+  "debug_mode": true,                  # Modo debug activo
+  "aggressive_mode": false,            # NO generar muchas señales
+  "execute_all_signals": false,        # NO ejecutar todas
+  "no_filtering": false,               # Aplicar filtros
+  "retrain_every_n_signals": 50,       # Reentrenar cada 50 señales
+  "target_win_rate": 60.0,             # Objetivo de WR (60%)
+  "min_trend_confidence_for_execution": 0.70,  # Confianza mínima ejecución
+  "min_trend_confidence_for_generation": 0.50  # Confianza mínima generación
+}
+
+VARIABLES CLAVE:
+- min_confidence: 65% = umbral para generar señal
+- learn_rate: Cómo ajusta el modelo entre trades
+- target_win_rate: Bot intenta alcanzar 60% WR
+- retrain_every_n_signals: Actualiza modelo cada 50 señales
+
+SECCIÓN: auto_mode
+──────────────────
+"auto_mode": {
+  "enabled": true,                     # ACTIVA AUTO EJECUCIÓN
+  "execute_all": true,                 # Ejecutar TODAS las señales
+  "force_notify": true                 # Notificar de todas
+}
+
+CUANDO enabled=true:
+- Se usa AutoModeTradeExecutor (no TradeExecutor)
+- Las señales se ejecutan automáticamente
+- El bot hace click en CALL/PUT sin intervención manual
+
+CUANDO enabled=false:
+- Se usa TradeExecutor (modo manual)
+- Las señales se generan pero no se ejecutan
+- Requiere intervención manual
+
+SECCIÓN: notifications
+──────────────────────
+"notifications": {
+  "telegram_token": "8302689657:AAGar8utrYo61Rwmeovl0LIu_sUlfifqRNc",
+  "telegram_chat_id": "-1002987025847",
+  "notify_only_optimal": false
+}
+
+Donde:
+- telegram_token: Token del bot en Telegram
+- telegram_chat_id: ID del chat donde enviar mensajes
+- notify_only_optimal: Si true, solo notifica señales óptimas
+
+SECCIÓN: risk_management
+────────────────────────
+"risk_management": {
+  "total_capital": 10000,              # Capital total ($10,000)
+  "max_risk_per_trade": 0.02,          # Máximo 2% por trade
+  "max_daily_loss": 0.05               # Máximo 5% pérdida diaria
+}
+
+SECCIÓN: web_server
+──────────────────
+"web_server": {
+  "host": "localhost",
+  "port": 5000
+}
+
+Acceso: http://localhost:5000
+- Dashboard en tiempo real
+- Historial de operaciones
+- Gráficos de desempeño
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+5. ARCHIVO: broker_capture.py (CLASE BrokerCapture)
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+TAMAÑO: ~2500 líneas
+PROPÓSITO: Automatizar navegador y capturar datos de broker Quotex/PocketOption
+
+IMPORTS Y DEPENDENCIAS:
+──────────────────────
+from playwright.async_api import async_playwright, Page  # Automatización browser
+import pandas as pd                                      # DataFrames
+import numpy as np                                       # Operaciones numéricas
+from PIL import Image                                    # Procesamiento imágenes
+from market_data_service import MarketDataService       # Servicio datos mercado
+from logger_config import setup_logger                  # Sistema logging
+
+CLASE PRINCIPAL: BrokerCapture
+──────────────────────────────
+
+ATRIBUTOS PRINCIPALES:
+    self.broker: str                # 'quotex' o 'pocketoption'
+    self.page: Page                 # Página de Playwright
+    self.browser                    # Instancia del navegador
+    self.context                    # Contexto del navegador
+    self.market_data_service        # Servicio datos mercado
+    self.ws_listener                # Listener WebSocket
+    self.candles_cache: Dict        # Cache de candles
+    self.prices_cache: Dict         # Cache de precios
+    self.config: Dict               # Configuración
+
+MÉTODOS PRINCIPALES:
+────────────────────
+
+1. __init__(broker: str = 'quotex')
+   - Inicializa BrokerCapture
+   - Configura parámetros del broker
+   - NO inicia navegador (se hace en start())
+
+2. start(headless: bool = False)
+   - Inicia Playwright y Chrome
+   - Abre página de Quotex
+   - Inicia WebSocket listener
+   - headless=False: muestra navegador (visual debugging)
+
+3. get_dataframe(asset: str, timeframe: int, source_tag: str = "") → Optional[pd.DataFrame]
+   PROPÓSITO: Obtener datos OHLCV del gráfico
+   
+   ENTRADA:
+       asset: str          - Activo ('EUR/USD', 'Bitcoin', etc.)
+       timeframe: int      - Timeframe en minutos (1, 5, etc.)
+       source_tag: str     - Tag para logging (ej: "[1M Real-Time]")
+   
+   SALIDA:
+       DataFrame con columnas:
+           - open: Precio apertura
+           - high: Precio máximo
+           - low: Precio mínimo
+           - close: Precio cierre
+           - volume: Volumen
+
+   PROCESO INTERNO:
+       1. Buscar asset en selector
+       2. Click en asset para cargar gráfico
+       3. Esperar carga de datos
+       4. Extraer datos via JavaScript DOM
+       5. Retornar DataFrame
+
+4. get_current_chart_asset() → Optional[str]
+   - Obtiene el activo actualmente mostrado en gráfico
+   - Extrae del DOM
+
+5. change_asset_on_chart(asset: str)
+   - Cambia el activo mostrado en gráfico
+   - Abre selector de assets
+   - Click en el activo deseado
+
+6. click_call_button(timeframe: int = 60)
+   PROPÓSITO: Ejecutar operación CALL (precio sube)
+   
+   ENTRADA:
+       timeframe: int  - Expiración en segundos (60, 120, 300, etc.)
+   
+   PROCESO:
+       1. Buscar botón CALL en DOM
+       2. Verificar que está enabled
+       3. Click en botón CALL
+       4. Sistema ejecuta orden de compra
+
+7. click_put_button(timeframe: int = 60)
+   PROPÓSITO: Ejecutar operación PUT (precio baja)
+   
+   ENTRADA:
+       timeframe: int  - Expiración en segundos
+   
+   PROCESO:
+       1. Buscar botón PUT en DOM
+       2. Verificar que está enabled
+       3. Click en botón PUT
+       4. Sistema ejecuta orden de venta
+
+8. get_asset_payout(asset: str) → float
+   - Obtiene payout actual de un activo
+   - Ejemplo: 85 = 85% de ganancia
+   - Extrae del DOM
+
+9. wait_for_price_update(timeout: int = 10)
+   - Espera a que se actualice el precio
+   - Útil después de cambiar activo
+   - Timeout: máximo segundos de espera
+
+10. close()
+    - Cierra navegador
+    - Libera recursos
+    - Detiene WebSocket listener
+
+FLUJO TÍPICO DE USO:
+────────────────────
+
+# En main.py:
+broker = BrokerCapture('quotex')
+broker.start(headless=False)
+
+# Obtener datos
+df = broker.get_dataframe('EUR/USD', 1)
+
+# Ejecutar orden CALL
+broker.click_call_button(timeframe=60)
+
+# Cambiar activo
+broker.change_asset_on_chart('GBP/USD')
+
+# Cerrar
+broker.close()
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+6. ARCHIVO: indicators.py (CLASE TechnicalIndicators)
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+TAMAÑO: ~410 líneas
+PROPÓSITO: Calcular indicadores técnicos desde datos OHLCV
+
+CLASE PRINCIPAL: TechnicalIndicators
+────────────────────────────────────
+
+ATRIBUTOS:
+    self.config: Dict[str, Any]  # Configuración de indicadores
+
+INICIALIZACIÓN:
+    def __init__(self, config: Dict[str, Any]):
+        self.config = config
+
+MÉTODO PRINCIPAL: calculate_all(df: pd.DataFrame) → Optional[Dict[str, Any]]
+────────────────────────────────────────────────────────────────────────────
+
+ENTRADA:
+    df: pd.DataFrame con columnas:
+        - open: float
+        - high: float
+        - low: float
+        - close: float
+        - volume: float
+
+VALIDACIÓN:
+    Si len(df) < 50: return None  # Insuficientes datos
+
+SALIDA:
+    Diccionario con todos los indicadores calculados
+    {
+        'close_price': float,
+        'prev_close_price': float,
+        'rsi': {...},
+        'macd': {...},
+        'bollinger': {...},
+        'ema': {...},
+        'stochastic': {...},
+        'atr': {...},
+        'adx': {...},
+        'obv': {...},
+        'ichimoku': {...},
+        'candle_ratio': {...},
+        'sma_200': float
+    }
+
+INDICADORES CALCULADOS:
+────────────────────────
+
+1. RSI (Relative Strength Index)
+   ────────────────────────────────
+   def calculate_rsi(df: pd.DataFrame) → Dict[str, Any]
+   
+   FÓRMULA:
+       RSI = 100 - (100 / (1 + RS))
+       donde RS = Ganancia promedio / Pérdida promedio
+   
+   PERIODO: config['indicators']['rsi_period'] = 14 (por defecto)
+   
+   SALIDA:
+       {
+           'value': float,           # RSI actual (0-100)
+           'prev_value': float,      # RSI vela anterior
+           'overbought': bool,       # True si RSI > 70
+           'oversold': bool,         # True si RSI < 30
+           'signal': 'buy'|'sell'|'neutral'  # Señal
+       }
+   
+   INTERPRETACIÓN:
+       - RSI > 70: Sobrecompra (posible caída)
+       - RSI < 30: Sobreventa (posible subida)
+       - 30-70: Neutral
+
+2. MACD (Moving Average Convergence Divergence)
+   ────────────────────────────────────────────
+   def calculate_macd(df: pd.DataFrame) → Dict[str, Any]
+   
+   CÁLCULO:
+       MACD = EMA(12) - EMA(26)
+       Signal = EMA(9) del MACD
+       Histogram = MACD - Signal
+   
+   SALIDA:
+       {
+           'macd': float,           # Línea MACD
+           'signal': float,         # Línea de señal
+           'histogram': float,      # Diferencia
+           'crossover': 'bullish'|'bearish'|'none'  # Cruce
+       }
+   
+   INTERPRETACIÓN:
+       - MACD > Signal: Alcista
+       - MACD < Signal: Bajista
+       - Cruce: Cambio de tendencia
+
+3. Bollinger Bands
+   ───────────────
+   def calculate_bollinger_bands(df: pd.DataFrame) → Dict[str, Any]
+   
+   CÁLCULO:
+       SMA = Media móvil simple (20 períodos)
+       Banda Superior = SMA + (2 × Desv. Est.)
+       Banda Inferior = SMA - (2 × Desv. Est.)
+   
+   SALIDA:
+       {
+           'upper': float,          # Banda superior
+           'middle': float,         # Media
+           'lower': float,          # Banda inferior
+           'width': float,          # Ancho bandas
+           'position': float,       # Posición del precio (0-1)
+           'squeeze': bool          # True si bandas muy estrechas
+       }
+   
+   INTERPRETACIÓN:
+       - Precio en banda superior: Sobrecompra
+       - Precio en banda inferior: Sobreventa
+       - Bandas estrechas: Baja volatilidad (próxima ruptura)
+
+4. EMA (Exponential Moving Average)
+   ────────────────────────────────
+   def calculate_ema(df: pd.DataFrame) → Dict[str, Any]
+   
+   PERÍODOS: [9, 21, 50] (configurable)
+   
+   SALIDA:
+       {
+           'ema_9': float,
+           'ema_21': float,
+           'ema_50': float,
+           'ema_9_above_21': bool,     # Tendencia alcista corto plazo
+           'ema_21_above_50': bool,    # Tendencia alcista medio plazo
+           'all_ascending': bool       # Todas EMA en orden correcto
+       }
+   
+   INTERPRETACIÓN:
+       - EMA(9) > EMA(21) > EMA(50): Tendencia alcista fuerte
+       - EMA(9) < EMA(21) < EMA(50): Tendencia bajista fuerte
+
+5. Estocástico
+   ────────────
+   def calculate_stochastic(df: pd.DataFrame) → Dict[str, Any]
+   
+   CÁLCULO:
+       %K = ((Close - Mínimo) / (Máximo - Mínimo)) × 100
+       %D = SMA(%K, 3)
+   
+   PERIODO K: 14, PERIODO D: 3
+   
+   SALIDA:
+       {
+           'k': float,              # %K (0-100)
+           'd': float,              # %D (0-100)
+           'overbought': bool,      # True si %K > 80
+           'oversold': bool,        # True si %K < 20
+           'crossover': bool        # True si %K cruza %D
+       }
+
+6. ATR (Average True Range)
+   ────────────────────────
+   def calculate_atr(df: pd.DataFrame) → Dict[str, Any]
+   
+   PROPÓSITO: Mide volatilidad
+   PERIODO: 14
+   
+   SALIDA:
+       {
+           'value': float,          # ATR actual
+           'avg': float,            # ATR promedio
+           'high_volatility': bool  # True si ATR alto
+       }
+
+7. ADX (Average Directional Index)
+   ───────────────────────────────
+   def calculate_adx(df: pd.DataFrame) → Dict[str, Any]
+   
+   PROPÓSITO: Mide fuerza de tendencia (0-100)
+   
+   SALIDA:
+       {
+           'value': float,          # ADX (0-100)
+           'trend_strength': str    # 'weak', 'medium', 'strong'
+       }
+   
+   INTERPRETACIÓN:
+       - ADX < 20: Sin tendencia clara
+       - ADX 20-40: Tendencia moderada
+       - ADX > 40: Tendencia fuerte
+
+8. OBV (On-Balance Volume)
+   ──────────────────────
+   def calculate_obv(df: pd.DataFrame) → Dict[str, Any]
+   
+   PROPÓSITO: Mide presión de compra/venta via volumen
+   
+   SALIDA:
+       {
+           'value': float,          # OBV actual
+           'trend': 'up'|'down'     # Dirección
+       }
+
+9. Ichimoku
+   ────────
+   def calculate_ichimoku(df: pd.DataFrame) → Dict[str, Any]
+   
+   PROPÓSITO: Nube Ichimoku (análisis multidimensional)
+   
+   SALIDA:
+       {
+           'tenkan': float,         # Línea rápida
+           'kijun': float,          # Línea lenta
+           'senkou_a': float,       # Borde superior nube
+           'senkou_b': float,       # Borde inferior nube
+           'chikou': float,         # Línea de retraso
+           'cloud_direction': 'bullish'|'bearish'  # Dirección
+       }
+
+10. Candle Ratio
+    ────────────
+    def calculate_candle_ratio(df: pd.DataFrame) → Dict[str, Any]
+    
+    PROPÓSITO: Forma de la vela (body/wick ratio)
+    
+    SALIDA:
+        {
+            'body_wick_ratio': float,  # Body/Wick
+            'body_size': float,        # Tamaño body
+            'upper_wick': float,       # Mecha superior
+            'lower_wick': float        # Mecha inferior
+        }
+
+11. SMA 200
+    ───────
+    def calculate_sma(df: pd.DataFrame, period: int = 200) → float
+    
+    PROPÓSITO: Media móvil simple (filtro de tendencia)
+    
+    SALIDA: float - Valor SMA(200)
+
+FLUJO TÍPICO DE USO:
+────────────────────
+
+# En main.py:
+indicators_calc = TechnicalIndicators(config)
+
+# Calcular todos los indicadores
+indicators_1m = indicators_calc.calculate_all(df_1m)
+
+if indicators_1m:
+    rsi_value = indicators_1m['rsi']['value']
+    macd_value = indicators_1m['macd']['macd']
+    bb_upper = indicators_1m['bollinger']['upper']
+    # ... usar indicadores para generar señal
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+7. ARCHIVO: signal_generator.py (CLASE SignalGenerator)
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+TAMAÑO: ~1021 líneas
+PROPÓSITO: Generar señales de trading combinando indicadores técnicos e IA
+
+CLASE PRINCIPAL: SignalGenerator
+────────────────────────────────
+
+INICIALIZACIÓN:
+    def __init__(self, config: Dict[str, Any], initial_balance: float = 1000.0)
+        self.config = config
+        self.min_confidence = config['ml_settings'].get('min_confidence', 0.65)
+        self.position_sizer = PositionSizer(initial_balance)
+        self.current_win_rate = 0.65
+        self.payout_ratio = 1.85
+
+PARÁMETROS CLAVE:
+    min_confidence: 0.65 (65%)      # Umbral mínimo para generar señal
+    payout_ratio: 1.85               # Asume payout 85%
+
+MÉTODO PRINCIPAL: generate_signal()
+──────────────────────────────────
+
+def generate_signal(
+    self,
+    asset: str,
+    indicators_1m: Dict[str, Any],
+    lstm_prediction: Optional[str] = None,
+    rl_confidence: float = 0.0,
+    correlation_score: float = 0.0,
+    is_otc: bool = False,
+    is_optimization: bool = True,
+    aggressive_mode: bool = True,
+    for_learning: bool = True
+) → Optional[Dict[str, Any]]
+
+ENTRADA:
+    asset: str                          # Activo (ej: 'EUR/USD')
+    indicators_1m: Dict[str, Any]       # Indicadores técnicos
+    lstm_prediction: Optional[str]      # Predicción LSTM ('up'/'down')
+    rl_confidence: float                # Confianza Reinforcement Learning (0-1)
+    correlation_score: float            # Score de correlación (0-1)
+    is_otc: bool                        # True si activo OTC
+    is_optimization: bool               # True en monitoreo en tiempo real
+    aggressive_mode: bool               # True para más señales
+    for_learning: bool                  # True para aprendizaje
+
+PROCESO INTERNO:
+─────────────────
+
+PASO 1: Generar señal técnica base
+    Signal técnica = _get_base_technical_signal(asset, indicators_1m, is_otc, aggressive_mode)
+    
+    CONDICIONES PARA SEÑAL ALCISTA (CALL):
+    - RSI < 50 Y RSI no sobreventa (>20)
+    - MACD positivo o cruce alcista
+    - EMA en orden correcto (9 > 21 > 50)
+    - Estocástico no sobrecompra
+    - Bollinger position < 0.8
+    - ADX > 15 (tendencia clara)
+    - Precio > SMA(200) (para filtrar bajadas)
+    
+    CONDICIONES PARA SEÑAL BAJISTA (PUT):
+    - RSI > 50 Y RSI no sobrecompra (<80)
+    - MACD negativo o cruce bajista
+    - EMA en orden invertido (9 < 21 < 50)
+    - Estocástico no sobreventa
+    - Bollinger position > 0.2
+    - ADX > 15
+    - Precio < SMA(200)
+
+PASO 2: Calcular confianza
+    confidence = technical_confidence
+    
+    Si lstm_prediction == signal_direction:
+        confidence += 0.20  # IA LSTM confirma
+    elif lstm_prediction != signal_direction:
+        confidence -= 0.20  # IA LSTM contradice
+    
+    confidence += (rl_confidence * 0.15)  # Agregar RL confidence
+    
+    confidence = max(0, min(0.85, confidence))  # Cap a 85% máximo
+
+PASO 3: Aplicar filtros adicionales
+
+    PARA ACTIVOS OTC:
+    ─────────────────
+    - Reversión media: Si precio muy alejado de media → Reversión
+    - Tendencia confirmada: Si ADX alto → Seguimiento de tendencia
+    
+    PARA ACTIVOS REGULARES:
+    ────────────────────────
+    - Correlación: Considerar movimientos de pares correlacionados
+    - Volatilidad: Evitar si volatilidad muy alta/baja
+
+SALIDA:
+    Si confidence >= min_confidence:
+        {
+            'asset': str,
+            'direction': 'CALL'|'PUT',
+            'confidence': float,        # 65% a 100%
+            'category': str,            # Tipo de señal (trend_following, mean_reversion)
+            'strength': float,          # Fuerza adicional
+            'timestamp': datetime
+        }
+    
+    Si confidence < min_confidence:
+        return None  # No generar señal
+
+MÉTODOS HELPER:
+───────────────
+
+1. _get_base_technical_signal(asset, indicators, is_otc, aggressive_mode) → Dict
+   - Combina todas las reglas técnicas
+   - Retorna dirección y confianza inicial
+
+2. _should_reject_signal(signal, indicators, is_otc) → bool
+   - Valida señal contra filtros adicionales
+   - Retorna True si debe rechazarse
+
+3. _calculate_confidence_from_indicators(indicators, direction) → float
+   - Calcula confianza basada en múltiples indicadores
+   - Rango: 0.55 a 0.95
+
+4. _apply_kelly_criterion(win_rate, payout) → float
+   - Calcula posición óptima usando Kelly Criterion
+   - f = (bp - q) / b
+   - donde: b = payout, p = win_rate, q = 1-p
+
+5. _filter_by_trend(signal, indicators) → Optional[Dict]
+   - Rechaza señales contra tendencia principal
+   - Usa SMA(200) y ADX para validar
+
+FLUJO TÍPICO DE USO:
+────────────────────
+
+# En main.py _on_candle_closed():
+signal = self.signal_generator.generate_signal(
+    asset='EUR/USD',
+    indicators_1m=indicators_1m,
+    is_otc=False,
+    aggressive_mode=True
+)
+
+if signal:
+    # Signal válida - ejecutar
+    signal_data = {
+        'asset': signal['asset'],
+        'direction': signal['direction'],
+        'confidence': signal['confidence'],
+        ...
+    }
+    # Ejecutar orden
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+8. ARCHIVO: database.py (CLASE TradingDatabase)
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+TAMAÑO: ~819 líneas
+PROPÓSITO: Gestionar base de datos SQLite para señales, resultados y métricas
+
+CLASE PRINCIPAL: TradingDatabase
+────────────────────────────────
+
+ATRIBUTOS:
+    self.db_path: str  # Ruta a la base de datos (por defecto: 'trading_signals.db')
+
+INICIALIZACIÓN:
+    def __init__(self, db_path: str = 'trading_signals.db'):
+        self.db_path = db_path
+        self.init_database()  # Crea tablas si no existen
+
+TABLAS DE BASE DE DATOS:
+────────────────────────
+
+TABLA 1: signals
+──────────────
+
+CREATE TABLE signals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    timestamp DATETIME NOT NULL,           # Hora de la señal
+    asset TEXT NOT NULL,                   # Activo (EUR/USD, Bitcoin, etc)
+    timeframe INTEGER NOT NULL,            # Timeframe (1, 5, etc)
+    direction TEXT NOT NULL,               # CALL o PUT
+    confidence REAL NOT NULL,              # Confianza (0.0-1.0)
+    indicators TEXT NOT NULL,              # JSON con indicadores
+    entry_price REAL,                      # Precio de entrada
+    exit_price REAL,                       # Precio de salida
+    result TEXT,                           # 'win', 'loss', 'draw'
+    profit REAL,                           # Ganancia/pérdida
+    movement_strength INTEGER,             # Fuerza del movimiento
+    payout REAL,                           # Payout del trade (85%)
+    outcome INTEGER,                       # 1 = win, 0 = loss, -1 = draw
+    learning_record INTEGER DEFAULT 0      # 1 si es para aprendizaje
+);
+
+TABLA 2: performance_metrics
+──────────────────────────
+
+CREATE TABLE performance_metrics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    timestamp DATETIME NOT NULL,           # Hora de métrica
+    total_signals INTEGER,                 # Total de señales
+    wins INTEGER,                          # Número de ganancias
+    losses INTEGER,                        # Número de pérdidas
+    draws INTEGER,                         # Número de empates
+    win_rate REAL,                         # Porcentaje de victorias (0-1)
+    avg_confidence REAL,                   # Confianza promedio
+    timeframe INTEGER                      # Timeframe asociado
+);
+
+TABLA 3: model_history
+──────────────────────
+
+CREATE TABLE model_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    timestamp DATETIME NOT NULL,
+    model_name TEXT NOT NULL,              # Nombre del modelo (XGBoost, LightGBM, etc)
+    model_type TEXT NOT NULL,              # Tipo (classifier, regressor)
+    version TEXT,                          # Versión (v1.0, v2.1, etc)
+    training_samples INTEGER,              # Muestras usadas para entrenar
+    accuracy REAL,                         # Precisión del modelo
+    precision REAL,                        # Precisión (TP/(TP+FP))
+    recall REAL,                           # Recall (TP/(TP+FN))
+    f1_score REAL,                         # Score F1
+    win_rate REAL,                         # Win rate con este modelo
+    avg_confidence REAL,                   # Confianza promedio
+    metadata TEXT                          # JSON con metadata adicional
+);
+
+MÉTODOS PRINCIPALES:
+────────────────────
+
+1. init_database() → None
+   - Crea tablas si no existen
+   - Aplica migrations si es necesario
+   - Valida schema de base de datos
+
+2. save_signal(signal_data: Dict[str, Any]) → int
+   PROPÓSITO: Guardar una señal en la base de datos
+   
+   ENTRADA:
+       {
+           'timestamp': datetime,
+           'asset': 'EUR/USD',
+           'timeframe': 1,
+           'direction': 'CALL',
+           'confidence': 0.75,
+           'indicators': {...},  # Dict JSON
+           'entry_price': 1.0850,
+           'payout': 85,
+           'learning_record': 1
+       }
+   
+   SALIDA: ID de la señal guardada
+
+3. record_result(signal_id: int, result: str, exit_price: float, profit: float)
+   PROPÓSITO: Registrar resultado de una señal ejecutada
+   
+   ENTRADA:
+       signal_id: int          # ID de la señal
+       result: str             # 'win', 'loss', 'draw'
+       exit_price: float       # Precio de salida
+       profit: float           # Ganancia o pérdida
+   
+   PROCESO:
+       - Actualiza tabla signals con resultado
+       - Recalcula métricas de performance
+
+4. update_performance_metrics() → Dict
+   PROPÓSITO: Actualizar métricas de desempeño
+   
+   CÁLCULO:
+       - Total de señales (COUNT)
+       - Número de wins (COUNT WHERE outcome=1)
+       - Número de losses (COUNT WHERE outcome=0)
+       - Número de draws (COUNT WHERE outcome=-1)
+       - Win rate = wins / total
+       - Avg confidence = AVG(confidence)
+   
+   SALIDA:
+       {
+           'total': int,
+           'wins': int,
+           'losses': int,
+           'draws': int,
+           'win_rate': float,      # 0.55 = 55%
+           'avg_confidence': float
+       }
+
+5. get_statistics(timeframe: Optional[int] = None) → Dict
+   PROPÓSITO: Obtener estadísticas de trading
+   
+   ENTRADA:
+       timeframe: int (opcional)  # Filtrar por timeframe
+   
+   SALIDA:
+       {
+           'total_signals': int,
+           'wins': int,
+           'losses': int,
+           'win_rate': float,
+           'avg_confidence': float,
+           'total_profit': float,
+           'daily_stats': {...}
+       }
+
+6. get_recent_win_rate(last_n: int = 50) → Optional[float]
+   PROPÓSITO: Obtener win rate de las últimas N señales
+   
+   ENTRADA: last_n = 50 (últimas 50 señales)
+   
+   SALIDA: float (0.55 = 55%)
+   
+   USADO EN: adjust_dynamic_threshold()
+
+7. get_learning_signals(limit: int = 500) → List[Dict]
+   PROPÓSITO: Obtener señales para entrenar modelos ML
+   
+   ENTRADA: limit = 500 (máximo)
+   
+   SALIDA:
+       [
+           {
+               'asset': 'EUR/USD',
+               'direction': 'CALL',
+               'indicators': {...},
+               'outcome': 1  # 1=win, 0=loss
+           },
+           ...
+       ]
+
+8. save_model_history(model_name: str, metrics: Dict) → None
+   PROPÓSITO: Guardar métricas de entrenamiento del modelo
+   
+   ENTRADA:
+       model_name: 'XGBoost_v1'
+       metrics: {
+           'accuracy': 0.75,
+           'precision': 0.73,
+           'recall': 0.71,
+           'f1_score': 0.72,
+           'training_samples': 500
+       }
+
+FLUJO TÍPICO DE USO:
+────────────────────
+
+# En main.py:
+database = TradingDatabase('trading_signals.db')
+
+# Guardar una nueva señal
+signal_id = database.save_signal({
+    'timestamp': datetime.now(),
+    'asset': 'EUR/USD',
+    'timeframe': 1,
+    'direction': 'CALL',
+    'confidence': 0.78,
+    'indicators': indicators_dict,
+    'entry_price': 1.0850,
+    'payout': 85,
+    'learning_record': 1
+})
+
+# ... señal se ejecuta ...
+
+# Registrar resultado
+database.record_result(
+    signal_id=signal_id,
+    result='win',
+    exit_price=1.0860,
+    profit=10.0
+)
+
+# Obtener estadísticas
+stats = database.get_statistics()
+# {
+#     'total_signals': 150,
+#     'wins': 90,
+#     'losses': 60,
+#     'win_rate': 0.60,  # 60%
+#     'avg_confidence': 0.72
+# }
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+9. COMPONENTES DE APOYO Y FUNCIONES IMPORTANTES
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+9.1 - HistoryTracker (history_tracker.py)
+───────────────────────────────────────────
+
+PROPÓSITO: Rastrear historial completo de operaciones ejecutadas
+
+MÉTODOS:
+    save_operation(operation_data: Dict) → None
+    get_history(days: int = 7) → List[Dict]
+    export_to_csv() → str
+
+DATOS GUARDADOS:
+    - Asset
+    - Dirección (CALL/PUT)
+    - Hora entrada/salida
+    - Resultado (win/loss)
+    - Ganancia/pérdida
+
+9.2 - TradeExecutor (trade_executor.py)
+─────────────────────────────────────────
+
+PROPÓSITO: Ejecutar operaciones de forma manual (con confirmación)
+
+MÉTODOS:
+    execute_call(asset: str, timeframe: int) → bool
+    execute_put(asset: str, timeframe: int) → bool
+    wait_for_confirmation() → bool
+
+9.3 - AutoModeTradeExecutor (trade_executor_auto_mode.py)
+───────────────────────────────────────────────────────────
+
+PROPÓSITO: Ejecutar operaciones automáticamente sin intervención manual
+
+MÉTODOS:
+    execute_call(asset: str, timeframe: int) → bool
+        - Click automático en botón CALL
+        - Espera confirmación del broker
+
+    execute_put(asset: str, timeframe: int) → bool
+        - Click automático en botón PUT
+        - Espera confirmación del broker
+
+    execute_with_retry(direction: str, retries: int = 3) → bool
+        - Reintenta si primera ejecución falla
+        - Máximo 3 intentos
+
+9.4 - DataCacheManager (data_cache_manager.py)
+────────────────────────────────────────────────
+
+PROPÓSITO: Cache en memoria para datos de gráficos (reduce solicitudes)
+
+ATRIBUTOS:
+    ttl_seconds: int = 60  # Tiempo de vida del cache
+
+MÉTODOS:
+    get(key: str) → Optional[pd.DataFrame]
+    set(key: str, value: pd.DataFrame) → None
+    start() → None  # Inicia thread de limpieza
+    stop() → None   # Detiene thread de limpieza
+
+CÓMO FUNCIONA:
+    1. Primera solicitud de datos: obtiene del broker (lento)
+    2. Guarda en cache con timestamp
+    3. Solicitudes siguientes (< 60s): retorna del cache (rápido)
+    4. Después de 60s: obtiene frescos del broker
+
+9.5 - RealTimeMonitor (real_time_monitor.py)
+──────────────────────────────────────────────
+
+PROPÓSITO: Monitorear cierre de candles en tiempo real
+
+ATRIBUTOS:
+    on_candle_closed: Callback   # Función a ejecutar cuando cierra vela
+
+MÉTODOS:
+    start() → None   # Inicia monitoreo
+    stop() → None    # Detiene monitoreo
+
+CÓMO FUNCIONA:
+    1. Se conecta a WebSocket del broker
+    2. Recibe actualización de precio cada segundo
+    3. Detecta cuando cierra una vela (cambio de segundo/minuto)
+    4. Ejecuta callback: on_candle_closed(asset, data)
+
+9.6 - SignalAsyncProcessor (signal_async_processor.py)
+────────────────────────────────────────────────────────
+
+PROPÓSITO: Procesar señales de forma asincrónica (no bloquea monitoreo)
+
+ATRIBUTOS:
+    max_queue_size: int = 500
+    on_signal_process: Callback
+
+MÉTODOS:
+    add_signal(signal: Dict, priority: SignalPriority) → bool
+        - Agrega señal a cola
+        - priority: CRITICAL, HIGH, MEDIUM
+
+    start() → None  # Inicia thread de procesamiento
+    stop() → None   # Detiene thread de procesamiento
+
+PRIORIDADES:
+    SignalPriority.CRITICAL  # confidence > 80%
+    SignalPriority.HIGH      # confidence > 70%
+    SignalPriority.MEDIUM    # confidence > 65%
+
+9.7 - Notifier (notifications.py)
+──────────────────────────────────
+
+PROPÓSITO: Enviar notificaciones por Telegram
+
+MÉTODOS:
+    send_telegram_message(message: str) → bool
+        - Envía mensaje a chat de Telegram
+        - Incluye token y chat_id de config.json
+
+TIPOS DE NOTIFICACIONES:
+    - Nueva señal generada
+    - Resultado de operación (win/loss)
+    - Métricas de desempeño
+    - Alertas de error/stop-loss
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+10. ORDEN DE EJECUCIÓN EN TIEMPO REAL (FLUJO COMPLETO)
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+TIEMPO: T=0 (inicio bot)
+────────────────────────
+
+1. bot = TradingBot()
+   - Carga config.json
+   - Inicializa todos los componentes
+   - Crea conexión a base de datos
+
+2. bot.start()
+   - Inicia navegador Chrome
+   - Conecta a Quotex broker
+   - Inicia WebSocket listener
+   - Inicia threads de optimización
+
+TIEMPO: T=1 segundo a T=60 segundos (monitoreo continuo)
+──────────────────────────────────────────────────────────
+
+SUCESO: WebSocket actualiza precio cada segundo
+┌─────────────────────────────────────────────────┐
+│ RealTimeMonitor.on_price_update()               │
+│ - Recibe actualización de precio                │
+│ - Detecta si cambió segundo/minuto              │
+└─────────────────────────────────────────────────┘
+
+SUCESO: Cierra vela de 1 minuto (T=60s)
+┌────────────────────────────────────────────────────────┐
+│ RealTimeMonitor.on_candle_closed('EUR/USD', {...})    │
+│ (ejecuta callback)                                      │
+└────────────────────────────────────────────────────────┘
+
+DENTRO: TradingBot._on_candle_closed()
+────────────────────────────────────────
+
+1. Validar activo no en cooldown
+   if asset in self.cooldown_assets:
+       if now < cooldown_time: return
+   
+2. Validar payout >= 80
+   if self.asset_payouts[asset] < 80: return
+
+3. Obtener datos (con cache)
+   df_1m = self._get_dataframe_cached('EUR/USD', 1)
+   
+   if cache válido (< 60s):
+       return cached_dataframe
+   else:
+       df_1m = self.broker.get_dataframe('EUR/USD', 1)
+       cache_manager.set('EUR/USD_1', df_1m)
+
+4. Calcular indicadores
+   indicators_1m = self.indicators_optimizer.calculate_all_optimized(df_1m)
+   
+   Calcula:
+   - RSI(14)
+   - MACD(12,26,9)
+   - Bollinger Bands(20,2)
+   - EMA(9,21,50)
+   - Estocástico(14,3)
+   - ATR, ADX, OBV, Ichimoku, SMA(200)
+
+5. Generar señal
+   signal = self.signal_generator.generate_signal('EUR/USD', indicators_1m, is_otc=False)
+   
+   DENTRO: SignalGenerator.generate_signal()
+   ──────────────────────────────────────────
+   
+   a) Generar señal técnica base
+      technical_signal = _get_base_technical_signal()
+      
+      Valida:
+      - RSI
+      - MACD
+      - EMA order
+      - Bollinger
+      - Estocástico
+      - ADX > 15
+      - Precio > SMA(200)
+      
+      Si pasa: retorna {'direction': 'CALL', 'confidence': 0.72}
+      Si falla: retorna None
+
+   b) Combinar con IA
+      if lstm_prediction == 'CALL':
+          confidence += 0.20
+      confidence += (rl_confidence * 0.15)
+      confidence = min(0.85, confidence)  # Cap a 85%
+
+   c) Aplicar filtros
+      - Correlación con otros activos
+      - Volatilidad
+      - Noticias económicas
+      
+      if signal pasa filtros:
+          return {'asset': 'EUR/USD', 'direction': 'CALL', 'confidence': 0.75, ...}
+      else:
+          return None
+
+6. Si signal válida (confidence >= 0.65)
+   
+   a) Determinar prioridad
+      if confidence > 0.80:
+          priority = SignalPriority.CRITICAL
+      elif confidence > 0.70:
+          priority = SignalPriority.HIGH
+      else:
+          priority = SignalPriority.MEDIUM
+
+   b) Agregar a cola asincrónica
+      self.signal_processor.add_signal(signal, priority)
+      
+      Signal va a cola (max 500)
+
+7. Actualizar último registro de señal
+   self.last_signals['EUR/USD_1'] = datetime.now()
+
+SUCESO: SignalAsyncProcessor procesa cola (ejecuta en hilo daemon)
+─────────────────────────────────────────────────────────────────
+
+DENTRO: SignalAsyncProcessor.process_loop()
+─────────────────────────────────────────────
+
+Para cada señal en cola (por prioridad):
+
+1. Obtener siguiente señal de cola
+   signal = self.queue.get()  # Prioridad CRITICAL primero
+
+2. Ejecutar callback
+   self.on_signal_process(signal)
+   
+   Esto llama: TradingBot._process_queued_signal(signal)
+
+DENTRO: TradingBot._process_queued_signal(signal)
+──────────────────────────────────────────────────
+
+1. Validar que signal cumple requisitos finales
+   - Activo no en cooldown
+   - Payout actual >= 80
+   - Confidence >= min_threshold
+
+2. Ejecutar operación (depende de config['auto_mode']['enabled'])
+   
+   SI auto_mode = true:
+   ────────────────────
+   self.trade_executor = AutoModeTradeExecutor
+   
+   if signal['direction'] == 'CALL':
+       self.trade_executor.execute_call('EUR/USD', timeframe=60)
+       
+       DENTRO: AutoModeTradeExecutor.execute_call()
+       ────────────────────────────────────────────
+       1. Localizar botón CALL en DOM
+       2. Verificar que está enabled
+       3. Click automático en botón
+       4. Broker ejecuta orden
+       5. Retorna True/False
+   
+   if signal['direction'] == 'PUT':
+       self.trade_executor.execute_put('EUR/USD', timeframe=60)
+   
+   SI auto_mode = false:
+   ────────────────────
+   self.trade_executor = TradeExecutor
+   
+   Espera confirmación manual del usuario
+   (mostrar en interfaz web)
+
+3. Registrar en historial
+   self.history_tracker.save_operation({
+       'asset': 'EUR/USD',
+       'direction': 'CALL',
+       'entry_time': datetime.now(),
+       'entry_price': 1.0850,
+       'confidence': 0.75,
+       ...
+   })
+
+4. Guardar en base de datos
+   signal_id = self.database.save_signal({
+       'asset': 'EUR/USD',
+       'direction': 'CALL',
+       'confidence': 0.75,
+       ...
+   })
+
+5. Enviar a interfaz web (dashboard)
+   requests.post(
+       'http://localhost:5000/api/signal',
+       json={'signal': signal_data}
+   )
+
+6. Enviar notificación Telegram (si habilitado)
+   message = f"📊 Señal: {asset} {direction}"
+   self.notifier.send_telegram_message(message)
+
+SUCESO: Operación expira (después de 60 segundos)
+──────────────────────────────────────────────────
+
+Broker automáticamente:
+- Evalúa si CALL o PUT fue ganador
+- Actualiza balance de cuenta
+- Envía resultado a WebSocket
+
+DENTRO: SignalEvaluator.monitor_signal_result()
+───────────────────────────────────────────────
+
+El evaluador detecta resultado y ejecuta:
+
+self.on_signal_evaluated('EUR/USD', 'win')  # o 'loss'
+
+Esto llama: TradingBot.handle_signal_result('EUR/USD', 'win')
+
+DENTRO: TradingBot.handle_signal_result()
+──────────────────────────────────────────
+
+1. Actualizar racha de pérdidas
+   if result == 'loss':
+       self.loss_streaks['EUR/USD'] += 1
+       self.risk_levels['EUR/USD'] = 1  # Reiniciar
+   
+   if result == 'win':
+       self.risk_levels['EUR/USD'] += 1  # Aumentar riesgo
+       self.loss_streaks['EUR/USD'] = 0  # Reiniciar
+
+2. Activar stop-loss si racha >= 3
+   if self.loss_streaks['EUR/USD'] >= 3:
+       self.cooldown_assets['EUR/USD'] = now + 30 min
+       self.loss_streaks['EUR/USD'] = 0
+
+3. Registrar resultado en base de datos
+   self.database.record_result(
+       signal_id=signal_id,
+       result='win',
+       exit_price=1.0860,
+       profit=10.0
+   )
+
+4. Actualizar métricas de performance
+   self.database.update_performance_metrics()
+
+SUCESO: Loop de trading principal (cada 60 segundos)
+─────────────────────────────────────────────────────
+
+DENTRO: TradingBot.run_trading_loop_parallel()
+──────────────────────────────────────────────
+
+1. Rotación de activos
+   for asset in self.config['assets']:
+       if not in_cooldown(asset):
+           switch_to_asset(asset)
+           time.sleep(1)
+
+2. Ajustar umbral ML dinámicamente
+   every 25 signals:
+       recent_wr = self.database.get_recent_win_rate(last_n=50)
+       if recent_wr < target_wr:
+           self.dynamic_ml_threshold -= 0.01
+       else:
+           self.dynamic_ml_threshold += 0.01
+
+3. Activar modo estricto si modelo es maduro
+   if total_signals >= 200 and recent_wr > 0.58:
+       self.strict_mode_enabled = True
+       apply_strict_filters()
+
+SUCESO: Servidor web actualiza dashboard (cada 2 segundos)
+───────────────────────────────────────────────────────────
+
+run_server() ejecuta en hilo daemon
+
+GET / → dashboard.html
+GET /api/statistics → JSON con métricas
+GET /api/signals → Lista de señales recientes
+POST /api/analyze → Análisis bajo demanda
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+RESUMEN FINAL
+═════════════
+
+Este bot de trading ARGENTUM funciona mediante:
+
+1. MONITOREO CONTINUO
+   - WebSocket captura precios cada segundo
+   - RealTimeMonitor detecta cierre de velas
+   - Automático, sin polling
+
+2. ANÁLISIS TÉCNICO
+   - 11 indicadores técnicos diferentes
+   - Combinación ponderada de señales
+   - Cache inteligente para optimización
+
+3. MACHINE LEARNING
+   - Modelos XGBoost/LightGBM/Neural Network
+   - Aprendizaje continuo del modelo
+   - Ajuste dinámico de umbrales
+
+4. EJECUCIÓN AUTOMÁTICA (si habilitado)
+   - Click automático en botones CALL/PUT
+   - Sin intervención manual
+   - Integración completa con Quotex
+
+5. GESTIÓN DE RIESGO
+   - Stop-loss automático (3 pérdidas)
+   - Cooldown de activos
+   - Control de payout mínimo
+
+6. HISTÓRICO Y ESTADÍSTICAS
+   - Base de datos completa de operaciones
+   - Métricas de desempeño (WR, confianza, etc)
+   - Dashboard web en tiempo real
+
+7. NOTIFICACIONES
+   - Telegram para alertas en tiempo real
+   - Configurables por tipo de evento
+
+Este sistema está completamente integrado y automatizado para operar 24/7.
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════

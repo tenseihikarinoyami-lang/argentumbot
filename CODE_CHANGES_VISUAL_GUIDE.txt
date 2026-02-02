@@ -1,0 +1,283 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                         CODE CHANGES VISUAL GUIDE                             ║
+║                    WebSocket Fix Implementation                               ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+FILE: data_interceptor.py
+═══════════════════════════════════════════════════════════════════════════════
+
+LOCATION 1: Lines 251-257
+────────────────────────────────────────────────────────────────────────────────
+
+WHAT'S THERE:
+  Navigation listener registration in setup_websocket_listener() method
+  
+ORIGINAL (before):
+  Nothing - this is the first critical addition
+
+CURRENT (after):
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 250:  # Registrar en la página específica                                   │
+│ 251:  try:                                                                  │
+│ 252:      page.on('websocket', self._on_websocket)                          │
+│ 253:      page.on('webclosesocket', self._on_websocket_close)               │
+│ 254:      logger.info("   ✅ [WS-LISTENER] Listeners de WebSocket...")     │
+│ 255:  except Exception as e:                                               │
+│ 256:      logger.info(f"   ⚠️  [WS-LISTENER] Error al registrar...")      │
+│ 257:      return                                                            │
+│ 258:                                                                        │
+│ 259:  # 🔧 CRITICAL FIX: Register listener on ALL page navigations...     │
+│ 260:  # This is the ROOT CAUSE of the bug...                               │
+│ 261:  try:                                                                  │
+│ 262:      page.on('framenavigated', self._on_frame_navigated)   ◄──┐        │
+│ 263:      logger.info("Navigation listener registered...")       │        │
+│ 264:  except Exception as e:                                       │        │
+│ 265:      logger.info(f"Could not register navigation listener")  │        │
+│ 266:                                                              │        │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                                                     │
+  THIS IS THE KEY ADDITION: Register for 'framenavigated' events ───┘
+
+
+PURPOSE:
+  When Quotex changes assets, the page navigates. This listener detects that
+  navigation and triggers the handler to re-register WebSocket listeners.
+
+═══════════════════════════════════════════════════════════════════════════════
+
+LOCATION 2: Lines 302-325
+────────────────────────────────────────────────────────────────────────────────
+
+WHAT'S THERE:
+  New method: _on_frame_navigated() - THE HANDLER FOR NAVIGATION EVENTS
+  
+ORIGINAL (before):
+  Method didn't exist
+
+CURRENT (after):
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 302:  def _on_frame_navigated(self, frame):          ◄── NEW METHOD!        │
+│ 303:      """Re-register WebSocket listeners when page navigates"""         │
+│ 304:      # 🔧 CRITICAL FIX: When page navigates...                        │
+│ 305:      try:                                                             │
+│ 306:          if frame.page:                                               │
+│ 307:              logger.info(f"Page navigated, re-registering...")        │
+│ 308:              ┌──────────────────────────────────────────────┐         │
+│ 309:              │ # Re-register at context level if available   │         │
+│ 310:              │ try:                                          │         │
+│ 311:              │     if hasattr(frame.page, 'context')...     │         │
+│ 312:              │         frame.page.context.on('websocket',   │         │
+│ 313:              │             self._on_websocket)    ◄── KEY   │         │
+│ 314:              │         logger.info("Re-registered at...")   │         │
+│ 315:              │ except Exception as ctx_error:               │         │
+│ 316:              │     pass                                      │         │
+│ 317:              └──────────────────────────────────────────────┘         │
+│ 318:              ┌──────────────────────────────────────────────┐         │
+│ 319:              │ # Re-register at page level                  │         │
+│ 320:              │ try:                                          │         │
+│ 321:              │     frame.page.on('websocket',              │         │
+│ 322:              │         self._on_websocket)    ◄── KEY       │         │
+│ 323:              │     logger.info("Re-registered at...")       │         │
+│ 324:              │ except Exception as page_error:              │         │
+│ 325:              │     logger.info(f"Could not re-register")    │         │
+│ 326:              └──────────────────────────────────────────────┘         │
+│ 327:      except Exception as e:                                           │
+│ 328:          logger.info(f"Error in navigation handler: {e}")             │
+│ 329:                                                                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+PURPOSE:
+  When the 'framenavigated' event fires, this method is called.
+  It re-registers the WebSocket listener at both:
+    1. Context level (global - captures all WebSocket in browser)
+    2. Page level (specific - captures WebSocket for this page)
+  
+  This ensures the listener is ready when new WebSocket connections
+  are created after the page navigation.
+
+
+HOW IT WORKS:
+
+  BEFORE (broken):
+  ┌─────────────────────┐
+  │ Asset 1             │
+  │ WebSocket Connected │
+  │ Listener Active ✅  │
+  └─────────────────────┘
+           ↓
+  Page navigates to Asset 2
+           ↓
+  ┌─────────────────────┐
+  │ Asset 2             │
+  │ Listener Cleared ❌ │
+  │ New WS Created      │
+  │ BUT NOT DETECTED ❌ │
+  └─────────────────────┘
+
+  AFTER (fixed):
+  ┌─────────────────────┐
+  │ Asset 1             │
+  │ WebSocket Connected │
+  │ Listener Active ✅  │
+  └─────────────────────┘
+           ↓
+  Page navigates to Asset 2
+           ↓
+  framenavigated event
+           ↓
+  _on_frame_navigated() called
+           ↓
+  Listener Re-registered ✅
+           ↓
+  ┌─────────────────────┐
+  │ Asset 2             │
+  │ Listener Ready ✅   │
+  │ New WS Created      │
+  │ DETECTED ✅ ← FIX!  │
+  └─────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+EXECUTION FLOW
+═══════════════════════════════════════════════════════════════════════════════
+
+Step-by-step what happens with the fix:
+
+1. Bot starts
+   └─ market_data_service.py initializes WebSocketInterceptor
+   
+2. setup_websocket_listener() is called with Quotex page
+   └─ Line 244: Register 'websocket' listener ✅
+   └─ Line 254: Register 'framenavigated' listener ✅ (NEW!)
+   
+3. Page loads, WebSocket connects (e.g., USD/CAD prices)
+   └─ 'websocket' event fires
+   └─ _on_websocket() is called
+   └─ Frame handler registered ✅
+   
+4. Bot requests asset change (e.g., to EUR/USD)
+   └─ Page navigates internally
+   └─ 'framenavigated' event fires
+   └─ _on_frame_navigated() is called ✅ (NEW!)
+   
+5. In _on_frame_navigated() handler
+   └─ Line 313: Re-register at context level ✅
+   └─ Line 321: Re-register at page level ✅
+   └─ Listeners are now ready for new connections
+   
+6. Page finishes navigation, new WebSocket connects (EUR/USD prices)
+   └─ 'websocket' event fires (now it's detected!)
+   └─ _on_websocket() is called ✅
+   └─ Frame handler registered for new connection ✅
+   
+7. Frames arrive for new asset
+   └─ _on_frame_received() processes them
+   └─ Price data extracted
+   └─ candles_cache populated ✅
+   
+8. SignalGenerator queries cache
+   └─ Real price data available ✅
+   └─ Signals generated ✅
+
+═══════════════════════════════════════════════════════════════════════════════
+INTEGRATION WITH EXISTING CODE
+═══════════════════════════════════════════════════════════════════════════════
+
+The new code integrates seamlessly with existing methods:
+
+    ┌─ NEW: _on_frame_navigated()
+    │   Detects page navigation
+    │   Re-registers listeners
+    │        ↓
+    ├─ EXISTING: _on_websocket(ws)
+    │   (Lines 327+)
+    │   Called when WebSocket connects
+    │   Registers frame handler
+    │        ↓
+    ├─ EXISTING: _on_frame_received(payload)
+    │   (Lines 331+)
+    │   Called for each frame
+    │   Decodes frame data
+    │        ↓
+    ├─ EXISTING: _process_socket_io_message(data)
+    │   (Lines 407+)
+    │   Parses Socket.io format
+    │   Identifies event types
+    │        ↓
+    └─ EXISTING: candles_cache
+        Updates with price data
+        Available for SignalGenerator
+
+═══════════════════════════════════════════════════════════════════════════════
+KEY CHANGES SUMMARY
+═══════════════════════════════════════════════════════════════════════════════
+
+BEFORE FIX:
+┌────────────────────────────────────────────────────────────────────────────┐
+│ WebSocket Capture Pipeline:                                                │
+│                                                                            │
+│ setup_websocket_listener()                                                │
+│   ├─ Register: page.on('websocket', _on_websocket) ✅                    │
+│   ├─ Reload page                                                          │
+│   └─ Wait for frames                                                      │
+│                                                                            │
+│ [Asset changes → Page navigates → Listeners clear]                        │
+│ ❌ PROBLEM: New WebSocket connections not detected!                       │
+│                                                                            │
+│ _on_websocket(ws) - Never called for 2nd+ assets!                         │
+│ _on_frame_received() - Never receives frames!                             │
+│ candles_cache - Never populated!                                          │
+└────────────────────────────────────────────────────────────────────────────┘
+
+
+AFTER FIX:
+┌────────────────────────────────────────────────────────────────────────────┐
+│ WebSocket Capture Pipeline:                                                │
+│                                                                            │
+│ setup_websocket_listener()                                                │
+│   ├─ Register: page.on('websocket', _on_websocket) ✅                    │
+│   ├─ Register: page.on('framenavigated', _on_frame_navigated) ✅ NEW!   │
+│   ├─ Reload page                                                          │
+│   └─ Wait for frames                                                      │
+│                                                                            │
+│ [Asset changes → Page navigates → _on_frame_navigated() called]           │
+│   ✅ Re-registers listeners automatically!                                 │
+│                                                                            │
+│ _on_websocket(ws) - Called for ALL assets! ✅                             │
+│ _on_frame_received() - Receives frames continuously! ✅                   │
+│ candles_cache - Populated with real prices! ✅                            │
+└────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+VERIFICATION CHECKLIST
+═══════════════════════════════════════════════════════════════════════════════
+
+To verify all changes are in place:
+
+□ Open file: c:\Users\usuario\Documents\2\data_interceptor.py
+□ Search for: "framenavigated"
+  └─ Should find on line 254: page.on('framenavigated', self._on_frame_navigated)
+
+□ Search for: "def _on_frame_navigated"
+  └─ Should find on line 302: def _on_frame_navigated(self, frame):
+
+□ Search for: "Re-register at context level"
+  └─ Should find on line 312: if hasattr(frame.page, 'context')
+
+□ Search for: "Re-register at page level"
+  └─ Should find on line 320: frame.page.on('websocket', self._on_websocket)
+
+If all 4 searches return results, the fix is properly implemented ✅
+
+═══════════════════════════════════════════════════════════════════════════════
+QUICK REFERENCE
+═══════════════════════════════════════════════════════════════════════════════
+
+LINE #          CHANGE TYPE         PURPOSE
+─────────────────────────────────────────────────────────────────────────────
+254             Registration        Register 'framenavigated' listener
+302-328         New Method          Implement handler for navigation events
+313, 321        Re-registration     Re-register WebSocket listeners
+
+═══════════════════════════════════════════════════════════════════════════════

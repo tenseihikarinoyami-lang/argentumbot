@@ -1,0 +1,78 @@
+{
+   "epochs": [ {
+      "calculation_time": "13404203173129739",
+      "config_version": 0,
+      "model_version": "0",
+      "padded_top_topics_start_index": 0,
+      "taxonomy_version": 0,
+      "top_topics_and_observing_domains": [  ]
+   }, {
+      "calculation_time": "13404810359896321",
+      "config_version": 2,
+      "model_version": "5",
+      "padded_top_topics_start_index": 0,
+      "taxonomy_version": 2,
+      "top_topics_and_observing_domains": [ {
+         "hashed_domains": [  ],
+         "topic": 443
+      }, {
+         "hashed_domains": [  ],
+         "topic": 463
+      }, {
+         "hashed_domains": [  ],
+         "topic": 74
+      }, {
+         "hashed_domains": [  ],
+         "topic": 580
+      }, {
+         "hashed_domains": [  ],
+         "topic": 233
+      } ]
+   }, {
+      "calculation_time": "13405415861111644",
+      "config_version": 2,
+      "model_version": "5",
+      "padded_top_topics_start_index": 5,
+      "taxonomy_version": 2,
+      "top_topics_and_observing_domains": [ {
+         "hashed_domains": [ "-8498363993065971554", "-2596273412739497068", "-835549529655389799", "1732431731260517197", "6825423065884276488", "8093671982904349063" ],
+         "topic": 140
+      }, {
+         "hashed_domains": [ "6825423065884276488" ],
+         "topic": 137
+      }, {
+         "hashed_domains": [ "-1287230104649196019" ],
+         "topic": 164
+      }, {
+         "hashed_domains": [ "-8498363993065971554", "-2596273412739497068", "-835549529655389799", "1732431731260517197", "8093671982904349063" ],
+         "topic": 215
+      }, {
+         "hashed_domains": [ "6825423065884276488" ],
+         "topic": 103
+      } ]
+   }, {
+      "calculation_time": "13406021501906996",
+      "config_version": 2,
+      "model_version": "5",
+      "padded_top_topics_start_index": 0,
+      "taxonomy_version": 2,
+      "top_topics_and_observing_domains": [ {
+         "hashed_domains": [  ],
+         "topic": 69
+      }, {
+         "hashed_domains": [  ],
+         "topic": 397
+      }, {
+         "hashed_domains": [  ],
+         "topic": 132
+      }, {
+         "hashed_domains": [  ],
+         "topic": 365
+      }, {
+         "hashed_domains": [  ],
+         "topic": 574
+      } ]
+   } ],
+   "hex_encoded_hmac_key": "060FD2DF8E83A1A3270A4C0028548E9E616ECCCC5F8EFF74CB91394322F3D800",
+   "next_scheduled_calculation_time": "13406626306483746"
+}

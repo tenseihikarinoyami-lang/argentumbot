@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARGENTUM Dashboard Pro | Real-Time Analytics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4ff;
+            --primary-dark: #0099cc;
+            --success: #00ff88;
+            --danger: #ff5555;
+            --warning: #ffaa00;
+            --dark: #0f1419;
+            --darker: #0a0e12;
+            --light: #1a1f26;
+            --lighter: #242d37;
+            --text: #e0e0e0;
+            --text-dim: #888;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 100%);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            background: rgba(10, 14, 18, 0.98);
+            border-bottom: 2px solid rgba(0, 212, 255, 0.3);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .navbar-brand {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, #00ffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-status {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-badge.offline {
+            background: rgba(255, 85, 85, 0.1);
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        .status-badge.offline .status-dot {
+            background: var(--danger);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* ===== GRID SYSTEM ===== */
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: linear-gradient(135deg, var(--light) 0%, var(--lighter) 100%);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(0, 212, 255, 0.5);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .card-title {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, #00ffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .card-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-top: 0.5rem;
+        }
+
+        /* ===== KPIS ===== */
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.05) 0%, rgba(0, 255, 136, 0.05) 100%);
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .kpi-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .kpi-card:hover::before {
+            opacity: 1;
+        }
+
+        .kpi-label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.8rem;
+        }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .kpi-change {
+            font-size: 0.75rem;
+            color: var(--success);
+            margin-top: 0.5rem;
+        }
+
+        .kpi-change.negative {
+            color: var(--danger);
+        }
+
+        /* ===== SECTION TITLE ===== */
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 2rem 0 1rem 0;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* ===== TABLE ===== */
+        .table-container {
+            background: linear-gradient(135deg, var(--light) 0%, var(--lighter) 100%);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(0, 212, 255, 0.05);
+            border-bottom: 2px solid rgba(0, 212, 255, 0.2);
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+            font-size: 0.9rem;
+        }
+
+        tr:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-win {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .badge-loss {
+            background: rgba(255, 85, 85, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .badge-draw {
+            background: rgba(255, 170, 0, 0.2);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--success) 100%);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        /* ===== METRICS GRID ===== */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric {
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* ===== LOADING ===== */
+        .loading {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .navbar {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .grid-2 { grid-template-columns: 1fr; }
+            .grid-3 { grid-template-columns: repeat(2, 1fr); }
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+
+            .kpi-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .card-value {
+                font-size: 1.8rem;
+            }
+
+            .kpi-value {
+                font-size: 2rem;
+            }
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card, .kpi-card {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* ===== CHART PLACEHOLDER ===== */
+        .chart-placeholder {
+            background: rgba(0, 212, 255, 0.05);
+            border: 2px dashed rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-dim);
+            margin-top: 1rem;
+        }
+
+        /* ===== ASSET CATEGORIES ===== */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .category-card {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.08) 0%, rgba(0, 255, 136, 0.05) 100%);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 10px;
+            padding: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .category-card:hover::before {
+            left: 100%;
+        }
+
+        .category-card:hover {
+            border-color: rgba(0, 212, 255, 0.5);
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .category-icon {
+            font-size: 1.8rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .category-info {
+            flex: 1;
+        }
+
+        .category-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.2rem;
+        }
+
+        .category-count {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        .category-expand-icon {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+            color: var(--primary);
+        }
+
+        .category-card.expanded .category-expand-icon {
+            transform: rotate(180deg);
+        }
+
+        .category-search {
+            display: none;
+            margin-bottom: 0.8rem;
+        }
+
+        .category-card.expanded .category-search {
+            display: block;
+        }
+
+        .category-search input {
+            width: 100%;
+            padding: 0.6rem;
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 0.85rem;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        .category-search input::placeholder {
+            color: var(--text-dim);
+        }
+
+        .category-search input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(0, 212, 255, 0.1);
+            box-shadow: 0 0 8px rgba(0, 212, 255, 0.2);
+        }
+
+        .category-assets {
+            display: none;
+            height: 0;
+            overflow: hidden;
+            transition: height 0.3s ease;
+            margin-top: 0;
+        }
+
+        .category-card.expanded .category-assets {
+            display: block;
+            height: 300px;
+            overflow-y: auto;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+            padding-right: 0.5rem;
+        }
+
+        /* Scrollbar styling */
+        .category-assets::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .category-assets::-webkit-scrollbar-track {
+            background: rgba(0, 212, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .category-assets::-webkit-scrollbar-thumb {
+            background: rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            transition: background 0.2s ease;
+        }
+
+        .category-assets::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 212, 255, 0.5);
+        }
+
+        .asset-badge.hidden {
+            display: none;
+        }
+
+        .no-results {
+            text-align: center;
+            color: var(--text-dim);
+            padding: 1rem 0;
+            font-size: 0.85rem;
+        }
+
+        .assets-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        .asset-badge {
+            display: inline-block;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: var(--text);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .asset-badge:hover {
+            background: rgba(0, 212, 255, 0.25);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 8px rgba(0, 212, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .asset-badge:active {
+            transform: translateY(0);
+        }
+
+        .asset-badge.hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .categories-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.8rem;
+            }
+
+            .category-card {
+                padding: 0.9rem;
+            }
+
+            .category-name {
+                font-size: 0.85rem;
+            }
+
+            .asset-badge {
+                font-size: 0.7rem;
+                padding: 0.3rem 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="navbar-brand">TradingBot Pro</div>
+        <div class="nav-status">
+            <div class="status-badge" id="connectionStatus">
+                <span class="status-dot"></span>
+                <span id="statusText">Conectando...</span>
+            </div>
+            <div style="font-size: 0.9rem; color: var(--text-dim);">
+                <span id="updateTime">--:--:--</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+        <!-- KPI CARDS -->
+        <div class="kpi-container">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Señales</div>
+                <div class="kpi-value" id="totalSignals">0</div>
+                <div class="kpi-change" id="signalsChange">+0 hoy</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Tasa de Ganancia</div>
+                <div class="kpi-value" id="winRate">0%</div>
+                <div class="kpi-change" id="winRateChange">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Ganancia Total</div>
+                <div class="kpi-value" id="totalProfit">$0</div>
+                <div class="kpi-change" id="profitChange">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Racha Actual</div>
+                <div class="kpi-value" id="winStreak">0</div>
+                <div class="kpi-change" id="streakType">-</div>
+            </div>
+        </div>
+
+        <!-- ASSET CATEGORIES -->
+        <div class="section-title">🎯 Categorías de Activos</div>
+        <div class="categories-grid" id="categoriesGrid">
+            <div style="text-align: center; color: var(--text-dim); grid-column: 1 / -1; padding: 2rem;">
+                <div class="loading"></div>
+                <div style="margin-top: 1rem;">Cargando categorías...</div>
+            </div>
+        </div>
+
+        <!-- PERFORMANCE METRICS -->
+        <div class="section-title">📊 Métricas de Rendimiento</div>
+        <div class="metrics-grid">
+            <div class="metric">
+                <div class="metric-label">Ganancias</div>
+                <div class="metric-value" id="winCount">0</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Pérdidas</div>
+                <div class="metric-value" id="lossCount">0</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Empates</div>
+                <div class="metric-value" id="drawCount">0</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Promedio Ganancia</div>
+                <div class="metric-value" id="avgProfit">0%</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Últimas 5 Señales</div>
+                <div class="metric-value" id="recentRate">0%</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">P&L Día</div>
+                <div class="metric-value" id="dailyPL">$0</div>
+            </div>
+        </div>
+
+        <!-- RECENT SIGNALS -->
+        <div class="section-title">🎯 Señales Recientes</div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hora</th>
+                        <th>Activo</th>
+                        <th>Tipo</th>
+                        <th>Resultado</th>
+                        <th>Confianza</th>
+                        <th>Ganancia</th>
+                    </tr>
+                </thead>
+                <tbody id="signalsTable">
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--text-dim);">Cargando señales...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SYSTEM INFO -->
+        <div class="section-title">ℹ️ Información del Sistema</div>
+        <div class="grid grid-2">
+            <div class="card">
+                <div class="card-title">Estado del Bot</div>
+                <div class="card-value" id="botStatus">--</div>
+                <div class="card-subtitle">Estado actual de operación</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Conexión a DB</div>
+                <div class="card-value" id="dbStatus">--</div>
+                <div class="card-subtitle">Estado de la base de datos</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Activos Monitoreados</div>
+                <div class="card-value" id="assetsCount">0</div>
+                <div class="card-subtitle">Instrumentos activos</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Tiempo Activo</div>
+                <div class="card-value" id="uptime">0h 0m</div>
+                <div class="card-subtitle">Desde el último reinicio</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let startTime = Date.now();
+        let lastUpdateTime = new Date();
+
+        async function fetchData() {
+            try {
+                // Fetch statistics
+                const statsRes = await fetch(`${API_BASE}/statistics`);
+                const stats = await statsRes.json();
+
+                // Fetch signals
+                const signalsRes = await fetch(`${API_BASE}/signals`);
+                const signals = await signalsRes.json();
+
+                updateDashboard(stats, signals);
+                updateConnectionStatus(true);
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                updateConnectionStatus(false);
+            }
+        }
+
+        function updateDashboard(stats, signals) {
+            lastUpdateTime = new Date();
+
+            // KPIs
+            document.getElementById('totalSignals').textContent = stats.total_signals || 0;
+            document.getElementById('winRate').textContent = Math.round((stats.win_rate || 0) * 100) + '%';
+            document.getElementById('totalProfit').textContent = '$' + (stats.total_profit || 0).toFixed(2);
+            document.getElementById('winStreak').textContent = stats.win_streak || 0;
+
+            // Metrics
+            document.getElementById('winCount').textContent = stats.wins || 0;
+            document.getElementById('lossCount').textContent = stats.losses || 0;
+            document.getElementById('drawCount').textContent = stats.draws || 0;
+            document.getElementById('avgProfit').textContent = (stats.average_profit || 0).toFixed(1) + '%';
+            document.getElementById('recentRate').textContent = (stats.recent_rate || 0).toFixed(0) + '%';
+            document.getElementById('dailyPL').textContent = '$' + (stats.daily_pl || 0).toFixed(2);
+
+            // System Info
+            document.getElementById('botStatus').textContent = stats.bot_status || 'DESCONOCIDO';
+            document.getElementById('dbStatus').textContent = stats.db_status || 'DESCONOCIDO';
+            document.getElementById('assetsCount').textContent = stats.assets_count || 0;
+
+            // Uptime
+            const uptimeMs = Date.now() - startTime;
+            const hours = Math.floor(uptimeMs / 3600000);
+            const minutes = Math.floor((uptimeMs % 3600000) / 60000);
+            document.getElementById('uptime').textContent = `${hours}h ${minutes}m`;
+
+            // Signals table
+            updateSignalsTable(signals);
+
+            // Update time
+            document.getElementById('updateTime').textContent = 
+                lastUpdateTime.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        function updateSignalsTable(signals) {
+            const tbody = document.getElementById('signalsTable');
+            
+            if (!signals || signals.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-dim);">Sin señales aún</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = signals.slice(0, 15).map(signal => `
+                <tr>
+                    <td>${new Date(signal.timestamp).toLocaleTimeString('es-ES')}</td>
+                    <td><strong>${signal.asset}</strong></td>
+                    <td>${signal.signal_type} <span style="color: var(--text-dim); font-size: 0.85em;">(${signal.timeframe}m)</span></td>
+                    <td><span class="badge badge-${signal.result?.toLowerCase()}">${signal.result || '-'}</span></td>
+                    <td>${(signal.confidence * 100).toFixed(0)}%</td>
+                    <td>${signal.profit >= 0 ? '+' : ''}${signal.profit?.toFixed(2) || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateConnectionStatus(connected) {
+            const badge = document.getElementById('connectionStatus');
+            const text = document.getElementById('statusText');
+            
+            if (connected) {
+                badge.classList.remove('offline');
+                text.textContent = 'Conectado';
+                badge.style.background = 'rgba(0, 255, 136, 0.1)';
+                badge.style.borderColor = 'var(--success)';
+            } else {
+                badge.classList.add('offline');
+                text.textContent = 'Desconectado';
+                badge.style.background = 'rgba(255, 85, 85, 0.1)';
+                badge.style.borderColor = 'var(--danger)';
+            }
+        }
+
+        // Asset Categories
+        const categoryIcons = {
+            'forex_major': '💱',
+            'forex_minor': '📈',
+            'forex_otc': '🌐',
+            'crypto_real': '₿',
+            'crypto_otc': '🔐',
+            'commodities_real': '⛽',
+            'commodities_otc': '🪨',
+            'indices': '📊',
+            'stocks_otc': '📱',
+            'indices_otc': '🏆'
+        };
+
+        const categoryLabels = {
+            'forex_major': 'Forex Mayor',
+            'forex_minor': 'Forex Menor',
+            'forex_otc': 'Forex OTC',
+            'crypto_real': 'Cripto Real',
+            'crypto_otc': 'Cripto OTC',
+            'commodities_real': 'Materias Primas Real',
+            'commodities_otc': 'Materias Primas OTC',
+            'indices': 'Índices',
+            'stocks_otc': 'Acciones OTC',
+            'indices_otc': 'Índices OTC'
+        };
+
+        async function loadAssetCategories() {
+            try {
+                const res = await fetch(`${API_BASE}/asset_categories`);
+                const data = await res.json();
+                // Extract categories from response (endpoint returns {categories: {...}, count: N})
+                const categories = data.categories || data;
+                renderCategories(categories);
+            } catch (error) {
+                console.error('Error loading asset categories:', error);
+                document.getElementById('categoriesGrid').innerHTML = 
+                    '<div style="grid-column: 1 / -1; text-align: center; color: var(--danger);">Error al cargar categorías</div>';
+            }
+        }
+
+        function renderCategories(categories) {
+            const grid = document.getElementById('categoriesGrid');
+            
+            const html = Object.entries(categories)
+                .filter(([key]) => key in categoryIcons)
+                .map(([key, assets]) => `
+                    <div class="category-card" data-category="${key}">
+                        <div class="category-header" onclick="toggleCategory(this.closest('.category-card'))">
+                            <div class="category-icon">${categoryIcons[key]}</div>
+                            <div class="category-info">
+                                <div class="category-name">${categoryLabels[key]}</div>
+                                <div class="category-count">${assets.length} activos</div>
+                            </div>
+                            <div class="category-expand-icon">▼</div>
+                        </div>
+                        <div class="category-search">
+                            <input type="text" placeholder="🔍 Buscar activo..." class="search-input" 
+                                   onkeyup="filterAssets(this)" data-category="${key}">
+                        </div>
+                        <div class="category-assets">
+                            <div class="assets-list">
+                                ${assets.map(asset => `<span class="asset-badge" data-asset="${asset.toLowerCase()}" data-asset-name="${asset}" onclick="analyzeAsset('${asset}', event)">${asset}</span>`).join('')}
+                            </div>
+                            <div class="no-results" style="display:none;">No se encontraron activos</div>
+                        </div>
+                    </div>
+                `).join('');
+            
+            grid.innerHTML = html;
+        }
+
+        function toggleCategory(element) {
+            element.classList.toggle('expanded');
+            // Clear search when toggling
+            const searchInput = element.querySelector('.search-input');
+            if (searchInput) searchInput.value = '';
+            filterAssets(searchInput);
+        }
+
+        function filterAssets(searchInput) {
+            const category = searchInput.closest('.category-card');
+            const searchTerm = searchInput.value.toLowerCase();
+            const assetsList = category.querySelector('.assets-list');
+            const badges = assetsList.querySelectorAll('.asset-badge');
+            const noResults = category.querySelector('.no-results');
+            
+            let visibleCount = 0;
+            badges.forEach(badge => {
+                if (badge.dataset.asset.includes(searchTerm)) {
+                    badge.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    badge.classList.add('hidden');
+                }
+            });
+            
+            noResults.style.display = visibleCount === 0 && searchTerm ? 'block' : 'none';
+        }
+
+        async function analyzeAsset(assetName, event) {
+            event.stopPropagation();
+            
+            const badge = event.target;
+            const originalText = badge.textContent;
+            
+            try {
+                // Visual feedback
+                badge.style.opacity = '0.6';
+                badge.textContent = '⏳ Analizando...';
+                badge.style.cursor = 'wait';
+                
+                // Call analyze endpoint
+                const response = await fetch(`${API_BASE}/analyze`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ asset: assetName })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    badge.textContent = '✓ Analizado';
+                    badge.style.background = 'rgba(0, 255, 136, 0.3)';
+                    badge.style.borderColor = 'var(--success)';
+                    badge.style.color = 'var(--success)';
+                    
+                    setTimeout(() => {
+                        badge.textContent = originalText;
+                        badge.style.opacity = '1';
+                        badge.style.background = '';
+                        badge.style.borderColor = '';
+                        badge.style.color = '';
+                        badge.style.cursor = 'pointer';
+                    }, 2000);
+                } else {
+                    throw new Error(data.message || 'Error al analizar');
+                }
+            } catch (error) {
+                console.error('Error analyzing asset:', error);
+                badge.textContent = '✗ Error';
+                badge.style.background = 'rgba(255, 85, 85, 0.3)';
+                badge.style.borderColor = 'var(--danger)';
+                badge.style.color = 'var(--danger)';
+                
+                setTimeout(() => {
+                    badge.textContent = originalText;
+                    badge.style.opacity = '1';
+                    badge.style.background = '';
+                    badge.style.borderColor = '';
+                    badge.style.color = '';
+                    badge.style.cursor = 'pointer';
+                }, 2000);
+            }
+        }
+
+        // Initialize
+        fetchData();
+        loadAssetCategories();
+        setInterval(fetchData, 5000); // Update every 5 seconds
+    </script>
+</body>
+</html>

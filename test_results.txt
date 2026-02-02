@@ -1,0 +1,58 @@
+2025-12-23 23:04:17 - INFO - Initializing database at test_trading.db
+2025-12-23 23:04:17 - INFO - Database initialized successfully
+
+======================================================================
+PRUEBA DE INTEGRACION DEL SISTEMA DE HISTORIAL
+======================================================================
+
+======================================================================
+TEST 1: Verificando imports...
+======================================================================
+[OK] history_tracker.HistoryTracker importado
+[OK] history_api_sync importado (integrate_history_api, create_history_middleware)
+[OK] main.TradingBot importado
+
+======================================================================
+TEST 2: Probando HistoryTracker...
+======================================================================
+[OK] HistoryTracker inicializado
+[OK] Trade creado: ID=5
+[OK] Trade actualizado exitosamente
+[OK] Historial obtenido: 5 trades
+[OK] Estadisticas:
+     Total: 5
+     Ganadores: 3
+     Perdedores: 2
+     Win Rate: 60.00%
+
+======================================================================
+TEST 3: Probando History Middleware...
+======================================================================
+[OK] Middleware creado
+[OK] Trade registrado via middleware: ID=6
+[OK] Resultado registrado via middleware
+
+======================================================================
+TEST 4: Probando Flask Integration...
+======================================================================
+[OK] API de historial integrada en Flask
+[OK] Rutas de historial creadas: 7 rutas
+     - /api/history/trades
+     - /api/history/stats
+     - /api/history/trades
+     - /api/history/trades/<int:trade_id>
+     - /api/history/trades/<int:trade_id>/validate
+     - /api/history/export/csv
+     - /api/history/health
+
+======================================================================
+RESUMEN DE PRUEBAS
+======================================================================
+[PASS] Imports
+[PASS] HistoryTracker
+[PASS] Middleware
+[PASS] Flask Integration
+
+Total: 4/4 pruebas exitosas
+
+!EXITO! Sistema de historial completamente integrado

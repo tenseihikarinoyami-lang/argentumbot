@@ -1,0 +1,185 @@
+════════════════════════════════════════════════════════════════════════════════
+  🔧 INSTRUCCIONES PARA VERIFICAR QUE TODOS LOS FIXES FUNCIONAN
+════════════════════════════════════════════════════════════════════════════════
+
+✅ ARCHIVOS CORREGIDOS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. ✅ data_interceptor.py - MEJORADO
+   • Detección de formato ticker de 4 elementos: [asset, timestamp, price, flag]
+   • Normalización de nombres: NZDCAD_otc → NZD/CAD (OTC)
+   • Reglas inteligentes para detectar precios vs timestamps vs flags
+   • Logging detallado: [PRICE], [WS-TICKER], [RAW-DATA]
+
+2. ✅ Normalización de activos - CORREGIDA
+   • NZDCAD_otc → NZD/CAD (OTC) ✓
+   • EURUSD_otc → EUR/USD (OTC) ✓
+   • BRLUSD_otc → BRL/USD (OTC) ✓
+   • Todos los assets coinciden con config.json
+
+════════════════════════════════════════════════════════════════════════════════
+
+⚡ INSTRUCCIONES PASO A PASO:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PASO 1: Abre PowerShell (Como Administrador)
+───────────────────────────────────────────────────
+
+PASO 2: Navega a la carpeta del bot
+───────────────────────────────────────────────────
+cd "c:\Users\usuario\Documents\2"
+
+PASO 3: Cierra Chrome completamente (si está abierto)
+───────────────────────────────────────────────────
+Stop-Process -Name chrome -Force -ErrorAction SilentlyContinue
+
+PASO 4: Inicia Chrome con debug en puerto 9222
+───────────────────────────────────────────────────
+chrome.exe --remote-debugging-port=9222
+
+  ⏳ Espera a que Chrome se abra completamente (10-15 segundos)
+
+PASO 5: Abre Quotex en Chrome
+───────────────────────────────────────────────────
+  • Ve a: https://qxbroker.com/es/demo-trade
+  • Espera a que cargue completamente
+  • IMPORTANTE: Mantén esta pestaña VISIBLE mientras corre el bot
+
+PASO 6: En OTRA ventana de PowerShell, ejecuta la verificación
+───────────────────────────────────────────────────
+powershell -ExecutionPolicy Bypass -File RUN_BOT_VERIFY_FIXES.ps1
+
+  ⏳ El script monitoreará por 2 minutos y mostrará todos los eventos
+
+════════════════════════════════════════════════════════════════════════════════
+
+✨ QUÉ ESPERAR:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Si todo está funcionando correctamente, verás:
+
+✅ Chrome conectado
+   └─ Significa que el bot se conectó a Chrome puerto 9222
+
+✅ WebSocket detectado
+   └─ El bot está recibiendo frames del WebSocket (datos en tiempo real)
+
+✅ Precio extraído
+   └─ Los precios se están extrayendo correctamente de los frames
+   └─ Verás líneas como: ✅ [PRICE] NZD/CAD (OTC): 0.81842
+
+✅ Vela procesada
+   └─ Las velas se están guardando en caché
+   └─ El bot está construyendo el historial de precios
+
+✅ Indicador calculado
+   └─ Los indicadores técnicos se están calculando (RSI, MACD, etc.)
+
+✅ Señal generada
+   └─ El bot está generando señales de trading
+   └─ Verás en logs: "Signal detected for..."
+
+✅ Dashboard activo
+   └─ La interfaz web está respondiendo a requests
+
+════════════════════════════════════════════════════════════════════════════════
+
+📊 SI ALGO FALLA:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❌ "Chrome conectado" - FALSO
+   └─ SOLUCIÓN: Verifica que Chrome esté abierto con:
+                chrome.exe --remote-debugging-port=9222
+   └─ Asegúrate que NO tienes otra ventana de Chrome abierta
+
+❌ "WebSocket detectado" - FALSO
+   └─ SOLUCIÓN: 
+       • Verifica que Quotex esté VISIBLE en la pestaña
+       • Actualiza la página: Ctrl+R
+       • Espera 5 segundos después de que cargue
+       • Reinicia el bot
+
+❌ "Precio extraído" - FALSO
+   └─ SOLUCIÓN:
+       • Revisa los logs: Get-Content bot_output.log | Select-String PRICE
+       • Verifica normalización: python -c "
+           from data_interceptor import WebSocketInterceptor
+           print(WebSocketInterceptor.normalize_asset_name('NZDCAD_otc'))
+         "
+       • Si devuelve algo distinto a "NZD/CAD (OTC)", hay un problema
+
+❌ "Señal generada" - FALSO (después de 5+ minutos)
+   └─ SOLUCIÓN:
+       • Verifica que el payout sea > 80%
+       • Mira el log completo: Get-Content bot_output.log -Wait
+       • Busca errores: Get-Content bot_output.log | Select-String ERROR
+       • Reinicia el bot completamente
+
+════════════════════════════════════════════════════════════════════════════════
+
+🔍 MONITOREO MANUAL (mientras corre el bot):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+En otra ventana PowerShell, ejecuta estos comandos para ver:
+
+📋 Ver todos los logs en vivo:
+   Get-Content bot_output.log -Wait
+
+🔍 Ver solo eventos WebSocket:
+   Get-Content bot_output.log | Select-String "WS-"
+
+💰 Ver solo precios extraídos:
+   Get-Content bot_output.log | Select-String "\[PRICE\]"
+
+📊 Ver solo señales:
+   Get-Content bot_output.log | Select-String "Signal"
+
+⚠️  Ver solo errores:
+   Get-Content bot_output.log | Select-String "ERROR"
+
+🌐 Dashboard web:
+   Start-Process "http://localhost:5000"
+
+════════════════════════════════════════════════════════════════════════════════
+
+📞 CUANDO TODO ESTÉ CORRECTO:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ El bot está completamente operativo
+✅ Generando señales en tiempo real
+✅ Analizando velas correctamente
+✅ Calculando indicadores técnicos
+✅ Dashboard funcional en http://localhost:5000
+
+ENTONCES:
+→ Abre el dashboard: http://localhost:5000
+→ Monitorea las señales en tiempo real
+→ Verifica que los precios se actualicen cada segundo
+→ Comprueba que los indicadores coincidan con el gráfico
+
+════════════════════════════════════════════════════════════════════════════════
+
+⏸️  PARA DETENER EL BOT:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Stop-Process -Name python -Force
+
+════════════════════════════════════════════════════════════════════════════════
+
+✨ ¡IMPORTANTE!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❗ El bot NECESITA que Quotex esté VISIBLE en Chrome
+   • No debes minimizar la ventana
+   • No debes cambiar a otra pestaña
+   • La pestaña de Quotex debe estar siempre visible
+
+❗ Si ves "USANDO DATOS SIMULADOS":
+   • Significa que WebSocket no está conectado
+   • Verifica que Quotex esté VISIBLE y CARGADO
+   • Recarga la página: Ctrl+R
+   • Reinicia el bot
+
+════════════════════════════════════════════════════════════════════════════════
+
+¡Listo! Ejecuta la verificación cuando Chrome esté corriendo en puerto 9222.

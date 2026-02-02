@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: trading-bot-config
+  namespace: trading-bot
+data:
+  LOG_LEVEL: "INFO"
+  FLASK_ENV: "production"
+  DATABASE_PATH: "/data/trading_signals.db"
+  LOG_DIR: "/logs"
+  DATA_DIR: "/data"
+  CONFIG_PATH: "/etc/trading-bot/config.json"
+  CACHE_TYPE: "redis"
+  CACHE_REDIS_URL: "redis://redis-cache:6379/0"
+  MAX_WORKERS: "4"
+  REQUEST_TIMEOUT: "30"
+  API_RATE_LIMIT: "1000/hour"

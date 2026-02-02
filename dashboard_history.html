@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico de Operaciones y Modelos - Trading Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn.active {
+            color: #1e3c72;
+            border-bottom-color: #1e3c72;
+            font-weight: 600;
+        }
+        
+        .tab-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .filter-group input,
+        .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            background: #1e3c72;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #2a5298;
+        }
+        
+        button.secondary {
+            background: #666;
+        }
+        
+        button.secondary:hover {
+            background: #555;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        th {
+            background: #f5f5f5;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #ddd;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        th:hover {
+            background: #efefef;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .status-win {
+            background: #d4edda;
+            color: #155724;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        
+        .status-loss {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        
+        .status-draw {
+            background: #e2e3e5;
+            color: #383d41;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        
+        .status-open {
+            background: #cce5ff;
+            color: #004085;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        
+        .profit-positive {
+            color: #155724;
+            font-weight: 600;
+        }
+        
+        .profit-negative {
+            color: #721c24;
+            font-weight: 600;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card h3 {
+            font-size: 12px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .model-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .model-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .model-card h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+        
+        .model-metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .model-metric label {
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .model-metric .value {
+            color: #333;
+            font-weight: 700;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 5px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
+            transition: width 0.3s;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .filters {
+                flex-direction: column;
+            }
+            
+            .table-container {
+                font-size: 12px;
+            }
+            
+            td, th {
+                padding: 8px;
+            }
+            
+            .model-comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Histórico de Operaciones y Modelos</h1>
+            <p>Visualiza todas tus operaciones ejecutadas, resultados y rendimiento de modelos</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="trades">📋 Historial de Trades</button>
+            <button class="tab-btn" data-tab="signals">🎯 Historial de Señales</button>
+            <button class="tab-btn" data-tab="models">🤖 Comparación de Modelos</button>
+            <button class="tab-btn" data-tab="assets">💱 Análisis por Activo</button>
+        </div>
+        
+        <!-- TRADES TAB -->
+        <div id="trades" class="tab-content active">
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Activo:</label>
+                    <input type="text" id="filter-asset" placeholder="ej: EUR/USD">
+                </div>
+                <div class="filter-group">
+                    <label>Estado:</label>
+                    <select id="filter-status">
+                        <option value="">Todos</option>
+                        <option value="open">Abierto</option>
+                        <option value="closed">Cerrado</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Últimos:</label>
+                    <select id="filter-days">
+                        <option value="7">7 días</option>
+                        <option value="30">30 días</option>
+                        <option value="90">90 días</option>
+                        <option value="0">Todos</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <button onclick="loadTradesHistory()">🔄 Recargar</button>
+                <button class="secondary" onclick="exportTradesCSV()">📥 Descargar CSV</button>
+                <button class="secondary" onclick="printTrades()">🖨️ Imprimir</button>
+            </div>
+            
+            <div class="stats-grid" id="trades-stats"></div>
+            
+            <div class="table-container">
+                <table id="trades-table">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('trades', 'timestamp')">⏱️ Fecha/Hora</th>
+                            <th onclick="sortTable('trades', 'asset')">💱 Activo</th>
+                            <th onclick="sortTable('trades', 'direction')">📍 Dirección</th>
+                            <th onclick="sortTable('trades', 'entry_price')">📥 Entrada</th>
+                            <th onclick="sortTable('trades', 'exit_price')">📤 Salida</th>
+                            <th onclick="sortTable('trades', 'result')">✅ Resultado</th>
+                            <th onclick="sortTable('trades', 'profit')">💰 Ganancia</th>
+                            <th onclick="sortTable('trades', 'status')">🔔 Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trades-body">
+                        <tr><td colspan="8" class="loading">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- SIGNALS TAB -->
+        <div id="signals" class="tab-content">
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Límite:</label>
+                    <input type="number" id="signals-limit" value="500" min="10" max="5000">
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <button onclick="loadSignalsHistory()">🔄 Recargar</button>
+                <button class="secondary" onclick="exportSignalsCSV()">📥 Descargar CSV</button>
+                <button class="secondary" onclick="printSignals()">🖨️ Imprimir</button>
+            </div>
+            
+            <div class="stats-grid" id="signals-stats"></div>
+            
+            <div class="table-container">
+                <table id="signals-table">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('signals', 'timestamp')">⏱️ Fecha/Hora</th>
+                            <th onclick="sortTable('signals', 'asset')">💱 Activo</th>
+                            <th onclick="sortTable('signals', 'direction')">📍 Dirección</th>
+                            <th onclick="sortTable('signals', 'confidence')">🎯 Confianza</th>
+                            <th onclick="sortTable('signals', 'entry_price')">📥 Entrada</th>
+                            <th onclick="sortTable('signals', 'exit_price')">📤 Salida</th>
+                            <th onclick="sortTable('signals', 'result')">✅ Resultado</th>
+                            <th onclick="sortTable('signals', 'profit')">💰 Ganancia</th>
+                        </tr>
+                    </thead>
+                    <tbody id="signals-body">
+                        <tr><td colspan="8" class="loading">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- MODELS TAB -->
+        <div id="models" class="tab-content">
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Tipo de Modelo:</label>
+                    <select id="filter-model-type">
+                        <option value="">Todos</option>
+                        <option value="LSTM">LSTM</option>
+                        <option value="RL">Reinforcement Learning</option>
+                        <option value="XGBoost">XGBoost</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <button onclick="loadModelHistory()">🔄 Recargar</button>
+            </div>
+            
+            <div id="models-container" class="model-comparison"></div>
+        </div>
+        
+        <!-- ASSETS TAB -->
+        <div id="assets" class="tab-content">
+            <div class="btn-group">
+                <button onclick="loadAssetAnalysis()">🔄 Recargar</button>
+            </div>
+            
+            <div class="stats-grid" id="assets-stats"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('active');
+                });
+                
+                const tabId = btn.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+                btn.classList.add('active');
+                
+                // Load data for this tab
+                if (tabId === 'trades') loadTradesHistory();
+                if (tabId === 'signals') loadSignalsHistory();
+                if (tabId === 'models') loadModelHistory();
+                if (tabId === 'assets') loadAssetAnalysis();
+            });
+        });
+        
+        // Load trades history
+        async function loadTradesHistory() {
+            try {
+                const asset = document.getElementById('filter-asset')?.value || '';
+                const status = document.getElementById('filter-status')?.value || '';
+                const days = document.getElementById('filter-days')?.value || '30';
+                
+                const params = new URLSearchParams({
+                    asset, status, days, limit: 500
+                });
+                
+                const response = await fetch(`/api/trades_history?${params}`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    displayTradesData(data.trades);
+                    calculateTradesStats(data.trades);
+                }
+            } catch (error) {
+                console.error('Error loading trades:', error);
+                document.getElementById('trades-body').innerHTML = 
+                    '<tr><td colspan="8" class="error">Error al cargar operaciones</td></tr>';
+            }
+        }
+        
+        // Load signals history
+        async function loadSignalsHistory() {
+            try {
+                const limit = document.getElementById('signals-limit')?.value || '500';
+                
+                const response = await fetch(`/api/current_signals?limit=${limit}`);
+                const data = await response.json();
+                
+                if (Array.isArray(data)) {
+                    displaySignalsData(data);
+                    calculateSignalsStats(data);
+                }
+            } catch (error) {
+                console.error('Error loading signals:', error);
+                document.getElementById('signals-body').innerHTML = 
+                    '<tr><td colspan="8" class="error">Error al cargar señales</td></tr>';
+            }
+        }
+        
+        // Load model history
+        async function loadModelHistory() {
+            try {
+                const modelType = document.getElementById('filter-model-type')?.value || '';
+                
+                const params = new URLSearchParams({ limit: 50 });
+                if (modelType) params.append('model_type', modelType);
+                
+                const response = await fetch(`/api/model_history?${params}`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    displayModelComparison(data.models);
+                }
+            } catch (error) {
+                console.error('Error loading models:', error);
+                document.getElementById('models-container').innerHTML = 
+                    '<div class="error">Error al cargar histórico de modelos</div>';
+            }
+        }
+        
+        // Load asset analysis
+        async function loadAssetAnalysis() {
+            try {
+                const response = await fetch('/api/signals_by_asset?limit=500');
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    displayAssetStats(data.assets);
+                }
+            } catch (error) {
+                console.error('Error loading assets:', error);
+            }
+        }
+        
+        // Display functions
+        function displayTradesData(trades) {
+            const tbody = document.getElementById('trades-body');
+            
+            if (!trades || trades.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="loading">No hay operaciones</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = trades.map(trade => `
+                <tr>
+                    <td>${new Date(trade.timestamp).toLocaleString()}</td>
+                    <td><strong>${trade.asset || 'N/A'}</strong></td>
+                    <td>${trade.direction || 'N/A'}</td>
+                    <td>${parseFloat(trade.entry_price || 0).toFixed(5)}</td>
+                    <td>${trade.exit_price ? parseFloat(trade.exit_price).toFixed(5) : '-'}</td>
+                    <td>
+                        ${trade.result ? `<span class="status-${trade.result.toLowerCase()}">${trade.result.toUpperCase()}</span>` : '-'}
+                    </td>
+                    <td class="profit-${trade.profit >= 0 ? 'positive' : 'negative'}">
+                        ${trade.profit ? parseFloat(trade.profit).toFixed(2) : '-'}
+                    </td>
+                    <td><span class="status-${trade.status}">${trade.status?.toUpperCase() || 'N/A'}</span></td>
+                </tr>
+            `).join('');
+        }
+        
+        function displaySignalsData(signals) {
+            const tbody = document.getElementById('signals-body');
+            
+            if (!signals || signals.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="loading">No hay señales</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = signals.slice(0, 100).map(signal => `
+                <tr>
+                    <td>${new Date(signal.timestamp).toLocaleString()}</td>
+                    <td><strong>${signal.asset || 'N/A'}</strong></td>
+                    <td>${signal.direction || 'N/A'}</td>
+                    <td>${(signal.confidence * 100).toFixed(1)}%</td>
+                    <td>${parseFloat(signal.entry_price || 0).toFixed(5)}</td>
+                    <td>${signal.exit_price ? parseFloat(signal.exit_price).toFixed(5) : '-'}</td>
+                    <td>
+                        ${signal.result ? `<span class="status-${signal.result.toLowerCase()}">${signal.result.toUpperCase()}</span>` : '-'}
+                    </td>
+                    <td class="profit-${signal.profit >= 0 ? 'positive' : 'negative'}">
+                        ${signal.profit ? parseFloat(signal.profit).toFixed(2) : '-'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function displayModelComparison(models) {
+            const container = document.getElementById('models-container');
+            
+            if (!models || models.length === 0) {
+                container.innerHTML = '<div class="loading">No hay modelos entrenados</div>';
+                return;
+            }
+            
+            container.innerHTML = models.map(model => `
+                <div class="model-card">
+                    <h3>${model.model_name}</h3>
+                    <div class="model-metric">
+                        <label>Tipo:</label>
+                        <span class="value">${model.model_type}</span>
+                    </div>
+                    <div class="model-metric">
+                        <label>Versión:</label>
+                        <span class="value">${model.version}</span>
+                    </div>
+                    <div class="model-metric">
+                        <label>Muestras:</label>
+                        <span class="value">${model.training_samples}</span>
+                    </div>
+                    <div class="model-metric">
+                        <label>Exactitud:</label>
+                        <span class="value">${(model.accuracy * 100).toFixed(2)}%</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${model.accuracy * 100}%"></div>
+                        </div>
+                    </div>
+                    <div class="model-metric">
+                        <label>Precisión:</label>
+                        <span class="value">${(model.precision * 100).toFixed(2)}%</span>
+                    </div>
+                    <div class="model-metric">
+                        <label>Recall:</label>
+                        <span class="value">${(model.recall * 100).toFixed(2)}%</span>
+                    </div>
+                    <div class="model-metric">
+                        <label>F1 Score:</label>
+                        <span class="value">${(model.f1_score * 100).toFixed(2)}%</span>
+                    </div>
+                    <div class="model-metric">
+                        <label>Win Rate:</label>
+                        <span class="value">${(model.win_rate * 100).toFixed(2)}%</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function displayAssetStats(assets) {
+            const container = document.getElementById('assets-stats');
+            
+            if (!assets || Object.keys(assets).length === 0) {
+                container.innerHTML = '<div class="loading">No hay datos de activos</div>';
+                return;
+            }
+            
+            container.innerHTML = Object.entries(assets).map(([asset, stats]) => `
+                <div class="stat-card">
+                    <h3>${asset}</h3>
+                    <div class="value">${stats.total}</div>
+                    <small>Total de Señales</small>
+                    <div style="margin-top: 10px; font-size: 14px;">
+                        ✅ ${stats.wins} | ❌ ${stats.losses} | Win Rate: ${stats.win_rate.toFixed(1)}%
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function calculateTradesStats(trades) {
+            if (!trades || trades.length === 0) return;
+            
+            const wins = trades.filter(t => t.result === 'WIN').length;
+            const losses = trades.filter(t => t.result === 'LOSS').length;
+            const draws = trades.filter(t => t.result === 'DRAW').length;
+            const totalProfit = trades.reduce((sum, t) => sum + (parseFloat(t.profit) || 0), 0);
+            
+            document.getElementById('trades-stats').innerHTML = `
+                <div class="stat-card"><h3>Total</h3><div class="value">${trades.length}</div></div>
+                <div class="stat-card"><h3>Ganadas ✅</h3><div class="value">${wins}</div></div>
+                <div class="stat-card"><h3>Perdidas ❌</h3><div class="value">${losses}</div></div>
+                <div class="stat-card"><h3>Ganancia</h3><div class="value">${totalProfit.toFixed(2)}</div></div>
+            `;
+        }
+        
+        function calculateSignalsStats(signals) {
+            if (!signals || signals.length === 0) return;
+            
+            const completed = signals.filter(s => s.result);
+            const wins = completed.filter(s => s.result === 'win').length;
+            const losses = completed.filter(s => s.result === 'loss').length;
+            const avgConfidence = (signals.reduce((sum, s) => sum + (s.confidence || 0), 0) / signals.length * 100).toFixed(1);
+            
+            document.getElementById('signals-stats').innerHTML = `
+                <div class="stat-card"><h3>Total</h3><div class="value">${signals.length}</div></div>
+                <div class="stat-card"><h3>Ganadas ✅</h3><div class="value">${wins}</div></div>
+                <div class="stat-card"><h3>Perdidas ❌</h3><div class="value">${losses}</div></div>
+                <div class="stat-card"><h3>Confianza Prom</h3><div class="value">${avgConfidence}%</div></div>
+            `;
+        }
+        
+        // Export functions
+        async function exportTradesCSV() {
+            try {
+                const response = await fetch('/api/export_trades_csv');
+                const blob = await response.blob();
+                downloadBlob(blob, 'trades_history.csv');
+            } catch (error) {
+                alert('Error al descargar CSV');
+            }
+        }
+        
+        async function exportSignalsCSV() {
+            try {
+                const response = await fetch('/api/export_signals_csv');
+                const blob = await response.blob();
+                downloadBlob(blob, 'signals_history.csv');
+            } catch (error) {
+                alert('Error al descargar CSV');
+            }
+        }
+        
+        function downloadBlob(blob, filename) {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+        
+        function printTrades() {
+            window.print();
+        }
+        
+        function printSignals() {
+            window.print();
+        }
+        
+        function sortTable(tableId, columnName) {
+            // Simple sort implementation
+            const table = document.getElementById(tableId + '-table');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            rows.sort((a, b) => {
+                const aVal = a.textContent;
+                const bVal = b.textContent;
+                return aVal.localeCompare(bVal);
+            });
+            
+            rows.forEach(row => tbody.appendChild(row));
+        }
+        
+        // Auto-refresh configuration
+        let autoRefreshEnabled = true;
+        let autoRefreshInterval = 5000; // 5 segundos
+        let refreshTimer = null;
+        
+        // Auto-refresh handler
+        function startAutoRefresh() {
+            if (!autoRefreshEnabled) return;
+            
+            refreshTimer = setInterval(() => {
+                const activeTab = document.querySelector('.tab-content.active');
+                if (activeTab.id === 'trades') loadTradesHistory();
+                else if (activeTab.id === 'signals') loadSignalsHistory();
+                else if (activeTab.id === 'models') loadModelHistory();
+                else if (activeTab.id === 'assets') loadAssetAnalysis();
+            }, autoRefreshInterval);
+        }
+        
+        function stopAutoRefresh() {
+            if (refreshTimer) clearInterval(refreshTimer);
+        }
+        
+        // Add auto-refresh toggle button
+        document.addEventListener('DOMContentLoaded', () => {
+            const headerDiv = document.querySelector('header');
+            const refreshBtn = document.createElement('button');
+            refreshBtn.id = 'auto-refresh-btn';
+            refreshBtn.textContent = '🔄 Auto-Refresh: ON';
+            refreshBtn.style.cssText = `
+                position: absolute;
+                top: 20px;
+                right: 20px;
+                padding: 10px 20px;
+                background: #4CAF50;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                font-weight: 600;
+                transition: background 0.3s;
+            `;
+            
+            refreshBtn.addEventListener('mouseover', () => {
+                refreshBtn.style.background = autoRefreshEnabled ? '#45a049' : '#999';
+            });
+            
+            refreshBtn.addEventListener('mouseout', () => {
+                refreshBtn.style.background = autoRefreshEnabled ? '#4CAF50' : '#999';
+            });
+            
+            refreshBtn.addEventListener('click', () => {
+                autoRefreshEnabled = !autoRefreshEnabled;
+                refreshBtn.textContent = autoRefreshEnabled ? '🔄 Auto-Refresh: ON' : '⏸️ Auto-Refresh: OFF';
+                refreshBtn.style.background = autoRefreshEnabled ? '#4CAF50' : '#999';
+                
+                if (autoRefreshEnabled) {
+                    startAutoRefresh();
+                } else {
+                    stopAutoRefresh();
+                }
+            });
+            
+            headerDiv.style.position = 'relative';
+            headerDiv.appendChild(refreshBtn);
+        });
+        
+        // Enhanced display with real-time status
+        function displayTradesDataEnhanced(trades) {
+            const tbody = document.getElementById('trades-body');
+            
+            if (!trades || trades.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="loading">No hay operaciones</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = trades.map(trade => {
+                const timestamp = new Date(trade.timestamp);
+                const isRecent = (Date.now() - timestamp.getTime()) < 60000; // Menos de 1 minuto
+                
+                return `
+                    <tr style="background-color: ${isRecent ? '#ffffcc' : 'inherit'}">
+                        <td>${timestamp.toLocaleString()} ${isRecent ? '⭐' : ''}</td>
+                        <td><strong>${trade.asset || 'N/A'}</strong></td>
+                        <td>${trade.direction === 'CALL' ? '📈 CALL' : '📉 PUT'}</td>
+                        <td>${parseFloat(trade.entry_price || 0).toFixed(5)}</td>
+                        <td>${trade.exit_price ? parseFloat(trade.exit_price).toFixed(5) : '-'}</td>
+                        <td>
+                            ${trade.result ? `<span class="status-${trade.result.toLowerCase()}">${trade.result.toUpperCase()}</span>` : '-'}
+                        </td>
+                        <td class="profit-${trade.profit >= 0 ? 'positive' : 'negative'}">
+                            ${trade.profit ? (trade.profit >= 0 ? '+' : '') + parseFloat(trade.profit).toFixed(2) : '-'}
+                        </td>
+                        <td><span class="status-${trade.status?.toLowerCase() || 'open'}">${trade.status?.toUpperCase() || 'OPEN'}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // Intercept original displayTradesData with enhanced version
+        const originalDisplay = window.displayTradesData;
+        window.displayTradesData = function(trades) {
+            displayTradesDataEnhanced(trades);
+        };
+        
+        // Initial load and auto-refresh start
+        loadTradesHistory();
+        startAutoRefresh();
+        
+        // Stop refresh when page unloads
+        window.addEventListener('beforeunload', stopAutoRefresh);
+        </script>
+        </body>
+        </html>
+

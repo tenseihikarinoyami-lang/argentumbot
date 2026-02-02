@@ -1,0 +1,285 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                      WEBSOCKET FIX - VERIFICATION CHECKLIST                   ║
+║                                                                               ║
+║                 Use this checklist to verify the fix works                    ║
+║                                                                               ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+PRE-VERIFICATION CHECKLIST
+═══════════════════════════════════════════════════════════════════════════════
+
+Before you start, make sure you have:
+
+☐ Visual Studio Code open (or your IDE)
+☐ PowerShell terminal available
+☐ Current directory: c:\Users\usuario\Documents\2
+☐ Internet connection active
+☐ About 10 minutes of time
+
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 1: CODE VERIFICATION (1 minute)
+═══════════════════════════════════════════════════════════════════════════════
+
+This verifies that all code changes were applied correctly.
+
+☐ Open file: data_interceptor.py
+☐ Search for: "framenavigated"
+  └─ Should find: page.on('framenavigated', self._on_frame_navigated)
+  └─ Expected line: around 254
+  └─ Result: ___________________________
+
+☐ Search for: "def _on_frame_navigated"
+  └─ Should find: def _on_frame_navigated(self, frame):
+  └─ Expected line: around 302
+  └─ Result: ___________________________
+
+☐ Search for: "Re-register at context level"
+  └─ Should find this comment
+  └─ Expected line: around 310
+  └─ Result: ___________________________
+
+☐ Search for: "frame.page.on('websocket'"
+  └─ Should find 2 occurrences (context level + page level)
+  └─ Expected lines: around 313, 320
+  └─ Result: ___________________________
+
+STEP 1 VERDICT:  ☐ All 4 searches found ✅ PASS
+                 ☐ Some searches missing ❌ FAIL
+
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 2: AUTOMATED VERIFICATION (1 minute)
+═══════════════════════════════════════════════════════════════════════════════
+
+Run the automated verification script.
+
+☐ Open PowerShell terminal
+☐ Navigate to repo: cd c:\Users\usuario\Documents\2
+☐ Run command:
+   powershell -ExecutionPolicy Bypass -File QUICK_VERIFY_FIXES.ps1
+
+☐ Script runs (watch for output)
+☐ Checks if navigation listener is registered
+☐ Checks if handler method exists
+☐ Checks if frame handlers are present
+
+Expected output:
+  ✅ ALL CHECKS PASSED
+  ✅ 5/5 fixes verified
+  ✅ Navigation listener registered
+  ✅ WebSocket listener re-registration logic
+
+Result: ___________________________
+
+STEP 2 VERDICT:  ☐ All checks passed ✅ PASS
+                 ☐ Some checks failed ❌ FAIL
+                 ☐ Script didn't run ❌ ERROR
+
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 3: CHROME & QUOTEX SETUP (2 minutes)
+═══════════════════════════════════════════════════════════════════════════════
+
+Prepare Chrome for testing.
+
+☐ Close all Chrome windows (if any running)
+☐ Open PowerShell
+☐ Run: chrome.exe --remote-debugging-port=9222
+☐ Wait 3 seconds for Chrome to load
+☐ Chrome window appears with URL bar visible
+☐ Open new tab in Chrome
+☐ Navigate to: https://qxbroker.com/es/demo-trade
+☐ Wait for page to fully load (see price charts)
+☐ KEEP CHROME AND QUOTEX VISIBLE during test
+
+Chrome status: ___________________________
+Quotex loaded:  ___________________________
+
+CHROME & QUOTEX VERDICT:  ☐ Ready for test ✅ PASS
+                          ☐ Not ready yet ❌ RETRY
+
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 4: WEBSOCKET CAPTURE TEST (5 minutes)
+═══════════════════════════════════════════════════════════════════════════════
+
+Run comprehensive WebSocket test. KEEP QUOTEX VISIBLE!
+
+☐ Open PowerShell (new window)
+☐ Navigate to repo: cd c:\Users\usuario\Documents\2
+☐ Run command:
+   powershell -ExecutionPolicy Bypass -File FINAL_WEBSOCKET_TEST.ps1
+
+☐ Script starts
+☐ Connects to Chrome (should say "Connected to Chrome")
+☐ Finds Quotex page (should show page URL)
+☐ Starts WebSocket listener
+☐ Waits 120 seconds (test duration shows 0s, 10s, 30s, 60s, 90s, 120s)
+☐ Displays statistics at each checkpoint
+☐ Test completes with FINAL REPORT
+
+Watch for output at each checkpoint:
+
+At 10 seconds:
+  └─ Frames: ________   (should be > 0)
+  └─ Assets: ________   (should be > 0)
+  └─ Candles: ________
+
+At 30 seconds:
+  └─ Frames: ________   (should be > 50)
+  └─ Assets: ________   (should be > 1)
+  └─ Candles: ________
+
+At 60 seconds:
+  └─ Frames: ________   (should be > 100)
+  └─ Assets: ________   (should be > 3)
+  └─ Candles: ________
+
+At 120 seconds (FINAL):
+  └─ Frames: ________   (should be > 500)
+  └─ Assets: ________   (should be > 10)
+  └─ Candles: ________
+
+Final verdict from test:
+  ✅ SUCCESS! WebSocket capture is working perfectly!
+  ⚠️  PARTIAL SUCCESS - Some frames captured
+  ❌ FAILURE - No frames captured
+
+Result: ___________________________
+
+STEP 4 VERDICT:  ☐ Frames > 500 ✅ PASS - Go to Step 5
+                 ☐ Frames > 0 ⚠️  PARTIAL - Go to Step 5 (may work)
+                 ☐ Frames = 0 ❌ FAIL - See TROUBLESHOOTING
+
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 5: BOT DEPLOYMENT (Continuous)
+═══════════════════════════════════════════════════════════════════════════════
+
+Only proceed if Step 4 passed with Frames > 0
+
+☐ Open new PowerShell window
+☐ Navigate to repo: cd c:\Users\usuario\Documents\2
+☐ Run: powershell -ExecutionPolicy Bypass -File start_bot.ps1
+☐ Bot starts
+☐ Wait 30 seconds for initialization
+☐ Look for startup messages
+
+Expected messages:
+  ☐ "[BOT] Starting real-time signal monitoring"
+  ☐ "[CHROME] Connected to Chrome"
+  ☐ "[CYCLE] Cycling through assets"
+  ☐ "[REAL-TIME] Analyzing USD/CAD"
+  ☐ "[REAL-TIME] Signal detected for [ASSET]"
+
+In a separate window, monitor logs:
+  Get-Content bot_output.log -Wait
+
+Monitor for signals:
+  ☐ "[REAL-TIME] Signal detected"
+  ☐ "🎯 SIGNAL:"
+  ☐ Asset name appears
+  ☐ Confidence percentage shown
+  ☐ Direction (UP/DOWN) indicated
+
+After 5 minutes of monitoring:
+  ☐ At least 1 signal generated
+  ☐ Multiple signals if bot ran longer
+  ☐ Signals update in real-time
+  ☐ (If configured) Telegram notifications received
+
+Result: ___________________________
+
+STEP 5 VERDICT:  ☐ Bot running and generating signals ✅ PASS
+                 ☐ Bot running but no signals yet ⚠️  WAIT LONGER
+                 ☐ Bot crashed or errors ❌ FAIL
+
+
+═══════════════════════════════════════════════════════════════════════════════
+TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════════════════════
+
+IF STEP 2 FAILED (Code checks):
+  ☐ Verify file: data_interceptor.py exists
+  ☐ Search manually for "framenavigated"
+  ☐ Check lines 251-257 manually
+  ☐ Check lines 302-325 manually
+  ☐ File may not have been saved with changes
+  ☐ Contact support if not found
+
+IF STEP 4 SHOWS FRAMES: 0:
+  ☐ Is Chrome running with port 9222?
+    └─ Check: netstat -ano | findstr 9222
+    └─ If not, restart: chrome.exe --remote-debugging-port=9222
+  
+  ☐ Is Quotex page open and visible?
+    └─ Check Chrome window - should see charts
+    └─ Not visible = navigate to: https://qxbroker.com/es/demo-trade
+  
+  ☐ Did you keep Quotex visible during test?
+    └─ Don't minimize or switch away
+    └─ Run test again with Chrome visible
+  
+  ☐ Network issues?
+    └─ Try opening Quotex in normal browser
+    └─ If slow, wait for stable connection
+
+IF STEP 5 BOT CRASHES:
+  ☐ Kill all Python processes:
+    └─ Stop-Process -Name python -Force
+  
+  ☐ Check for errors in bot_output.log:
+    └─ Get-Content bot_output.log | Select-String ERROR
+  
+  ☐ Restart bot:
+    └─ powershell -ExecutionPolicy Bypass -File start_bot.ps1
+
+
+═══════════════════════════════════════════════════════════════════════════════
+FINAL VERIFICATION SUMMARY
+═══════════════════════════════════════════════════════════════════════════════
+
+ALL STEPS COMPLETED: ☐ YES
+
+STEP 1 (Code):       ☐ PASS  ☐ FAIL
+STEP 2 (Automated):  ☐ PASS  ☐ FAIL
+STEP 3 (Setup):      ☐ PASS  ☐ FAIL
+STEP 4 (WebSocket):  ☐ PASS  ☐ FAIL  ☐ PARTIAL
+STEP 5 (Bot):        ☐ PASS  ☐ FAIL  ☐ WAIT
+
+OVERALL RESULT:
+
+  ☐ ✅ ALL STEPS PASSED - Fix is working perfectly!
+  ☐ ⚠️  PARTIAL SUCCESS - Fix partially working, may need time
+  ☐ ❌ FAILED - See troubleshooting section
+
+
+═══════════════════════════════════════════════════════════════════════════════
+NEXT ACTIONS
+═══════════════════════════════════════════════════════════════════════════════
+
+IF PASSED:
+  ☐ Bot is ready for trading
+  ☐ Monitor signals regularly
+  ☐ Configure Telegram (if not done)
+  ☐ Start trading when confident
+
+IF PARTIAL:
+  ☐ Run bot and wait 10+ minutes
+  ☐ Check bot_output.log for signals
+  ☐ System may need time to warm up
+
+IF FAILED:
+  ☐ Review troubleshooting section
+  ☐ Check all prerequisites
+  ☐ Retry the test
+  ☐ Contact support if issues persist
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ CHECKLIST COMPLETE - Document your result above for reference
+
+═══════════════════════════════════════════════════════════════════════════════

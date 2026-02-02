@@ -1,0 +1,506 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                                                                               ║
+║              🤖 BOT TESTING FRAMEWORK - COMPLETE OVERVIEW                     ║
+║                                                                               ║
+║         Comprehensive Testing Suite for Signal Generation Validation          ║
+║                                                                               ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+
+═══════════════════════════════════════════════════════════════════════════════
+📊 TESTING FRAMEWORK ARCHITECTURE
+═══════════════════════════════════════════════════════════════════════════════
+
+                          ┌─────────────────────────────┐
+                          │   START_COMPLETE_TESTING.ps1 │
+                          │    (Master Orchestrator)    │
+                          └────────────┬────────────────┘
+                                       │
+                  ┌────────────────────┼────────────────────┐
+                  │                    │                    │
+                  ▼                    ▼                    ▼
+        ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐
+        │  Dependency      │  │  System          │  │  Bot             │
+        │  Check           │  │  Diagnostics     │  │  Startup         │
+        │                  │  │                  │  │                  │
+        │ • Playwright     │  │ • Chrome check   │  │ • Start process  │
+        │ • NumPy          │  │ • Python deps    │  │ • Monitor output │
+        │ • Requests       │  │ • Config valid   │  │ • Wait for init  │
+        │ • PSUtil         │  │ • Module files   │  │                  │
+        │                  │  │ • WebSocket fix  │  │                  │
+        └──────┬───────────┘  └────────┬─────────┘  └────────┬─────────┘
+               │                       │                      │
+               └───────────┬───────────┴──────────┬───────────┘
+                           │                      │
+                           ▼                      ▼
+                    ┌─────────────────────────────────────┐
+                    │   Real-Time Signal Monitoring       │
+                    │   (SIGNAL_VALIDATOR.py)             │
+                    │                                     │
+                    │  • Capture WebSocket frames         │
+                    │  • Parse log output                 │
+                    │  • Extract signals generated        │
+                    │  • Track assets detected            │
+                    │  • Monitor system performance       │
+                    └────────────┬────────────────────────┘
+                                 │
+                                 ▼
+                    ┌──────────────────────────────┐
+                    │  Test Report Generation      │
+                    │                              │
+                    │ • VALIDATION_REPORT.json     │
+                    │ • TEST_RESULTS.json          │
+                    │ • Statistical analysis       │
+                    │ • Quality metrics            │
+                    └──────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════════
+📋 TESTING COMPONENTS BREAKDOWN
+═══════════════════════════════════════════════════════════════════════════════
+
+1️⃣  COMPLETE_BOT_TEST.py
+    ─────────────────────────────────────────────────────────
+
+    Purpose: Comprehensive system diagnostics and validation
+
+    What it tests:
+    ┌─────────────────────────────────────────────────────────┐
+    │ ✅ Chrome Connectivity                                  │
+    │    └─ Checks if Chrome is installed                     │
+    │    └─ Verifies port 9222 is available                   │
+    │    └─ Confirms Remote Debug capability                  │
+    │                                                           │
+    │ ✅ Dependency Check                                     │
+    │    └─ Playwright (web automation)                       │
+    │    └─ NumPy (numerical computing)                       │
+    │    └─ Requests (HTTP client)                            │
+    │    └─ PSUtil (system monitoring)                        │
+    │                                                           │
+    │ ✅ Configuration Validation                             │
+    │    └─ config.json exists and valid                      │
+    │    └─ Assets configured (count)                         │
+    │    └─ Indicators configured                             │
+    │    └─ Web server settings                               │
+    │                                                           │
+    │ ✅ Module Files Check                                   │
+    │    └─ run_bot.py (entry point)                          │
+    │    └─ signal_generator.py (signals)                     │
+    │    └─ data_interceptor.py (WebSocket)                   │
+    │    └─ market_data_service.py (data)                     │
+    │    └─ indicators.py (technical analysis)                │
+    │                                                           │
+    │ ✅ WebSocket Capture Verification                       │
+    │    └─ DataInterceptor loads                             │
+    │    └─ framenavigated listener present                   │
+    │    └─ _on_frame_navigated handler exists                │
+    │    └─ Context re-registration implemented               │
+    │    └─ Page re-registration implemented                  │
+    │                                                           │
+    │ ✅ Signal Generation Test                               │
+    │    └─ Loads signal generator                            │
+    │    └─ Creates mock indicators                           │
+    │    └─ Tests signal generation                           │
+    │    └─ Validates output structure                        │
+    │                                                           │
+    │ ✅ Data Integrity Check                                 │
+    │    └─ Asset normalization                               │
+    │    └─ Config consistency                                │
+    │    └─ Indicator defaults                                │
+    │                                                           │
+    │ ✅ System Performance Check                             │
+    │    └─ CPU usage percentage                              │
+    │    └─ Memory usage percentage                           │
+    │    └─ Disk space available                              │
+    │    └─ Resource warnings                                 │
+    └─────────────────────────────────────────────────────────┘
+
+    Output: TEST_RESULTS.json (includes all check results)
+
+
+2️⃣  SIGNAL_VALIDATOR.py
+    ─────────────────────────────────────────────────────────
+
+    Purpose: Real-time signal generation monitoring and validation
+
+    How it works:
+    ┌─────────────────────────────────────────────────────────┐
+    │ 1. Wait for bot_output.log to be created               │
+    │ 2. Monitor log in real-time as bot runs                │
+    │ 3. Parse each line for:                                │
+    │    • WebSocket frame count                              │
+    │    • Signal patterns                                    │
+    │    • Asset detection                                    │
+    │    • Error messages                                     │
+    │ 4. Accumulate statistics over test period              │
+    │ 5. Generate quality report                              │
+    │                                                           │
+    │ Tracking:                                               │
+    │ • Signals generated                                     │
+    │ • Unique assets detected                                │
+    │ • WebSocket frames received                             │
+    │ • Errors encountered                                    │
+    │ • Signals per second/minute                             │
+    └─────────────────────────────────────────────────────────┘
+
+    Output: VALIDATION_REPORT.json (includes signals, assets, metrics)
+
+
+3️⃣  START_COMPLETE_TESTING.ps1
+    ─────────────────────────────────────────────────────────
+
+    Purpose: Master orchestrator - coordinates full testing workflow
+
+    Workflow:
+    ┌─────────────────────────────────────────────────────────┐
+    │ Step 1: Pre-Flight Checks                              │
+    │   • Check Chrome                                        │
+    │   • Check dependencies                                  │
+    │   • Verify configuration                                │
+    │   • Offer to start Chrome if needed                     │
+    │                                                           │
+    │ Step 2: Run System Diagnostics                         │
+    │   • Execute COMPLETE_BOT_TEST.py                        │
+    │   • Capture all results                                 │
+    │                                                           │
+    │ Step 3: Start Bot                                      │
+    │   • Kill any existing process                           │
+    │   • Start new bot instance                              │
+    │   • Wait for initialization                             │
+    │                                                           │
+    │ Step 4: Monitor Signals                                │
+    │   • Run SIGNAL_VALIDATOR.py                             │
+    │   • Capture signals for default 120 seconds             │
+    │                                                           │
+    │ Step 5: Show Results                                   │
+    │   • Parse VALIDATION_REPORT.json                        │
+    │   • Display formatted results                           │
+    │   • Show success/failure status                         │
+    │                                                           │
+    │ Step 6: Next Steps                                     │
+    │   • Provide quick command reference                     │
+    │   • Suggest next actions                                │
+    └─────────────────────────────────────────────────────────┘
+
+    Options:
+    • -SkipDependencyCheck  (skip pip checks)
+    • -SkipBotStart         (only diagnostics)
+    • -TestDurationSeconds  (default: 120)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+🎯 TESTING SCENARIOS
+═══════════════════════════════════════════════════════════════════════════════
+
+SCENARIO 1: Quick System Check (1 minute)
+──────────────────────────────────────────
+
+Command:
+   python COMPLETE_BOT_TEST.py
+
+What happens:
+   ✓ Runs all diagnostics
+   ✓ Checks system health
+   ✓ No bot startup
+   ✓ Reports issues found
+
+Good for:
+   • Before starting bot
+   • Troubleshooting setup
+   • Verifying dependencies
+
+
+SCENARIO 2: Complete End-to-End Test (5-10 minutes)
+────────────────────────────────────────────────────
+
+Command:
+   powershell -ExecutionPolicy Bypass -File START_COMPLETE_TESTING.ps1
+
+What happens:
+   ✓ Pre-flight checks
+   ✓ System diagnostics
+   ✓ Start Chrome (if needed)
+   ✓ Start bot
+   ✓ Monitor signals for 120 seconds
+   ✓ Generate report
+   ✓ Show results
+
+Good for:
+   • Complete validation
+   • Signal generation test
+   • Performance assessment
+
+
+SCENARIO 3: Monitor Only (2 minutes)
+────────────────────────────────────
+
+Command:
+   # Start bot in one window:
+   python run_bot.py
+
+   # In another window:
+   python SIGNAL_VALIDATOR.py
+
+What happens:
+   ✓ Bot runs standalone
+   ✓ Validator monitors output
+   ✓ Reports signals in real-time
+   ✓ Provides statistics
+
+Good for:
+   • Live monitoring
+   • Debugging
+   • Performance analysis
+
+
+═══════════════════════════════════════════════════════════════════════════════
+📊 METRICS AND SUCCESS CRITERIA
+═══════════════════════════════════════════════════════════════════════════════
+
+METRIC: Signals Generated (per 2 minutes)
+────────────────────────────────────────
+
+   Excellent:  ✅ 20+ signals
+   Good:       ✅ 10-20 signals
+   Fair:       ⚠️  5-10 signals
+   Poor:       ❌ 1-5 signals
+   Critical:   ❌ 0 signals
+
+Interpretation:
+   • More signals = more trading opportunities
+   • Fewer signals = stricter criteria or market conditions
+   • No signals = system issue (see troubleshooting)
+
+
+METRIC: Assets Detected
+──────────────────────
+
+   Excellent:  ✅ 20+ assets
+   Good:       ✅ 10-20 assets
+   Fair:       ⚠️  5-10 assets
+   Poor:       ❌ 1-5 assets
+   Critical:   ❌ 0 assets
+
+Interpretation:
+   • More assets = broader coverage
+   • Fewer assets = bot cycling through fewer options
+   • No assets = navigation or data capture issue
+
+
+METRIC: WebSocket Frames
+────────────────────────
+
+   Excellent:  ✅ 1000+ frames
+   Good:       ✅ 500-1000 frames
+   Fair:       ⚠️  200-500 frames
+   Poor:       ❌ 50-200 frames
+   Critical:   ❌ <50 frames
+
+Interpretation:
+   • More frames = more data being captured
+   • Fewer frames = slower data rate or connection issues
+   • No frames = WebSocket not connecting
+
+
+METRIC: Errors
+──────────────
+
+   Excellent:  ✅ 0 errors
+   Good:       ✅ 1-3 errors
+   Fair:       ⚠️  4-10 errors
+   Poor:       ❌ 10+ errors
+
+Interpretation:
+   • Errors may be temporary
+   • Multiple errors = system issue
+   • Errors in logs = check for recurring patterns
+
+
+═══════════════════════════════════════════════════════════════════════════════
+📁 OUTPUT FILES EXPLAINED
+═══════════════════════════════════════════════════════════════════════════════
+
+FILE: bot_output.log
+────────────────────
+
+Created by: Bot itself
+Contains: All bot activity logs
+Size: Grows as bot runs
+View: Get-Content bot_output.log -Wait
+
+Key entries to look for:
+   ✅ "[BOT] Bot is in REAL-TIME monitoring mode"
+   ✅ "[WEBSOCKET] frames received"
+   ✅ "[SIGNAL] Signal detected"
+   ⚠️  "USANDO DATOS SIMULADOS" (not connected)
+
+
+FILE: TEST_RESULTS.json
+───────────────────────
+
+Created by: COMPLETE_BOT_TEST.py
+Contains: System diagnostics results
+Size: ~1-5 KB
+Format: JSON (machine readable)
+
+Example structure:
+   {
+     "chrome": true/false,
+     "websocket": true/false,
+     "signals": true/false,
+     "performance": { cpu, memory, disk },
+     "errors": [...],
+     "warnings": [...],
+     "timestamp": "..."
+   }
+
+
+FILE: VALIDATION_REPORT.json
+────────────────────────────
+
+Created by: SIGNAL_VALIDATOR.py
+Contains: Signal validation results
+Size: ~5-50 KB (depends on signals)
+Format: JSON (machine readable)
+
+Example structure:
+   {
+     "signals_detected": 25,
+     "assets_detected": 18,
+     "websocket_frames": 2543,
+     "errors": 0,
+     "duration": 120,
+     "signals": [...],
+     "assets": [...]
+   }
+
+
+═══════════════════════════════════════════════════════════════════════════════
+🔄 TYPICAL TESTING FLOW
+═══════════════════════════════════════════════════════════════════════════════
+
+[START]
+   │
+   ├─→ [PRE-FLIGHT CHECKS]
+   │   ├─ Chrome installed?
+   │   ├─ Python dependencies?
+   │   ├─ Config valid?
+   │   └─ Port 9222 available?
+   │
+   ├─→ [SYSTEM DIAGNOSTICS] (1 min)
+   │   ├─ Run COMPLETE_BOT_TEST.py
+   │   ├─ Check all modules
+   │   ├─ Verify WebSocket fix
+   │   └─ Test signal generation
+   │
+   ├─→ [CHROME STARTUP]
+   │   ├─ Start Chrome with --remote-debugging-port=9222
+   │   ├─ Navigate to Quotex
+   │   └─ Keep visible
+   │
+   ├─→ [BOT STARTUP] (2-3 sec)
+   │   ├─ Start process
+   │   ├─ Wait for initialization
+   │   └─ Verify bot_output.log created
+   │
+   ├─→ [SIGNAL MONITORING] (2 min)
+   │   ├─ Capture WebSocket frames
+   │   ├─ Extract signals
+   │   ├─ Count assets
+   │   └─ Track errors
+   │
+   ├─→ [REPORT GENERATION]
+   │   ├─ Parse results
+   │   ├─ Calculate metrics
+   │   └─ Generate VALIDATION_REPORT.json
+   │
+   ├─→ [ANALYSIS]
+   │   ├─ Compare to success criteria
+   │   ├─ Identify issues
+   │   └─ Show recommendations
+   │
+   └─→ [END]
+       ├─ Success → Ready for trading
+       ├─ Partial → Investigate issues
+       └─ Failure → Troubleshoot
+
+
+═══════════════════════════════════════════════════════════════════════════════
+🚀 GETTING STARTED
+═══════════════════════════════════════════════════════════════════════════════
+
+FASTEST WAY TO TEST:
+
+1. Open PowerShell in bot directory
+
+2. Run:
+   powershell -ExecutionPolicy Bypass -File START_COMPLETE_TESTING.ps1
+
+3. Follow prompts (answer y/n questions)
+
+4. Review results at end
+
+
+That's it! The framework handles everything else automatically.
+
+
+═══════════════════════════════════════════════════════════════════════════════
+📝 FILES IN THIS TESTING FRAMEWORK
+═══════════════════════════════════════════════════════════════════════════════
+
+Scripts:
+   • COMPLETE_BOT_TEST.py         - System diagnostics engine
+   • SIGNAL_VALIDATOR.py          - Real-time signal monitor
+   • START_COMPLETE_TESTING.ps1   - Master orchestrator
+
+Documentation:
+   • BOT_TESTING_GUIDE.txt           - Detailed guide (you're reading this!)
+   • TESTING_FRAMEWORK_OVERVIEW.txt  - This file
+
+Output (created during testing):
+   • bot_output.log               - Bot activity logs
+   • TEST_RESULTS.json            - Diagnostics results
+   • VALIDATION_REPORT.json       - Signal validation report
+
+
+═══════════════════════════════════════════════════════════════════════════════
+✅ VERIFICATION CHECKLIST
+═══════════════════════════════════════════════════════════════════════════════
+
+Before testing:
+☐ Chrome installed
+☐ Python 3.8+ installed
+☐ Dependencies installed
+☐ config.json exists
+☐ All bot modules present
+☐ Bot can be started
+☐ Quotex accessible
+
+During testing:
+☐ Chrome running with --remote-debugging-port=9222
+☐ Quotex open and visible
+☐ Bot running (python process)
+☐ Logs being generated
+☐ Signals appearing in logs
+
+After testing:
+☐ VALIDATION_REPORT.json created
+☐ Signals detected > 0
+☐ Assets detected > 5
+☐ WebSocket frames > 100
+☐ No critical errors
+
+Ready for trading:
+☐ All above checks pass
+☐ Signal quality looks good
+☐ Performance acceptable
+☐ Willing to start small ($1-5 bets)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Now you're ready to test! 🚀
+
+Run: powershell -ExecutionPolicy Bypass -File START_COMPLETE_TESTING.ps1
+
+═══════════════════════════════════════════════════════════════════════════════

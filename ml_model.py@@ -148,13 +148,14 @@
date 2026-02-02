@@ -1,0 +1,184 @@
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import RandomForestRegressor # Cambiado a Regresor
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error
+import json
+import pickle
+import sys
+import os
+from datetime import datetime, timedelta
+
+def resource_path(relative_path):
+    """ Obtiene la ruta absoluta al recurso, funciona para desarrollo y para PyInstaller """
+    try:
+        base_path = sys._MEIPASS
+    except Exception:
+        base_path = os.path.abspath(".")
+    return os.path.join(base_path, relative_path)
+
+class MLTradingModel:
+    def __init__(self, config):
+        self.config = config
+        self.model = None
+        self.is_trained = False
+        self.model_path = resource_path('trading_model.pkl')
+        self.load_model()
+
+    def prepare_features(self, signals_data):
+        """Convierte datos de señales de la DB en features (X) y el nuevo target 'movement_strength' (y)."""
+        X = []
+        y = []
+        for row in signals_data:
+            try:
+                # row es ahora un diccionario gracias a row_factory en database.py
+                signal_dict = dict(row)
+                ind = json.loads(signal_dict['indicators'])
+                
+                dt_object = datetime.fromisoformat(signal_dict['timestamp'])
+                hour = dt_object.hour
+
+                # ⭐ Usamos las NUEVAS FEATURES calculadas en indicators.py y main.py
+                price_dist_ema50 = (signal_dict.get('entry_price', 0) - ind.get('ema', {}).get('values', {}).get('ema_50', 0)) if signal_dict.get('entry_price') else 0
+                
+                features = [
+                    signal_dict.get('payout', 80), # ⭐ NUEVA FEATURE: Payout en el momento de la señal
+                    ind.get('rsi', {}).get('value', 50),
+                    ind.get('stochastic', {}).get('k', 50),
+                    ind.get('adx', {}).get('value', 20),
+                    ind.get('atr', {}).get('value', 0) / signal_dict['entry_price'] if signal_dict.get('entry_price') else 0, # ATR Normalizado
+                    ind.get('candle_ratio', {}).get('value', 0),
+                    price_dist_ema50, # Distancia del precio a la EMA de 50
+                    1 if ind.get('ichimoku', {}).get('trend') == 'bullish' else -1 if ind.get('ichimoku', {}).get('trend') == 'bearish' else 0, # Tendencia Ichimoku
+                    1 if ind.get('obv', {}).get('trend') == 'bullish' else -1, # Tendencia OBV
+                    1 if ind.get('ichimoku', {}).get('cloud_color') == 'green' else -1, # Color de la nube
+                    signal_dict['timeframe'],
+                    np.sin(2 * np.pi * hour / 24), # Codificación cíclica de la hora
+                    np.cos(2 * np.pi * hour / 24),
+                ]
+                X.append(features)
+                
+                # 🎯 Nuevo target: "fuerza" del movimiento
+                y.append(signal_dict.get('movement_strength', 0)) # 0, 1, o 2
+
+            except (json.JSONDecodeError, KeyError, TypeError) as e:
+                # print(f"     Saltando señal mal formada durante la preparación: {e}")
+                continue
+        return np.array(X), np.array(y)
+
+    def train(self, database, initial_training=False):
+        """Entrena o reentrena un modelo de REGRESIÓN para predecir la 'fuerza' del movimiento."""
+        print("     📥 Cargando señales de la base de datos para entrenamiento...")
+
+        # Usar solo los últimos 30 días de datos para mantener el modelo relevante
+        thirty_days_ago = datetime.now() - timedelta(days=30)
+        signals = database.get_signals_by_date(start_date=thirty_days_ago)
+
+        if len(signals) < 50:
+            print(f"     ⚠️  Solo {len(signals)} señales en los últimos 30 días. Se necesitan al menos 50 para entrenar. Entrenamiento cancelado.")
+            return False
+
+        print(f"     📊 Usando {len(signals)} señales de los últimos 30 días para el entrenamiento del regresor.")
+
+        X, y = self.prepare_features(signals)
+        if len(X) < 50 or len(np.unique(y)) < 2:
+            print("     ⚠️  Datos insuficientes o sin variedad de 'fuerza' en los resultados tras el preprocesamiento.")
+            return False
+
+        # Dividir los datos para validación
+        X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.2, random_state=42)
+
+        # 🔸 USAR REGRESOR EN LUGAR DE CLASIFICADOR
+        model = RandomForestRegressor( # Usamos un regresor
+            n_estimators=200,
+            max_depth=10,
+            random_state=42,
+            n_jobs=-1,
+            min_samples_leaf=10 # Ayuda a prevenir sobreajuste
+        )
+        model.fit(X_train, y_train)
+
+        # Evaluar el modelo en el conjunto de validación
+        y_pred = model.predict(X_val)
+        mse = mean_squared_error(y_val, y_pred)
+        print(f"      MSE en validación: {mse:.3f}")
+
+        self.model = model
+        self.is_trained = True
+        self.save_model()
+
+        print(f"     ✅ Modelo de regresión entrenado. Puede predecir la fuerza del movimiento.")
+        return True
+
+    def evaluate_and_adjust_signal(self, signal, indicators):
+        """Evalúa una señal con el modelo de regresión y añade la 'fuerza' predicha y una 'probabilidad' derivada."""
+        if not self.is_trained or not signal:
+            if signal:
+                signal['ml_strength_prediction'] = -1 # Valor que indica no-predicción
+                signal['ml_probability'] = 0.50 # Valor neutral
+            return signal
+        
+        try:
+            hour = datetime.now().hour
+            entry_price = indicators.get('close_price', 1.0) # Usamos el precio de cierre como referencia
+            timeframe = signal['expiration_minutes']
+            # Reconstruir el vector de features. DEBE COINCIDIR EXACTAMENTE CON `prepare_features`
+            price_dist_ema50 = (entry_price - indicators.get('ema', {}).get('values', {}).get('ema_50', 0)) if entry_price else 0
+
+            features = np.array([[
+                signal.get('payout', 80), # ⭐ Usar el payout actual
+                indicators.get('rsi', {}).get('value', 50),
+                indicators.get('stochastic', {}).get('k', 50),
+                indicators.get('adx', {}).get('value', 20),
+                indicators.get('atr', {}).get('value', 0) / entry_price if entry_price else 0, # ATR Normalizado
+                indicators.get('candle_ratio', {}).get('value', 0),
+                price_dist_ema50,
+                1 if indicators.get('ichimoku', {}).get('trend') == 'bullish' else -1 if indicators.get('ichimoku', {}).get('trend') == 'bearish' else 0,
+                1 if indicators.get('obv', {}).get('trend') == 'bullish' else -1,
+                1 if indicators.get('ichimoku', {}).get('cloud_color') == 'green' else -1,
+                timeframe,
+                np.sin(2 * np.pi * hour / 24), # Codificación cíclica de la hora
+                np.cos(2 * np.pi * hour / 24),
+            ]])
+
+            predicted_strength = self.model.predict(features)[0]
+            signal['ml_strength_prediction'] = float(predicted_strength)
+
+            # Convertir la predicción de fuerza (un valor continuo) en una "probabilidad" para el filtrado
+            # Esto es una heurística. Si predice > 1.5 (fuerte), alta confianza. Si predice < 0.7 (débil), baja.
+            # Mapeo más sensible: La probabilidad escala de 60% a 95% según la fuerza predicha (0 a 2)
+            # Un valor de fuerza de 1.0 se mapea a ~77.5% de probabilidad.
+            # Un valor de fuerza de 1.5 se mapea a ~86% de probabilidad.
+            min_prob = 0.60
+            max_prob = 0.95
+            prob = min_prob + (predicted_strength / 2.0) * (max_prob - min_prob)
+
+            # Asegurarnos de que la probabilidad esté dentro de los límites esperados
+            signal['ml_probability'] = float(np.clip(prob, min_prob, max_prob))
+
+        except Exception as e:
+            print(f"     ??️ Error en predicción ML: {e}")
+            signal['ml_strength_prediction'] = -1
+            signal['ml_probability'] = 0.50 # Valor neutral en caso de error
+
+        return signal
+
+    def save_model(self):
+        if self.model and self.is_trained:
+            with open(self.model_path, 'wb') as f:
+                pickle.dump(self.model, f)
+            print(f"     💾 Modelo guardado en {self.model_path}")
+
+    def load_model(self):
+        if os.path.exists(self.model_path):
+            try:
+                with open(self.model_path, 'rb') as f:
+                    self.model = pickle.load(f)
+                self.is_trained = True
+                print("     🧠 Modelo ML cargado desde disco.")
+            except Exception as e:
+                print(f"     ❌ Error cargando modelo desde {self.model_path}: {e}")
+                self.is_trained = False
+        else:
+            print("     ⚠️ Modelo no encontrado. Se entrenará desde cero.")
+            self.is_trained = False

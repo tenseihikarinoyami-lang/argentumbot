@@ -1,0 +1,321 @@
+================================================================================
+ARGENTUM - GUIA DE INSTALACION MULTIPLATAFORMA
+================================================================================
+
+SOPORTADO EN:
+✓ Windows 7, 8, 10, 11, 2012+
+✓ Linux (Ubuntu, Debian, CentOS, Fedora, Arch)
+✓ macOS (Intel, Apple Silicon)
+✓ Docker (Todas las plataformas)
+
+================================================================================
+OPCION 1: INSTALACION DIRECTA (RECOMENDADA PARA DESARROLLO)
+================================================================================
+
+Windows (CMD o PowerShell):
+--------------------------
+1. Asegúrate de tener Python 3.11+ instalado
+   Descarga desde: https://www.python.org/downloads/
+   IMPORTANTE: Marca "Add Python to PATH" durante la instalación
+
+2. Abre CMD o PowerShell en la carpeta del proyecto
+
+3. Ejecuta:
+   multiplataformas\run_argentum.bat
+
+   O simplemente:
+   python multiplataformas\start_argentum.py
+
+
+Linux/macOS (Terminal):
+-----------------------
+1. Asegúrate de tener Python 3.11+ instalado:
+   Ubuntu/Debian:
+   sudo apt-get update
+   sudo apt-get install python3.11 python3.11-venv python3-pip
+   
+   macOS:
+   brew install python@3.11
+
+2. Abre Terminal en la carpeta del proyecto
+
+3. Ejecuta:
+   bash multiplataformas/run_argentum.sh
+   
+   O con Python:
+   python3 multiplataformas/start_argentum.py
+
+4. Si da error de permisos:
+   chmod +x multiplataformas/run_argentum.sh
+   bash multiplataformas/run_argentum.sh
+
+
+Universal (Todas las plataformas):
+----------------------------------
+Desde cualquier OS:
+   python multiplataformas/start_argentum.py
+
+Este script:
+- Detecta automáticamente tu SO
+- Crea virtual environment
+- Instala todas las dependencias
+- Verifica la integración
+- Inicia ARGENTUM
+
+
+================================================================================
+OPCION 2: DOCKER (RECOMENDADA PARA PRODUCCION)
+================================================================================
+
+Requisitos:
+-----------
+1. Instalar Docker Desktop:
+   Windows: https://www.docker.com/products/docker-desktop
+   macOS: https://www.docker.com/products/docker-desktop
+   Linux: sudo apt-get install docker.io docker-compose
+
+2. Iniciar el servicio Docker:
+   Windows/macOS: Docker Desktop se inicia automáticamente
+   Linux: sudo systemctl start docker
+
+
+Ejecución:
+----------
+Windows (CMD):
+   cd multiplataformas
+   docker-compose -f docker-compose.universal.yml up -d
+
+Linux/macOS (Terminal):
+   cd multiplataformas
+   docker-compose -f docker-compose.universal.yml up -d
+
+Ver logs:
+   docker-compose -f docker-compose.universal.yml logs -f
+
+Detener:
+   docker-compose -f docker-compose.universal.yml down
+
+
+Ventajas de Docker:
+✓ Funciona igual en Windows, Linux y macOS
+✓ Sin conflictos de dependencias
+✓ Aislado del SO host
+✓ Fácil de actualizar
+✓ Listo para producción
+
+
+================================================================================
+RESOLUCION DE PROBLEMAS
+================================================================================
+
+"Python not found" / "python3 not found":
+-----------------------------------------
+Windows:
+  1. Reinstala Python desde https://www.python.org/downloads/
+  2. IMPORTANTE: Marca "Add Python to PATH"
+  3. Reinicia tu terminal
+  4. Verifica con: python --version
+
+Linux:
+  sudo apt-get install python3.11 python3.11-venv python3-pip
+  python3 --version
+
+macOS:
+  brew install python@3.11
+  python3 --version
+
+
+"Permission denied" (Linux/macOS):
+----------------------------------
+chmod +x multiplataformas/run_argentum.sh
+bash multiplataformas/run_argentum.sh
+
+
+"Port 5000 already in use":
+---------------------------
+Opción 1: Detener el otro proceso que usa el puerto
+  Windows: netstat -ano | findstr :5000
+  Linux/macOS: lsof -i :5000
+
+Opción 2: Cambiar puerto en config.json
+  Cambiar "port": 5000 a "port": 5001
+
+
+"ModuleNotFoundError":
+---------------------
+Windows:
+  pip install -r requirements.txt
+
+Linux/macOS:
+  pip3 install -r requirements.txt
+
+O con virtual env:
+  source venv/bin/activate  (Linux/macOS)
+  venv\Scripts\activate     (Windows)
+  pip install -r requirements.txt
+
+
+"Docker not found":
+------------------
+1. Instala Docker Desktop desde https://www.docker.com/products/docker-desktop
+2. Inicia el servicio Docker
+3. Verifica con: docker --version
+
+
+================================================================================
+VERIFICACION DE INSTALACION
+================================================================================
+
+Verificar que todo funciona:
+
+Windows/Linux/macOS:
+  python quick_integration_check.py
+  python test_argentum_complete.py
+
+Con Docker:
+  docker-compose -f docker-compose.universal.yml exec argentum \
+    python quick_integration_check.py
+
+
+================================================================================
+CONFIGURACION PARA DIFERENTES PLATAFORMAS
+================================================================================
+
+Configuración específica por SO está en config.json:
+
+{
+  "bot_name": "ARGENTUM",
+  "web_server": {
+    "host": "localhost",      // "0.0.0.0" para acceso remoto
+    "port": 5000
+  },
+  "operation_modes": {
+    "default_mode": "MONITOR",
+    "hybrid_confidence_threshold": 0.70
+  },
+  "risk_management": {
+    "total_capital": 10000,
+    "max_risk_per_trade": 0.02,
+    "max_daily_loss": 0.05
+  }
+}
+
+Para cambiar hostname (Linux/macOS):
+  sudo hostname nuevo-nombre
+  
+En Windows, cambiar hostname desde Settings > System > About
+
+
+================================================================================
+ACCESO REMOTO (Multi-server setup)
+================================================================================
+
+Para acceder desde otra máquina en la red:
+
+1. Cambiar config.json:
+   "host": "0.0.0.0"  (en lugar de "localhost")
+
+2. Obtener IP de tu máquina:
+   Windows: ipconfig (buscar IPv4 Address)
+   Linux/macOS: ifconfig (buscar inet)
+
+3. Acceder desde otra máquina:
+   http://TU_IP:5000
+
+
+Para producción recomendamos:
+- Usar Docker en puerto seguro
+- Nginx como reverse proxy
+- SSL/HTTPS
+- Limitar acceso por IP
+
+
+================================================================================
+ACTUALIZACIONES Y MANTENIMIENTO
+================================================================================
+
+Actualizar dependencias:
+
+Windows:
+  python -m pip install --upgrade -r requirements.txt
+
+Linux/macOS:
+  pip3 install --upgrade -r requirements.txt
+
+Con Docker:
+  docker-compose -f docker-compose.universal.yml up -d --build
+
+
+Limpiar archivos temporales:
+
+Windows:
+  rmdir /s /q __pycache__
+  del *.log
+
+Linux/macOS:
+  rm -rf __pycache__
+  rm *.log
+
+
+Hacer backup:
+
+Windows:
+  xcopy bot_models backup_models /E /I
+  xcopy logs backup_logs /E /I
+
+Linux/macOS:
+  cp -r bot_models backup_models
+  cp -r logs backup_logs
+
+
+================================================================================
+SOPORTE Y COMPATIBILIDAD
+================================================================================
+
+Versiones testeadas:
+  Windows 10/11
+  Ubuntu 20.04/22.04
+  Debian 11/12
+  CentOS 8/9
+  Fedora 37/38
+  macOS 12/13/14
+  Docker 20.10+
+
+Python soportado:
+  Python 3.11
+  Python 3.12
+
+Navegadores soportados:
+  Chrome/Chromium 90+
+  Firefox 88+
+  Safari 14+
+  Edge 90+
+
+
+================================================================================
+COMANDO RAPIDO
+================================================================================
+
+El comando más simple para cualquier plataforma:
+
+  python multiplataformas/start_argentum.py
+
+Este comando:
+1. Detecta tu SO automáticamente
+2. Instala dependencias si es necesario
+3. Verifica la integración del sistema
+4. Inicia ARGENTUM
+5. Pregunta si quieres usar Docker (si está disponible)
+
+
+================================================================================
+¡LISTO PARA CUALQUIER PLATAFORMA!
+
+Windows:    multiplataformas\run_argentum.bat
+Linux/Mac:  bash multiplataformas/run_argentum.sh
+Universal:  python multiplataformas/start_argentum.py
+Docker:     docker-compose -f multiplataformas/docker-compose.universal.yml up -d
+
+Dashboard: http://localhost:5000
+
+================================================================================

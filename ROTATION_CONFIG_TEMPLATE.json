@@ -1,0 +1,102 @@
+{
+  "rotation_settings": {
+    "max_operations_per_rotation": 3,
+    "ml_confidence_threshold": 0.65,
+    "operation_timeout_minutes": 5,
+    "auto_reset_rotation_after_minutes": 120,
+    "description": "Sistema de rotación de activos con límite de 3 operaciones por ciclo"
+  },
+  "operation_execution_rules": {
+    "only_with_ml_approval": true,
+    "min_ml_confidence_to_execute": 0.65,
+    "block_asset_switching_during_active_trades": true,
+    "max_concurrent_operations_per_asset": 1,
+    "description": "Reglas para ejecución de operaciones con validación ML"
+  },
+  "example_scenario": {
+    "asset": "EURUSD",
+    "rotation_cycle": [
+      {
+        "operation_number": 1,
+        "signal_confidence": 0.78,
+        "expected_outcome": "EXECUTE - Signal approved, asset unlocked, 1/3"
+      },
+      {
+        "operation_number": 2,
+        "signal_confidence": 0.82,
+        "expected_outcome": "EXECUTE - Signal approved, asset unlocked, 2/3"
+      },
+      {
+        "operation_number": 3,
+        "signal_confidence": 0.71,
+        "expected_outcome": "EXECUTE - Signal approved, ROTATION LIMIT REACHED, 3/3"
+      },
+      {
+        "operation_number": 4,
+        "signal_confidence": 0.85,
+        "expected_outcome": "REJECT - Rotation limit reached (3/3), must reset or switch asset"
+      }
+    ],
+    "asset_switching": {
+      "scenario_1": {
+        "current_asset": "EURUSD",
+        "current_state": "Has 1 active operation",
+        "target_asset": "GBPUSD",
+        "can_switch": false,
+        "reason": "Cannot switch - EURUSD has active operations"
+      },
+      "scenario_2": {
+        "current_asset": "EURUSD",
+        "current_state": "No active operations, 2/3 rotation complete",
+        "target_asset": "GBPUSD",
+        "can_switch": true,
+        "reason": "OK - can continue rotation in another asset"
+      }
+    }
+  },
+  "trading_modes": {
+    "aggressive": {
+      "max_operations_per_rotation": 3,
+      "ml_confidence_threshold": 0.60,
+      "use_case": "High risk tolerance, maximize trading volume"
+    },
+    "balanced": {
+      "max_operations_per_rotation": 3,
+      "ml_confidence_threshold": 0.65,
+      "use_case": "Recommended for most traders, balanced risk/reward"
+    },
+    "conservative": {
+      "max_operations_per_rotation": 3,
+      "ml_confidence_threshold": 0.75,
+      "use_case": "Low risk tolerance, only high-confidence signals"
+    },
+    "ultra_conservative": {
+      "max_operations_per_rotation": 2,
+      "ml_confidence_threshold": 0.80,
+      "use_case": "Very low risk, minimal trading"
+    }
+  },
+  "log_examples": [
+    "[ROTATION-MGR] Initialized: Max 3 ops/rotation | ML threshold: 65%",
+    "[ROTATION-MGR] ✅ Operation EURUSD_5_1704067200 registered for EURUSD",
+    "[ROTATION-MGR] 📊 EURUSD: 1/3 ops in rotation",
+    "[ROTATION-MGR] 🔒 EURUSD LOCKED until all operations complete",
+    "[ROTATION-MGR] 🤖 ML Confidence: 78.0%",
+    "[ROTATION-MGR] ✅ Operation EURUSD_5_1704067300 closed: WIN (4.8min)",
+    "[ROTATION-MGR] 🔓 Asset EURUSD UNLOCKED - ready for next rotation",
+    "[ROTATION-MGR] ⚠️ ROTATION LIMIT REACHED for EURUSD (3/3)",
+    "[ROTATION-MGR] Cannot execute EURUSD_5_1704067500 for EURUSD: ML confidence 55.0% below threshold 65%"
+  ],
+  "integration_checklist": [
+    "✅ Import AssetRotationManager in main.py",
+    "✅ Initialize rotation_manager in TradingBot.__init__",
+    "✅ Add can_execute_signal() validation before signal execution",
+    "✅ Call register_operation() when signal is executed",
+    "✅ Call close_operation() in handle_signal_result()",
+    "✅ Add can_switch_asset() check before asset changes",
+    "✅ Add rotation status logging to monitoring loop",
+    "✅ Test with aggressive/balanced/conservative thresholds",
+    "✅ Monitor logs for operation blocking/unlocking",
+    "✅ Verify rotation limit enforcement"
+  ]
+}

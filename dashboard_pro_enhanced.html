@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARGENTUM Pro - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --text-color: #e0e0e0;
+            --primary-color: #0f3460;
+            --accent-color: #e94560;
+            --success-color: #4CAF50;
+            --warning-color: #FFC107;
+            --danger-color: #F44336;
+            --info-color: #2196F3;
+            --border-color: #0f3460;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+        }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .header {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: var(--accent-color);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: var(--text-color);
+            font-size: 1.1em;
+        }
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px var(--shadow-color);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+        .card h2 {
+            color: var(--accent-color);
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+            border-bottom: 1px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .kpi-item {
+            background-color: var(--primary-color);
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .kpi-item .label {
+            font-size: 0.8em;
+            color: var(--text-color);
+            margin-bottom: 5px;
+        }
+        .kpi-item .value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+        .kpi-item .value.success { color: var(--success-color); }
+        .kpi-item .value.danger { color: var(--danger-color); }
+        .kpi-item .value.warning { color: var(--warning-color); }
+
+        .signal-table-container {
+            overflow-x: auto;
+            flex-grow: 1;
+        }
+        .signal-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+        .signal-table th, .signal-table td {
+            border: 1px solid var(--primary-color);
+            padding: 8px;
+            text-align: left;
+        }
+        .signal-table th {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            font-weight: bold;
+        }
+        .signal-table tr:nth-child(even) {
+            background-color: #1e2a4a;
+        }
+        .signal-table tr:hover {
+            background-color: #2a3b5b;
+        }
+        .signal-table .call { color: var(--success-color); font-weight: bold; }
+        .signal-table .put { color: var(--danger-color); font-weight: bold; }
+        .signal-table .neutral { color: var(--info-color); }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .mode-selector button {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            border: 1px solid var(--accent-color);
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .mode-selector button:hover {
+            background-color: var(--accent-color);
+            border-color: var(--text-color);
+        }
+        .mode-selector button.active {
+            background-color: var(--accent-color);
+            border-color: var(--text-color);
+            font-weight: bold;
+        }
+        .mode-info {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: var(--info-color);
+        }
+        .analyze-button-container {
+            margin-top: 15px;
+            text-align: center;
+        }
+        .analyze-button {
+            background-color: var(--info-color);
+            color: var(--text-color);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s;
+        }
+        .analyze-button:hover {
+            background-color: #1976D2;
+        }
+        .alert {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .alert.warning { background-color: rgba(255, 193, 7, 0.2); color: var(--warning-color); }
+        .alert.danger { background-color: rgba(244, 67, 54, 0.2); color: var(--danger-color); }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .mode-selector {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Trading Bot Pro - Dashboard</h1>
+        <p>Sistema de Trading Autónomo con IA Avanzada y Gestión de Riesgos</p>
+    </div>
+
+    <div class="container">
+        <!-- Card 1: Bot Status & Mode Control -->
+        <div class="card">
+            <h2>Estado del Bot</h2>
+            <div class="kpi-grid">
+                <div class="kpi-item">
+                    <div class="label">Estado</div>
+                    <div class="value" id="bot-status">Cargando...</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="label">Uptime</div>
+                    <div class="value" id="bot-uptime">0h 0m</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="label">DB Conexión</div>
+                    <div class="value" id="db-connection">Cargando...</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="label">Activos Mon.</div>
+                    <div class="value" id="assets-monitored">0</div>
+                </div>
+            </div>
+
+            <h2>Modo de Operación</h2>
+            <div class="mode-selector">
+                <button id="mode-monitor" onclick="setMode('MONITOR')">MONITOR</button>
+                <button id="mode-semi-auto" onclick="setMode('SEMI_AUTO')">SEMI-AUTOMÁTICO</button>
+                <button id="mode-auto" onclick="setMode('AUTO')">AUTOMÁTICO</button>
+            </div>
+            <div class="mode-info">Modo Actual: <span id="current-mode-display">MONITOR</span></div>
+            <div class="mode-info" id="semi-auto-asset-display" style="display:none;">Activo Bloqueado: <span id="semi-auto-asset-name"></span></div>
+            <div class="analyze-button-container" id="analyze-chart-container" style="display:none;">
+                <button class="analyze-button" onclick="analyzeCurrentChart()">Analizar Gráfico Actual</button>
+            </div>
+        </div>
+
+        <!-- Card 2: Risk Management -->
+        <div class="card">
+            <h2>Gestión de Riesgos</h2>
+            <div id="risk-alert-container"></div>
+            <div class="kpi-grid">
+                <div class="kpi-item">
+                    <div class="label">Salud Cuenta</div>
+                    <div class="value" id="account-health">100%</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="label">Drawdown Diario</div>
+                    <div class="value" id="daily-drawdown">0.00%</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="label">Pérdidas Cons.</div>
+                    <div class="value" id="consecutive-losses">0</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="label">Razón Pausa</div>
+                    <div class="value" id="pause-reason">N/A</div>
+                </div>
+            </div>
+            <p style="font-size:0.9em; color: var(--info-color);">
+                *El bot pausará operaciones si la salud de la cuenta es crítica o el drawdown diario excede el límite.
+            </p>
+        </div>
+
+        <!-- Card 3: Trading Performance -->
+        <div class="card">
+            <h2>Rendimiento de Trading</h2>
+            <div class="kpi-grid">
+                <div class="kpi-item">
+                    <div class="label">Total Trades</div>
+                    <div class="value" id="total-trades">0</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="label">Win Rate</div>
+                    <div class="value" id="win-rate">0.00%</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="label">Profit</div>
+                    <div class="value" id="total-profit">$0.00</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="label">Profit Factor</div>
+                    <div class="value" id="profit-factor">0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 4: ML Performance -->
+        <div class="card">
+            <h2>Rendimiento ML</h2>
+            <div id="ml-performance-details">
+                <p>Cargando...</p>
+            </div>
+        </div>
+
+        <!-- Card 5: Signal Feed -->
+        <div class="card" style="grid-column: 1 / -1;">
+            <h2>Feed de Señales</h2>
+            <div class="signal-table-container">
+                <table class="signal-table">
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Activo</th>
+                            <th>TF</th>
+                            <th>Dir.</th>
+                            <th>Conf.</th>
+                            <th>ML Prob.</th>
+                            <th>RL Conf.</th>
+                            <th>Tamaño ($)</th>
+                            <th>R:R</th>
+                            <th>Estado</th>
+                            <th>Resultado</th>
+                            <th>Profit</th>
+                        </tr>
+                    </thead>
+                    <tbody id="signal-feed-body">
+                        <!-- Signals will be inserted here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = ''; // Use relative path for same-origin
+        let currentAsset = 'EUR/USD'; // Placeholder, will be updated by broker
+
+        async function fetchData() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/status`);
+                const data = await response.json();
+                updateDashboard(data);
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                document.getElementById('bot-status').textContent = 'Error';
+                document.getElementById('db-connection').textContent = 'Error';
+            }
+        }
+
+        function updateDashboard(data) {
+            // Bot Status
+            document.getElementById('bot-status').textContent = data.bot_status;
+            document.getElementById('bot-uptime').textContent = data.uptime;
+            document.getElementById('db-connection').textContent = data.db_connection;
+            document.getElementById('assets-monitored').textContent = data.assets_monitored;
+
+            // Mode Control
+            document.querySelectorAll('.mode-selector button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`mode-${data.current_mode.toLowerCase()}`).classList.add('active');
+            document.getElementById('current-mode-display').textContent = data.current_mode;
+
+            const semiAutoAssetDisplay = document.getElementById('semi-auto-asset-display');
+            const analyzeChartContainer = document.getElementById('analyze-chart-container');
+            if (data.current_mode === 'SEMI_AUTO' && data.mode_info && data.mode_info.semi_auto_asset) {
+                semiAutoAssetDisplay.style.display = 'block';
+                document.getElementById('semi-auto-asset-name').textContent = data.mode_info.semi_auto_asset;
+                analyzeChartContainer.style.display = 'block';
+                currentAsset = data.mode_info.semi_auto_asset; // Update current asset for analyze button
+            } else {
+                semiAutoAssetDisplay.style.display = 'none';
+                analyzeChartContainer.style.display = 'none';
+            }
+
+            // Risk Management
+            const healthScore = data.risk_metrics.account_health_score;
+            const drawdown = (data.risk_metrics.daily_drawdown_pct * 100).toFixed(2);
+            const consecutiveLosses = data.risk_metrics.max_consecutive_losses;
+            const pauseReason = data.risk_metrics.pause_reason || 'N/A';
+
+            document.getElementById('account-health').textContent = `${healthScore}%`;
+            document.getElementById('account-health').className = healthScore > 75 ? 'value success' : (healthScore > 50 ? 'value warning' : 'value danger');
+            document.getElementById('daily-drawdown').textContent = `${drawdown}%`;
+            document.getElementById('daily-drawdown').className = drawdown < 0.01 ? 'value success' : (drawdown < 5 ? 'value warning' : 'value danger');
+            document.getElementById('consecutive-losses').textContent = consecutiveLosses;
+            document.getElementById('pause-reason').textContent = pauseReason;
+
+            const riskAlertContainer = document.getElementById('risk-alert-container');
+            riskAlertContainer.innerHTML = '';
+            if (healthScore < 50) {
+                riskAlertContainer.innerHTML += `<div class="alert danger">🔴 ALERTA CRÍTICA: Salud de cuenta baja (${healthScore}%). Razón: ${pauseReason}</div>`;
+            } else if (healthScore < 75) {
+                riskAlertContainer.innerHTML += `<div class="alert warning">🟡 ADVERTENCIA: Salud de cuenta moderada (${healthScore}%).</div>`;
+            }
+
+            // Trading Performance
+            document.getElementById('total-trades').textContent = data.total_trades;
+            document.getElementById('win-rate').textContent = `${(data.win_rate || 0).toFixed(2)}%`;
+            document.getElementById('total-profit').textContent = `$${(data.total_profit || 0).toFixed(2)}`;
+            document.getElementById('profit-factor').textContent = (data.profit_factor || 0).toFixed(2);
+
+            // ML Performance
+            const mlPerformanceDiv = document.getElementById('ml-performance-details');
+            mlPerformanceDiv.innerHTML = '';
+            if (data.ml_performance && Object.keys(data.ml_performance).length > 0) {
+                for (const category in data.ml_performance) {
+                    const info = data.ml_performance[category];
+                    mlPerformanceDiv.innerHTML += `
+                        <h3>${category.toUpperCase()}</h3>
+                        <p>Mejor Modelo: ${info.best_model || 'N/A'}</p>
+                        <p>F1 Score: ${(info.performance && info.performance[info.best_model] && info.performance[info.best_model].f1_score || 0).toFixed(3)}</p>
+                        <p>Win Prob. Min: ${(info.min_ml_win_probability || 0).toFixed(2)}</p>
+                    `;
+                }
+            } else {
+                mlPerformanceDiv.innerHTML = '<p>Modelos ML no entrenados o sin datos.</p>';
+            }
+
+            // Signal Feed
+            const signalFeedBody = document.getElementById('signal-feed-body');
+            signalFeedBody.innerHTML = '';
+            data.current_signals.forEach(signal => {
+                const row = signalFeedBody.insertRow(0); // Insert at top
+                const directionClass = signal.direction === 'CALL' ? 'call' : (signal.direction === 'PUT' ? 'put' : 'neutral');
+                row.innerHTML = `
+                    <td>${new Date(signal.timestamp).toLocaleTimeString()}</td>
+                    <td>${signal.asset}</td>
+                    <td>${signal.timeframe}</td>
+                    <td class="${directionClass}">${signal.direction}</td>
+                    <td>${(signal.confidence * 100).toFixed(1)}%</td>
+                    <td>${(signal.ml_probability * 100).toFixed(1)}%</td>
+                    <td>${(signal.rl_confidence * 100).toFixed(1)}%</td>
+                    <td>$${(signal.position_size || 0).toFixed(2)}</td>
+                    <td>${(signal.risk_reward || 0).toFixed(2)}</td>
+                    <td>${signal.execution_status || 'Monitoreado'}</td>
+                    <td>${signal.result || 'Pendiente'}</td>
+                    <td>${(signal.profit !== undefined && signal.profit !== null) ? `$${signal.profit.toFixed(2)}` : 'N/A'}</td>
+                `;
+            });
+        }
+
+        async function setMode(mode) {
+            try {
+                let assetToLock = null;
+                if (mode === 'SEMI_AUTO') {
+                    // In a real scenario, you'd get the current asset from the broker or a user input
+                    // For this example, we'll use a placeholder or the last known asset
+                    assetToLock = currentAsset; // Assuming currentAsset is updated elsewhere or from a user input field
+                    if (!assetToLock) {
+                        alert('Por favor, especifica un activo para el modo SEMI-AUTOMÁTICO.');
+                        return;
+                    }
+                }
+
+                const response = await fetch(`${API_BASE_URL}/api/mode`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mode: mode, asset: assetToLock })
+                });
+                const result = await response.json();
+                if (result.status === 'success') {
+                    console.log(`Mode set to ${mode}`);
+                    fetchData(); // Refresh dashboard to reflect new mode
+                } else {
+                    alert(`Error setting mode: ${result.error}`);
+                }
+            } catch (error) {
+                console.error('Error setting mode:', error);
+                alert('Error al cambiar el modo de operación.');
+            }
+        }
+
+        async function analyzeCurrentChart() {
+            try {
+                if (document.getElementById('current-mode-display').textContent !== 'SEMI_AUTO') {
+                    alert('Esta función solo está disponible en modo SEMI-AUTOMÁTICO.');
+                    return;
+                }
+                const assetToAnalyze = document.getElementById('semi-auto-asset-name').textContent || currentAsset;
+                if (!assetToAnalyze) {
+                    alert('No hay un activo seleccionado para analizar.');
+                    return;
+                }
+                const response = await fetch(`${API_BASE_URL}/api/analyze_chart`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ asset: assetToAnalyze })
+                });
+                const result = await response.json();
+                if (result.status === 'success') {
+                    alert(`Análisis solicitado para ${assetToAnalyze}.`);
+                } else {
+                    alert(`Error al solicitar análisis: ${result.message}`);
+                }
+            } catch (error) {
+                console.error('Error analyzing chart:', error);
+                alert('Error al solicitar el análisis del gráfico.');
+            }
+        }
+
+        // Initial fetch and then every 2 seconds
+        fetchData();
+        setInterval(fetchData, 2000);
+    </script>
+</body>
+</html>

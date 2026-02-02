@@ -1,0 +1,10 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: trading-bot-pdb
+  namespace: trading-bot
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: trading-bot

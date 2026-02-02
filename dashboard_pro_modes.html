@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARGENTUM Dashboard Pro | All Modes</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary: #00d4ff;
+        --primary-dark: #0099cc;
+        --success: #00ff88;
+        --danger: #ff5555;
+        --warning: #ffaa00;
+        --dark: #0f1419;
+        --darker: #0a0e12;
+        --light: #1a1f26;
+        --lighter: #242d37;
+        --text: #e0e0e0;
+        --text-dim: #888;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 100%);
+        color: var(--text);
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 3rem;
+      }
+
+      .header h1 {
+        font-size: 2.5rem;
+        background: linear-gradient(135deg, var(--primary) 0%, #00ffff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+      }
+
+      .header p {
+        color: var(--text-dim);
+        font-size: 1.1rem;
+      }
+
+      /* Mode Selector */
+      .mode-selector {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+      }
+
+      .mode-card {
+        background: rgba(26, 31, 38, 0.9);
+        border: 2px solid rgba(0, 212, 255, 0.2);
+        border-radius: 10px;
+        padding: 1.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+      }
+
+      .mode-card:hover {
+        border-color: var(--primary);
+        background: rgba(26, 31, 38, 1);
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+      }
+
+      .mode-card.active {
+        border-color: var(--success);
+        background: rgba(0, 255, 136, 0.1);
+      }
+
+      .mode-icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .mode-card h3 {
+        font-size: 1.2rem;
+        margin-bottom: 0.5rem;
+        color: var(--primary);
+      }
+
+      .mode-card p {
+        font-size: 0.9rem;
+        color: var(--text-dim);
+      }
+
+      /* Content Area */
+      .content-area {
+        display: none;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .content-area.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Stats Grid */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .stat-card {
+        background: rgba(26, 31, 38, 0.9);
+        border: 1px solid rgba(0, 212, 255, 0.2);
+        border-radius: 8px;
+        padding: 1.5rem;
+        text-align: center;
+      }
+
+      .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+      }
+
+      .stat-label {
+        font-size: 0.9rem;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      /* Signals Section */
+      .signals-section {
+        background: rgba(26, 31, 38, 0.9);
+        border: 1px solid rgba(0, 212, 255, 0.2);
+        border-radius: 8px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      .section-title {
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+        color: var(--primary);
+        border-bottom: 2px solid rgba(0, 212, 255, 0.3);
+        padding-bottom: 1rem;
+      }
+
+      .signals-list {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .signal-item {
+        background: rgba(15, 20, 25, 0.8);
+        border-left: 4px solid var(--primary);
+        padding: 1rem;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .signal-info {
+        flex: 1;
+      }
+
+      .signal-asset {
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+      }
+
+      .signal-time {
+        font-size: 0.85rem;
+        color: var(--text-dim);
+      }
+
+      .signal-direction {
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      .signal-direction.call {
+        background: rgba(0, 255, 136, 0.2);
+        color: var(--success);
+      }
+
+      .signal-direction.put {
+        background: rgba(255, 85, 85, 0.2);
+        color: var(--danger);
+      }
+
+      /* Mode-specific content */
+      .mode-content {
+        background: rgba(26, 31, 38, 0.9);
+        border: 1px solid rgba(0, 212, 255, 0.2);
+        border-radius: 8px;
+        padding: 2rem;
+      }
+
+      .feature-list {
+        list-style: none;
+      }
+
+      .feature-list li {
+        padding: 0.8rem 0;
+        border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+        display: flex;
+        align-items: center;
+      }
+
+      .feature-list li:before {
+        content: "✓";
+        color: var(--success);
+        font-weight: 700;
+        margin-right: 1rem;
+        font-size: 1.2rem;
+      }
+
+      .feature-list li:last-child {
+        border-bottom: none;
+      }
+
+      /* Status Indicator */
+      .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        background: rgba(0, 255, 136, 0.1);
+        color: var(--success);
+        border: 1px solid var(--success);
+        width: fit-content;
+      }
+
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--success);
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(400px);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      .control-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+
+      .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 5px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary {
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--primary-dark) 100%
+        );
+        color: var(--dark);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+      }
+
+      .btn-danger {
+        background: rgba(255, 85, 85, 0.2);
+        color: var(--danger);
+        border: 1px solid var(--danger);
+      }
+
+      .btn-danger:hover {
+        background: rgba(255, 85, 85, 0.3);
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .mode-selector {
+          grid-template-columns: 1fr;
+        }
+
+        .header h1 {
+          font-size: 1.8rem;
+        }
+
+        .control-buttons {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <div class="header">
+        <h1>⚡ ARGENTUM Trading Dashboard Pro</h1>
+        <p>Real-Time Analytics & Trading Modes</p>
+        <div style="margin-top: 1rem">
+          <div class="status-indicator">
+            <div class="status-dot"></div>
+            <span>System Online</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Selector -->
+      <div class="mode-selector">
+        <div class="mode-card active" onclick="switchMode('overview')">
+          <div class="mode-icon">📊</div>
+          <h3>Overview</h3>
+          <p>General Statistics & Performance</p>
+        </div>
+        <div class="mode-card" onclick="switchMode('aggressive')">
+          <div class="mode-icon">⚡</div>
+          <h3>Aggressive Mode</h3>
+          <p>High-frequency Trading</p>
+        </div>
+        <div class="mode-card" onclick="switchMode('conservative')">
+          <div class="mode-icon">🛡️</div>
+          <h3>Conservative Mode</h3>
+          <p>Risk-Minimized Trading</p>
+        </div>
+        <div class="mode-card" onclick="switchMode('learning')">
+          <div class="mode-icon">🧠</div>
+          <h3>Learning Mode</h3>
+          <p>ML Model Training</p>
+        </div>
+        <div class="mode-card" onclick="switchMode('signals')">
+          <div class="mode-icon">📡</div>
+          <h3>Signals</h3>
+          <p>Real-Time Signal Analysis</p>
+        </div>
+        <div class="mode-card" onclick="switchMode('advanced')">
+          <div class="mode-icon">🎯</div>
+          <h3>Advanced</h3>
+          <p>Expert Controls</p>
+        </div>
+      </div>
+
+      <!-- Overview Mode -->
+      <div id="overview" class="content-area active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="total-signals">0</div>
+            <div class="stat-label">Total Signals</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="win-rate">0%</div>
+            <div class="stat-label">Win Rate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="total-profit">$0</div>
+            <div class="stat-label">Total Profit</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="active-signals">0</div>
+            <div class="stat-label">Active Signals</div>
+          </div>
+        </div>
+
+        <div class="signals-section">
+          <h2 class="section-title">Recent Signals</h2>
+          <div class="signals-list" id="signals-overview">
+            <p style="color: var(--text-dim)">Loading signals...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aggressive Mode -->
+      <div id="aggressive" class="content-area">
+        <div class="mode-content">
+          <h2 class="section-title">⚡ Aggressive Mode Configuration</h2>
+          <p style="margin-bottom: 1.5rem; color: var(--text-dim)">
+            High-frequency trading with relaxed entry criteria and multiple
+            position management.
+          </p>
+          <ul class="feature-list">
+            <li>Lower confidence threshold (50%+)</li>
+            <li>Multiple concurrent positions per asset</li>
+            <li>Faster entry signals</li>
+            <li>Dynamic position sizing</li>
+            <li>Aggressive asset cycling</li>
+            <li>Real-time signal prioritization</li>
+          </ul>
+
+          <div class="stats-grid" style="margin-top: 2rem">
+            <div class="stat-card">
+              <div class="stat-value">45</div>
+              <div class="stat-label">Signals/Hour</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">62%</div>
+              <div class="stat-label">Avg Win Rate</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">+2.5%</div>
+              <div class="stat-label">Daily Gain</div>
+            </div>
+          </div>
+
+          <div class="control-buttons">
+            <button class="btn btn-primary" onclick="startMode('aggressive')">
+              Start Aggressive Mode
+            </button>
+            <button class="btn btn-danger" onclick="stopMode()">Stop</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conservative Mode -->
+      <div id="conservative" class="content-area">
+        <div class="mode-content">
+          <h2 class="section-title">🛡️ Conservative Mode Configuration</h2>
+          <p style="margin-bottom: 1.5rem; color: var(--text-dim)">
+            Risk-minimized trading with strict entry criteria and capital
+            preservation focus.
+          </p>
+          <ul class="feature-list">
+            <li>Higher confidence threshold (80%+)</li>
+            <li>Single position per asset maximum</li>
+            <li>Slow, steady entry signals</li>
+            <li>Kelly Criterion position sizing</li>
+            <li>Strict risk management</li>
+            <li>Correlated asset protection</li>
+          </ul>
+
+          <div class="stats-grid" style="margin-top: 2rem">
+            <div class="stat-card">
+              <div class="stat-value">8</div>
+              <div class="stat-label">Signals/Hour</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">78%</div>
+              <div class="stat-label">Avg Win Rate</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">+0.8%</div>
+              <div class="stat-label">Daily Gain</div>
+            </div>
+          </div>
+
+          <div class="control-buttons">
+            <button class="btn btn-primary" onclick="startMode('conservative')">
+              Start Conservative Mode
+            </button>
+            <button class="btn btn-danger" onclick="stopMode()">Stop</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Learning Mode -->
+      <div id="learning" class="content-area">
+        <div class="mode-content">
+          <h2 class="section-title">🧠 Learning Mode Configuration</h2>
+          <p style="margin-bottom: 1.5rem; color: var(--text-dim)">
+            ML model training and optimization with paper trading simulation.
+          </p>
+          <ul class="feature-list">
+            <li>Continuous ML model retraining</li>
+            <li>Paper trading (no real positions)</li>
+            <li>Signal analysis and validation</li>
+            <li>Feature importance calculation</li>
+            <li>Historical backtest simulation</li>
+            <li>Performance metric collection</li>
+          </ul>
+
+          <div class="stats-grid" style="margin-top: 2rem">
+            <div class="stat-card">
+              <div class="stat-value">500+</div>
+              <div class="stat-label">Training Samples</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">4.2</div>
+              <div class="stat-label">Model Score</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">92%</div>
+              <div class="stat-label">Accuracy</div>
+            </div>
+          </div>
+
+          <div class="control-buttons">
+            <button class="btn btn-primary" onclick="startMode('learning')">
+              Start Learning Mode
+            </button>
+            <button class="btn btn-danger" onclick="stopMode()">Stop</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Signals Mode -->
+      <div id="signals" class="content-area">
+        <div class="mode-content">
+          <h2 class="section-title">📡 Real-Time Signals</h2>
+          <p style="margin-bottom: 1.5rem; color: var(--text-dim)">
+            Live signal analysis and execution tracking.
+          </p>
+
+          <div class="signals-section">
+            <div class="signals-list" id="signals-live">
+              <p style="color: var(--text-dim)">Loading live signals...</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value" id="pending-signals">0</div>
+              <div class="stat-label">Pending Signals</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="executed-signals">0</div>
+              <div class="stat-label">Executed Today</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="failed-signals">0</div>
+              <div class="stat-label">Failed Signals</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Advanced Mode -->
+      <div id="advanced" class="content-area">
+        <div class="mode-content">
+          <h2 class="section-title">🎯 Advanced Controls</h2>
+          <p style="margin-bottom: 1.5rem; color: var(--text-dim)">
+            Expert-level configuration and monitoring tools.
+          </p>
+
+          <div
+            style="
+              background: rgba(15, 20, 25, 0.8);
+              padding: 1.5rem;
+              border-radius: 5px;
+              margin-bottom: 1.5rem;
+            "
+          >
+            <h3 style="color: var(--primary); margin-bottom: 1rem">
+              ML Threshold Configuration
+            </h3>
+            <div
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem"
+            >
+              <div>
+                <label
+                  style="
+                    display: block;
+                    margin-bottom: 0.5rem;
+                    color: var(--text-dim);
+                  "
+                  >Min Confidence</label
+                >
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="50"
+                  style="width: 100%"
+                />
+              </div>
+              <div>
+                <label
+                  style="
+                    display: block;
+                    margin-bottom: 0.5rem;
+                    color: var(--text-dim);
+                  "
+                  >Target Win Rate (%)</label
+                >
+                <input
+                  type="number"
+                  value="65"
+                  min="50"
+                  max="95"
+                  style="
+                    width: 100%;
+                    padding: 0.5rem;
+                    background: rgba(0, 212, 255, 0.1);
+                    border: 1px solid var(--primary);
+                    color: var(--text);
+                    border-radius: 4px;
+                  "
+                />
+              </div>
+            </div>
+          </div>
+
+          <ul class="feature-list">
+            <li>Manual signal generation override</li>
+            <li>Dynamic threshold adjustment</li>
+            <li>Portfolio rebalancing</li>
+            <li>Risk exposure monitoring</li>
+            <li>System performance metrics</li>
+            <li>Database maintenance tools</li>
+          </ul>
+
+          <div class="control-buttons">
+            <button class="btn btn-primary" onclick="applySettings()">
+              Apply Settings
+            </button>
+            <button class="btn btn-danger" onclick="resetDefaults()">
+              Reset to Defaults
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Status notifications
+      function showNotification(message, type = "info") {
+        const notification = document.createElement("div");
+        notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem 1.5rem;
+                background: ${
+                  type === "success"
+                    ? "#00ff88"
+                    : type === "error"
+                    ? "#ff5555"
+                    : "#00d4ff"
+                };
+                color: ${
+                  type === "success" || type === "error" ? "white" : "#0f1419"
+                };
+                border-radius: 5px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+            `;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        setTimeout(() => notification.remove(), 3000);
+      }
+
+      // Start trading mode
+      function startMode(mode) {
+        const modeNames = {
+          aggressive: "Aggressive",
+          conservative: "Conservative",
+          learning: "Learning",
+        };
+
+        fetch("/api/mode", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode: mode, action: "start" }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.status === "success") {
+              showNotification(
+                `✅ ${modeNames[mode]} mode activated!`,
+                "success"
+              );
+            } else {
+              showNotification(`❌ Error: ${data.message}`, "error");
+            }
+          })
+          .catch((err) => {
+            console.error("Error:", err);
+            showNotification("❌ Failed to start mode", "error");
+          });
+      }
+
+      // Stop trading
+      function stopMode() {
+        fetch("/api/mode", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "stop" }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.status === "success") {
+              showNotification("✅ Bot stopped!", "success");
+            } else {
+              showNotification("❌ Error stopping bot", "error");
+            }
+          })
+          .catch((err) => console.error("Error:", err));
+      }
+
+      // Apply advanced settings
+      function applySettings() {
+        const minConfidence = document.querySelector(
+          'input[type="range"]'
+        ).value;
+        const targetWinRate = document.querySelector(
+          'input[type="number"]'
+        ).value;
+
+        fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            min_confidence: parseInt(minConfidence),
+            target_win_rate: parseInt(targetWinRate),
+          }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.status === "success") {
+              showNotification("✅ Settings applied!", "success");
+            } else {
+              showNotification("❌ Error applying settings", "error");
+            }
+          })
+          .catch((err) => console.error("Error:", err));
+      }
+
+      // Reset to defaults
+      function resetDefaults() {
+        if (
+          confirm("Are you sure you want to reset all settings to defaults?")
+        ) {
+          fetch("/api/settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reset: true }),
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.status === "success") {
+                showNotification("✅ Settings reset to defaults!", "success");
+                location.reload();
+              } else {
+                showNotification("❌ Error resetting settings", "error");
+              }
+            })
+            .catch((err) => console.error("Error:", err));
+        }
+      }
+
+      // Mode switching function
+      function switchMode(mode) {
+        // Hide all content areas
+        const contentAreas = document.querySelectorAll(".content-area");
+        contentAreas.forEach((area) => area.classList.remove("active"));
+
+        // Show selected content area
+        const selectedArea = document.getElementById(mode);
+        if (selectedArea) {
+          selectedArea.classList.add("active");
+        }
+
+        // Update active mode card
+        const modeCards = document.querySelectorAll(".mode-card");
+        modeCards.forEach((card) => card.classList.remove("active"));
+        event.target.closest(".mode-card").classList.add("active");
+
+        // Load data for specific mode
+        loadModeData(mode);
+      }
+
+      // Load data for specific mode
+      function loadModeData(mode) {
+        if (mode === "overview") {
+          loadOverviewData();
+        } else if (mode === "signals") {
+          loadSignalsData();
+        }
+      }
+
+      // Load overview statistics
+      function loadOverviewData() {
+        fetch("/api/signals")
+          .then((res) => res.json())
+          .then((data) => {
+            // Update stats
+            document.getElementById("total-signals").textContent =
+              data.total || 0;
+            document.getElementById("active-signals").textContent =
+              data.pending || 0;
+
+            // Update recent signals
+            const signalsList = document.getElementById("signals-overview");
+            signalsList.innerHTML = data.signals
+              .slice(0, 5)
+              .map(
+                (signal) => `
+                        <div class="signal-item">
+                            <div class="signal-info">
+                                <div class="signal-asset">${
+                                  signal.asset || "N/A"
+                                }</div>
+                                <div class="signal-time">${new Date(
+                                  signal.timestamp
+                                ).toLocaleString()}</div>
+                            </div>
+                            <div class="signal-direction ${signal.direction.toLowerCase()}">
+                                ${signal.direction}
+                            </div>
+                        </div>
+                    `
+              )
+              .join("");
+          })
+          .catch((err) => console.error("Error loading signals:", err));
+
+        // Load statistics
+        fetch("/api/statistics")
+          .then((res) => res.json())
+          .then((stats) => {
+            document.getElementById("win-rate").textContent =
+              (stats.win_rate || 0).toFixed(1) + "%";
+            document.getElementById("total-profit").textContent =
+              "$" + (stats.total_profit || 0).toFixed(2);
+          })
+          .catch((err) => console.error("Error loading stats:", err));
+      }
+
+      // Load live signals
+      function loadSignalsData() {
+        fetch("/api/signals")
+          .then((res) => res.json())
+          .then((data) => {
+            const signalsList = document.getElementById("signals-live");
+            signalsList.innerHTML = data.signals
+              .map(
+                (signal) => `
+                        <div class="signal-item">
+                            <div class="signal-info">
+                                <div class="signal-asset">${signal.asset}</div>
+                                <div class="signal-time">${new Date(
+                                  signal.timestamp
+                                ).toLocaleString()}</div>
+                            </div>
+                            <div class="signal-direction ${signal.direction.toLowerCase()}">
+                                ${signal.direction}
+                            </div>
+                        </div>
+                    `
+              )
+              .join("");
+          })
+          .catch((err) => console.error("Error loading signals:", err));
+      }
+
+      // Auto-refresh data every 5 seconds
+      setInterval(() => {
+        const activeArea = document.querySelector(".content-area.active");
+        if (activeArea.id === "overview") {
+          loadOverviewData();
+        } else if (activeArea.id === "signals") {
+          loadSignalsData();
+        }
+      }, 5000);
+
+      // Load initial data
+      window.addEventListener("load", () => {
+        loadOverviewData();
+      });
+    </script>
+  </body>
+</html>

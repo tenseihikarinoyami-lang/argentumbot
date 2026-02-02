@@ -1,0 +1,315 @@
+================================================================================
+PRUEBA VISUAL: 5+ SENALES CON TELEGRAM - RESUMEN COMPLETO
+================================================================================
+
+OBJETIVO: Generar y monitorear 5+ senales en modo automatico
+
+================================================================================
+FLUJO DE LA PRUEBA
+================================================================================
+
+    ┌─────────────────────────────────────────────────────────────────┐
+    │  INICIO                                                         │
+    │  $ python TEST_TELEGRAM_INTEGRATION.py                          │
+    └────────────────────┬────────────────────────────────────────────┘
+                         │
+                         ▼
+    ┌─────────────────────────────────────────────────────────────────┐
+    │  FASE 1: VERIFICAR REQUISITOS (30 segundos)                    │
+    │                                                                 │
+    │  ✓ config.json existe                                          │
+    │  ✓ main.py existe                                              │
+    │  ✓ notifications.py existe                                     │
+    │  ✓ telegram_token configurado                                  │
+    │  ✓ telegram_chat_id configurado                                │
+    │  ✓ Dependencias OK                                             │
+    └────────────────────┬────────────────────────────────────────────┘
+                         │
+                         ▼
+    ┌─────────────────────────────────────────────────────────────────┐
+    │  FASE 2: INICIAR BOT (15 segundos)                             │
+    │                                                                 │
+    │  [*] Iniciando bot en background                               │
+    │  [✓] Bot iniciado (PID: 12345)                                 │
+    │  [*] Monitoreando logs...                                      │
+    │  [✓] Bot está corriendo                                        │
+    └────────────────────┬────────────────────────────────────────────┘
+                         │
+                         ▼
+    ┌─────────────────────────────────────────────────────────────────┐
+    │  FASE 3: GENERAR SENALES (3-5 minutos)                         │
+    │                                                                 │
+    │  [SIGNAL 1] EUR/USD CALL 85%                                   │
+    │  Progreso: [████░░░░░░░░] 20% | Senales: 1/5                 │
+    │                                                                 │
+    │  [TELEGRAM 1] Resultado enviado a Telegram                     │
+    │  Progreso: [████████░░░░] 40% | Senales: 2/5                 │
+    │                                                                 │
+    │  [SIGNAL 2] GBP/USD PUT 72%                                    │
+    │  Progreso: [████████████░░] 60% | Senales: 3/5                │
+    │                                                                 │
+    │  [SIGNAL 3] EUR/USD CALL 78%                                   │
+    │  [SIGNAL 4] USD/JPY PUT 81%                                    │
+    │  [SIGNAL 5] AUD/USD CALL 79%                                   │
+    │  Progreso: [██████████████████] 100% | Senales: 5/5 ✓         │
+    │                                                                 │
+    │  EN TELEGRAM RECIBISTE:                                        │
+    │  ┌───────────────────────────────────────┐                    │
+    │  │ 🚨 Nueva Señal de Trading             │                    │
+    │  │ EUR/USD | 1 min                       │                    │
+    │  │ ➡️  Dirección: CALL                    │                    │
+    │  │ 🎯 Confianza: 85%                     │                    │
+    │  │ 📥 Entrada: 1.33189                   │                    │
+    │  └───────────────────────────────────────┘                    │
+    └────────────────────┬────────────────────────────────────────────┘
+                         │
+                         ▼
+    ┌─────────────────────────────────────────────────────────────────┐
+    │  FASE 4: CERRAR OPERACIONES (1-3 minutos)                      │
+    │                                                                 │
+    │  [TELEGRAM 1] Resultado enviado a Telegram: EUR/USD WIN        │
+    │  [TELEGRAM 2] Resultado enviado a Telegram: GBP/USD LOSS       │
+    │  [TELEGRAM 3] Resultado enviado a Telegram: USD/JPY WIN        │
+    │                                                                 │
+    │  EN TELEGRAM RECIBISTE:                                        │
+    │  ┌───────────────────────────────────────┐                    │
+    │  │ ✅ GANANCIA EN OPERACION              │                    │
+    │  │ EUR/USD                               │                    │
+    │  │ 📥 Entrada: 1.33189                   │                    │
+    │  │ 📤 Salida: 1.33195                    │                    │
+    │  │ 💰 Ganancia: +0.0006                  │                    │
+    │  └───────────────────────────────────────┘                    │
+    │                                                                 │
+    │  O:                                                             │
+    │  ┌───────────────────────────────────────┐                    │
+    │  │ ❌ PERDIDA EN OPERACION               │                    │
+    │  │ GBP/USD                               │                    │
+    │  │ 📥 Entrada: 1.26900                   │                    │
+    │  │ 📤 Salida: 1.26895                    │                    │
+    │  │ 📉 Pérdida: -0.0005                   │                    │
+    │  └───────────────────────────────────────┘                    │
+    └────────────────────┬────────────────────────────────────────────┘
+                         │
+                         ▼
+    ┌─────────────────────────────────────────────────────────────────┐
+    │  FASE 5: VERIFICAR DATABASE (30 segundos)                      │
+    │                                                                 │
+    │  [*] Conectando a database...                                  │
+    │  [✓] Tabla trade_executions encontrada                         │
+    │  [✓] Encontradas 5 operaciones en database                     │
+    │                                                                 │
+    │  ┌──────────┬──────────┬───────────┬───────────┬─────────┐   │
+    │  │ Activo   │ Direction│ Entry     │ Exit      │ Result  │   │
+    │  ├──────────┼──────────┼───────────┼───────────┼─────────┤   │
+    │  │ EUR/USD  │ CALL     │ 1.333189  │ 1.333195  │ WIN     │   │
+    │  │ GBP/USD  │ PUT      │ 1.269000  │ 1.268950  │ LOSS    │   │
+    │  │ USD/JPY  │ PUT      │ 155.200   │ 155.180   │ WIN     │   │
+    │  │ AUD/USD  │ CALL     │ 0.685000  │ 0.685010  │ WIN     │   │
+    │  │ NZD/USD  │ CALL     │ 0.587000  │ 0.586980  │ LOSS    │   │
+    │  └──────────┴──────────┴───────────┴───────────┴─────────┘   │
+    └────────────────────┬────────────────────────────────────────────┘
+                         │
+                         ▼
+    ┌─────────────────────────────────────────────────────────────────┐
+    │  FASE 6: REPORTE FINAL                                         │
+    │                                                                 │
+    │  ════════════════════════════════════════════════════════════  │
+    │  RESUMEN EJECUTIVO                                             │
+    │  ════════════════════════════════════════════════════════════  │
+    │  Duracion: 285 segundos (4.8 minutos)                         │
+    │  Senales generadas: 5                                          │
+    │  Operaciones cerradas: 5                                       │
+    │  Notificaciones Telegram: 5                                    │
+    │                                                                 │
+    │  ESTADISTICAS                                                  │
+    │  Operaciones WIN: 3                                            │
+    │  Operaciones LOSS: 2                                           │
+    │  Win Rate: 60.0%                                               │
+    │                                                                 │
+    │  VERIFICACION TELEGRAM                                         │
+    │  [✓] Telegram funcionando: 5 notificaciones enviadas           │
+    │  [✓] Integracion Telegram EXITOSA                             │
+    │                                                                 │
+    │  VERIFICACION FINAL                                            │
+    │  [✓] Al menos 5 senales generadas                             │
+    │  [✓] Al menos 1 operacion cerrada                             │
+    │  [✓] Al menos 1 notificacion Telegram                         │
+    │  [✓] Sin errores criticos                                     │
+    │                                                                 │
+    │  ✓ RESULTADO: PRUEBA EXITOSA                                  │
+    │  ════════════════════════════════════════════════════════════  │
+    │                                                                 │
+    │  Integracion de Telegram + Trade History funcionando OK        │
+    │  Bot genera senales automaticamente                            │
+    │  Se envian notificaciones a Telegram                          │
+    │  Los datos se registran en database                           │
+    │  Dashboard web muestra historico correctamente                │
+    └────────────────────┬────────────────────────────────────────────┘
+                         │
+                         ▼
+    ┌─────────────────────────────────────────────────────────────────┐
+    │  VERIFICACIONES ADICIONALES (Usuario)                          │
+    │                                                                 │
+    │  1. Abre Telegram:                                             │
+    │     ✓ 5 notificaciones de nuevas senales                      │
+    │     ✓ 5 notificaciones de resultados                          │
+    │                                                                 │
+    │  2. Abre http://localhost:5000/history:                       │
+    │     ✓ Tabla con 5 operaciones                                 │
+    │     ✓ Filtros funcionan                                       │
+    │     ✓ Descarga CSV funciona                                   │
+    │                                                                 │
+    │  3. Accede a API:                                             │
+    │     $ curl http://localhost:5000/api/trades_history          │
+    │     ✓ Retorna JSON con operaciones                           │
+    │                                                                 │
+    │  RESULTADO FINAL: ✓ EXITO TOTAL                               │
+    └─────────────────────────────────────────────────────────────────┘
+
+================================================================================
+COMO EJECUTAR
+================================================================================
+
+OPCION A - MAS SIMPLE (Doble click):
+   START_TEST_NOW.bat
+
+OPCION B - RECOMENDADO (PowerShell):
+   $ python TEST_TELEGRAM_INTEGRATION.py
+
+OPCION C - CON SCRIPT (PowerShell):
+   $ .\CORRER_PRUEBA_SIMPLE.ps1
+
+Duracion: 5-10 minutos
+
+================================================================================
+QUE VER EN PANTALLA
+================================================================================
+
+Durante la prueba verás:
+
+1. Barras de progreso actualizándose en tiempo real:
+   Progreso: [████████░░░░░░░░] 30% | Senales: 2/5 | Cerradas: 1
+
+2. Notificaciones de eventos:
+   [SIGNAL 1] New signal generated: EUR/USD CALL
+   [TELEGRAM 1] Resultado enviado a Telegram
+
+3. Tabla de datos cuando se complete:
+   ┌────────┬──────────┬─────────┬─────────┬────────┐
+   │ Activo │ Direction│ Entry   │ Exit    │ Result │
+   └────────┴──────────┴─────────┴─────────┴────────┘
+
+4. Reporte final con estadísticas:
+   Senales generadas: 5
+   Operaciones WIN: 3
+   Operaciones LOSS: 2
+   Win Rate: 60.0%
+
+================================================================================
+QUE ESPERAR EN TELEGRAM
+================================================================================
+
+Recibirás exactamente 5-10 mensajes:
+
+TIPO 1: Nueva Señal (5 mensajes)
+   "🚨 Nueva Señal de Trading (Óptima)
+    EUR/USD | 1 min
+    ➡️ Dirección: CALL
+    🎯 Confianza: 75%
+    📥 Entrada: 1.33189"
+
+TIPO 2: Resultado (5 mensajes)
+   "✅ GANANCIA EN OPERACION
+    EUR/USD
+    📥 Entrada: 1.33189
+    📤 Salida: 1.33195
+    💰 Ganancia: +0.0006"
+
+   O:
+
+   "❌ PERDIDA EN OPERACION
+    GBP/USD
+    📥 Entrada: 1.26900
+    📤 Salida: 1.26895
+    📉 Pérdida: -0.0005"
+
+================================================================================
+QUE VER EN WEB DASHBOARD
+================================================================================
+
+Accede a: http://localhost:5000/history
+
+Deberías ver:
+
+┌─ Pestañas ─────────────────────────────────────────────────────────┐
+│ [Historial de Trades] [Señales] [Modelos] [Análisis Activos]       │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─ Tabla ─────────────────────────────────────────────────────────────┐
+│ Fecha              │ Activo   │ Direc  │ Entrada │ Salida │ Result  │
+├────────────────────┼──────────┼────────┼─────────┼────────┼─────────┤
+│ 2025-12-07 15:30   │ EUR/USD  │ CALL   │ 1.3319  │ 1.3320 │ WIN     │
+│ 2025-12-07 15:35   │ GBP/USD  │ PUT    │ 1.2690  │ 1.2689 │ LOSS    │
+│ 2025-12-07 15:40   │ USD/JPY  │ PUT    │ 155.20  │ 155.18 │ WIN     │
+│ 2025-12-07 15:45   │ AUD/USD  │ CALL   │ 0.6850  │ 0.6851 │ WIN     │
+│ 2025-12-07 15:50   │ NZD/USD  │ CALL   │ 0.5870  │ 0.5869 │ LOSS    │
+└────────────────────┴──────────┴────────┴─────────┴────────┴─────────┘
+
+┌─ Botones ──────────────────────────────────────────────────────────┐
+│ [Filtrar por Activo] [Filtrar por Resultado] [📥 Descargar CSV]   │
+└────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+RESULTADOS ESPERADOS
+================================================================================
+
+✓ EXITO si:
+   - Se generan 5+ senales
+   - Se cierran 1+ operaciones
+   - Se reciben 5+ notificaciones en Telegram
+   - Dashboard muestra datos
+   - CSV se puede descargar
+
+✓ PARCIAL si:
+   - Se generan algunas senales pero < 5
+   - No todas operaciones se cierran
+   - Algunas notificaciones llegan
+   - Pero core functionality funciona
+
+✗ FALLO si:
+   - Bot no inicia
+   - No se genera ni una senal
+   - Ninguna notificacion a Telegram
+   - Database no tiene datos
+
+================================================================================
+PROXIMOS PASOS DESPUES DE EXITO
+================================================================================
+
+1. Dejar bot corriendo 24/7:
+   $ python main.py
+
+2. Monitorear Telegram diariamente
+
+3. Acceder a dashboard regularmente:
+   http://localhost:5000/history
+
+4. Descargar CSV mensualmente
+
+5. Analizar resultados y ajustar config
+
+6. Escalar a produccion cuando sea estable
+
+================================================================================
+HORA DE EMPEZAR
+================================================================================
+
+Ejecuta ahora:
+
+   python TEST_TELEGRAM_INTEGRATION.py
+
+Tiempo total: 5-10 minutos
+
+¡La prueba se ejecutará automáticamente!
+
+================================================================================

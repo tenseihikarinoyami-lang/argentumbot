@@ -1,0 +1,157 @@
+================================================================================
+🔧 SOLUCIÓN RÁPIDA: Bot NO ejecuta operaciones en modo automático
+================================================================================
+
+PROBLEMAS IDENTIFICADOS:
+========================
+
+1. ❌ Asset detectado como "None" 
+   → Los selectores CSS para encontrar el nombre del activo están obsoletos
+   
+2. ❌ Error al cambiar activo: "No se encontró el botón de selección"
+   → El botón de selector y el campo de búsqueda no se encuentran en la página
+   
+3. ⚠️  Modelos ML muy débiles (accuracy ~47-55%)
+   → Datos de entrenamiento insuficientes, pero MODO AUTO lo ignora (OK)
+
+
+SOLUCIÓN EN 3 PASOS:
+====================
+
+PASO 1: DIAGNOSTICAR SELECTORES ACTUALES
+─────────────────────────────────────────
+a) Abre Chrome con acceso remoto:
+   
+   chrome.exe --remote-debugging-port=9222
+
+b) Navega a: https://qxbroker.com/es/demo-trade
+
+c) Abre NUEVA PowerShell y ejecuta:
+   
+   cd c:\Users\usuario\Documents\2
+   python DIAGNOSE_QUOTEX_SELECTORS.py
+   
+   ⏱️ Espera a que termine (2-3 minutos)
+
+d) Copia la salida completa a un archivo:
+   
+   python DIAGNOSE_QUOTEX_SELECTORS.py > SELECTORES_ENCONTRADOS.txt
+
+
+PASO 2: ACTUALIZAR SELECTORES EN broker_capture.py
+────────────────────────────────────────────────────
+a) Abre broker_capture.py en tu editor
+
+b) Ve a la línea ~1639 (función _get_current_chart_asset_async)
+
+c) En la lista de selectores, REEMPLAZA con los que funcionan del diagnóstico
+   Ejemplo:
+   
+   ANTES:
+   const selectors = [
+       '.section-deal__name',  ← ❌ No funciona
+       '.asset-select-button__symbol',  ← ❌ No funciona
+   ];
+   
+   DESPUÉS:
+   const selectors = [
+       '.NUEVO-SELECTOR-DEL-DIAGNOSTICO',  ← ✅ Funciona
+       '.OTRO-SELECTOR-QUE-FUNCIONA',     ← ✅ Funciona
+   ];
+
+d) Ve a la línea ~1689 (función _change_asset_on_chart_async)
+
+e) Actualiza:
+   - asset_selector_buttons (botón que abre el selector)
+   - search_input_selectors (campo de búsqueda del activo)
+   
+   Con los que funcionan del diagnóstico
+
+f) GUARDA el archivo
+
+
+PASO 3: PROBAR EL BOT CORREGIDO
+────────────────────────────────
+a) Abre Chrome (si no está abierto):
+   
+   chrome.exe --remote-debugging-port=9222
+
+b) En PowerShell, ejecuta:
+   
+   python main.py
+
+c) ESPERADO (deberías ver algo así):
+   
+   ✅ [AUTO-ASSET] === INICIANDO DESCUBRIMIENTO DE ACTIVOS ===
+   ✅ [AUTO-ASSET] [1/2] Obteniendo activo actual del gráfico...
+   ✓ Asset detectado: EUR/USD  ← ✅ NO debe ser "None"
+   ✅ [AUTO-ASSET] EUR/USD tiene 85% - BUENO para trading
+
+
+ALTERNATIVA RÁPIDA (si los selectores siguen siendo problemáticos):
+===================================================================
+
+Usa el PARCHE MEJORADO que es más resiliente:
+
+1. Lee el archivo: PATCH_BROKER_CAPTURE_ROBUST.py
+
+2. Copia la función PATCH_1_ROBUST_GET_ASSET
+
+3. Reemplaza TODA la función _get_current_chart_asset_async en broker_capture.py
+
+4. Copia la función PATCH_2_ROBUST_CHANGE_ASSET
+
+5. Reemplaza TODA la función _change_asset_on_chart_async en broker_capture.py
+
+6. GUARDA y prueba de nuevo
+
+
+VERIFICACIÓN FINAL:
+===================
+
+Después de los cambios, deberías ver en los logs:
+
+   ✅ [AUTO-ASSET] === LISTO: EUR/USD con datos reales ===
+   ✅ [CHANGE-ASSET] Cambio confirmado: USD/BRL (OTC)
+   ✅ [REAL-TIME] Signal SAVED for USD/BRL: CALL (75%)
+   ✅ [AUTO-TRADE] 🚀 Ejecutando CALL trade...
+
+Si ves esto, el bot está funcionando correctamente en modo automático.
+
+
+ARCHIVOS ÚTILES CREADOS:
+========================
+
+1. DIAGNOSE_QUOTEX_SELECTORS.py
+   → Script para encontrar selectores correctos en Quotex actual
+   
+2. PATCH_BROKER_CAPTURE_ROBUST.py
+   → Versión mejorada de las funciones de detección/cambio de activos
+   
+3. FIX_AUTO_MODE_STEP_BY_STEP.md
+   → Guía detallada paso a paso
+
+
+CONTACTO / AYUDA:
+=================
+
+Si después de esto aún no funciona:
+
+1. Verifica que Quotex esté COMPLETAMENTE CARGADO (ves el gráfico con precios)
+2. Asegúrate que Chrome tiene acceso remoto: chrome.exe --remote-debugging-port=9222
+3. Los selectores pueden cambiar si Quotex se actualiza
+4. Ejecuta el diagnóstico cada vez que Quotex se actualice
+
+
+NOTA IMPORTANTE:
+================
+
+✅ El modo AUTO YA IGNORA los filtros ML débiles (línea 312 en main.py)
+   → Ejecuta TODAS las señales automáticamente sin validación ML
+   
+⚠️  El único problema es que no DETECTA los activos correctamente
+   → Una vez arreglados los selectores, debería funcionar
+
+
+¡SUERTE! 🚀
+================================================================================

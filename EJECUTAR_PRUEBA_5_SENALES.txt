@@ -1,0 +1,265 @@
+================================================================================
+PRUEBA AUTOMATIZADA: 5+ SENALES CON TELEGRAM
+================================================================================
+
+Status: LISTO PARA EJECUTAR
+
+Se han creado 2 scripts para ejecutar la prueba:
+1. TEST_TELEGRAM_INTEGRATION.py - Recomendado (más robusto)
+2. TEST_5_SIGNALS_AUTOMATED.py - Alternativo
+
+================================================================================
+OPCION 1: EJECUTAR EN POWERSHELL (RECOMENDADO)
+================================================================================
+
+PASO 1: Abre PowerShell aquí
+--------
+Botón derecho en carpeta -> "Open PowerShell here"
+
+PASO 2: Ejecuta el test
+--------
+$ python TEST_TELEGRAM_INTEGRATION.py
+
+PASO 3: Espera a que complete (5-10 minutos)
+--------
+El script:
+- Verificará requisitos
+- Iniciará bot en background
+- Esperará 5+ señales
+- Verificará Telegram
+- Mostrará reporte final
+
+================================================================================
+OPCION 2: CON SCRIPT POWERSHELL
+================================================================================
+
+PASO 1: Abre PowerShell aquí
+--------
+Botón derecho en carpeta -> "Open PowerShell here"
+
+PASO 2: Ejecuta script
+--------
+$ .\RUN_TEST_AUTOMATED.ps1
+
+================================================================================
+QUÉ ESPERAR DURANTE LA PRUEBA
+================================================================================
+
+1. VERIFICACION DE REQUISITOS
+   - Verifica que archivos existen
+   - Verifica config.json
+   - Verifica credenciales Telegram
+
+2. INICIALIZACION DEL BOT
+   - Bot inicia en background (10 segundos)
+   - Comienza monitoreo de logs
+
+3. GENERACION DE SENALES
+   - Verás mensajes como: [SIGNAL 1] New signal generated...
+   - Esto ocurre cada 30-60 segundos
+   - Meta: 5 señales
+
+4. SEGUIMIENTO DE OPERACIONES
+   - Verás: [TELEGRAM 1] Resultado enviado a Telegram...
+   - Indica que la notificación se envió
+
+5. REPORTE FINAL
+   - Resumen de estadísticas
+   - Verificación de base de datos
+   - Estado final: EXITOSA o INCOMPLETA
+
+================================================================================
+DURACION ESTIMADA
+================================================================================
+
+Tiempo total: 5-10 minutos
+
+Desglose:
+- Verificación: 30 segundos
+- Inicialización bot: 10 segundos
+- Generación 5 señales: 3-5 minutos
+- Cierre de operaciones: 1-3 minutos
+- Reporte: 30 segundos
+
+================================================================================
+QUÉ VERIFICAR DESPUES
+================================================================================
+
+1. TELEGRAM
+   - Abre tu chat con el bot
+   - Deberías ver:
+     * Notificaciones de nuevas señales
+     * Resultados de operaciones (WIN/LOSS)
+
+2. DASHBOARD WEB
+   - Abre: http://localhost:5000/history
+   - Deberías ver:
+     * Tabla con operaciones ejecutadas
+     * Filtros funcionales
+     * Datos de entrada, salida, resultado
+
+3. DATABASE
+   - El script verifica esto automáticamente
+   - Muestra tabla con operaciones registradas
+
+4. REPORTE FINAL
+   - Estadísticas de wins/losses
+   - Contador de notificaciones Telegram
+   - Estado general: EXITOSA
+
+================================================================================
+SI ALGO FALLA
+================================================================================
+
+Error: "Bot terminó inesperadamente"
+Solución:
+  1. Ejecuta: python main.py (sin el test)
+  2. Verifica que no hay errores en los logs
+  3. Revisa que Python y dependencias están OK
+
+Error: "No se detectaron notificaciones a Telegram"
+Solución:
+  1. Verifica telegram_token en config.json
+  2. Verifica telegram_chat_id en config.json
+  3. Asegúrate que enabled: true
+  4. Crea nuevo bot en @BotFather si es necesario
+
+Error: "No se generaron señales"
+Solución:
+  1. Espera más tiempo (primera señal tarda 1-2 minutos)
+  2. Verifica que broker conecta (revisa logs)
+  3. Asegúrate que bot tiene tiempo para analizar datos
+
+Error: "Database no encontrada"
+Solución:
+  1. Es normal si es primera vez
+  2. Se crea automáticamente cuando bot inicia
+  3. Espera a que bot procese señales
+
+================================================================================
+INFORMACION DETALLADA
+================================================================================
+
+Script TEST_TELEGRAM_INTEGRATION.py hace:
+
+PASO 1: Verificar requisitos
+   - Archivos necesarios existen
+   - config.json tiene credenciales Telegram
+   - Python está correctamente instalado
+
+PASO 2: Iniciar bot
+   - Inicia main.py en proceso background
+   - Comienza monitoreo de logs
+   - Espera estabilización (10 segundos)
+
+PASO 3: Monitorear señales
+   - Detecta: "signal generated"
+   - Detecta: "trade execution recorded"
+   - Detecta: "Resultado enviado a Telegram"
+   - Barra de progreso en tiempo real
+
+PASO 4: Verificar database
+   - Conecta a trading_signals.db
+   - Busca tabla trade_executions
+   - Muestra últimas 10 operaciones en tabla
+
+PASO 5: Reporte final
+   - Resumen de estadísticas
+   - Verificación Telegram
+   - Checks finales
+   - Próximos pasos
+
+================================================================================
+RESULTADO ESPERADO
+================================================================================
+
+Si todo funciona correctamente verás:
+
+  [✓] Requerimientos: OK
+  [✓] Bot iniciado: OK
+  [✓] 5+ señales generadas: OK
+  [✓] Telegram funcionando: OK
+  [✓] Database tiene datos: OK
+
+  Resultado: PRUEBA EXITOSA
+
+  Próximos pasos:
+  1. Verifica Telegram por notificaciones
+  2. Accede a http://localhost:5000/history
+  3. Deja bot corriendo para operaciones continuas
+
+================================================================================
+DATOS QUE SE REGISTRAN
+================================================================================
+
+En Telegram recibirás:
+
+1. NOTIFICACION DE SENAL
+   "Nueva Señal de Trading
+    EUR/USD | 1 min
+    Dirección: CALL
+    Confianza: 75%"
+
+2. NOTIFICACION DE RESULTADO
+   "GANANCIA EN OPERACION
+    EUR/USD
+    Entrada: 1.33189
+    Salida: 1.33195
+    Ganancia: +0.0006"
+
+En Database se guardan:
+   - Timestamp de operación
+   - Activo (EUR/USD, etc)
+   - Dirección (CALL/PUT)
+   - Precio entrada
+   - Precio salida
+   - Resultado (WIN/LOSS)
+   - Ganancia/Pérdida
+
+En Dashboard se puede ver:
+   - Tabla de operaciones
+   - Filtros por activo
+   - Filtros por resultado
+   - Exportación CSV
+   - Estadísticas (win rate, ganancias)
+
+================================================================================
+PROXIMOS PASOS DESPUES DE PRUEBA
+================================================================================
+
+1. Deja bot corriendo continuamente
+   $ python main.py
+
+2. Monitorea Telegram para notificaciones
+
+3. Accede regularmente a http://localhost:5000/history
+
+4. Descarga CSV mensualmente para análisis
+
+5. Ajusta settings en config.json según resultados
+
+================================================================================
+SOPORTE
+================================================================================
+
+Documentación adicional:
+  - PHASE5_STATUS_FINAL.md
+  - TELEGRAM_HISTORY_FIX_NOW.txt
+  - HAGO_AHORA.txt
+
+Scripts adicionales:
+  - TEST_5_SIGNALS_AUTOMATED.py
+  - START_BOT_AND_VERIFY.ps1
+  - PHASE5_DIAGNOSTIC.py
+
+================================================================================
+EMPEZAR AHORA
+================================================================================
+
+Abre PowerShell aquí y ejecuta:
+
+  python TEST_TELEGRAM_INTEGRATION.py
+
+¡La prueba iniciará en 3... 2... 1...
+
+================================================================================

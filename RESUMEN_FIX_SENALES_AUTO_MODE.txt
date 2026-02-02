@@ -1,0 +1,87 @@
+═══════════════════════════════════════════════════════════════════════════════
+                    ✅ FIX: SEÑALES EN MODO AUTOMÁTICO
+═══════════════════════════════════════════════════════════════════════════════
+
+PROBLEMA ORIGINAL:
+─────────────────
+Las señales NO se ejecutaban en modo AUTOMÁTICO cuando se excedía la pérdida 
+diaria del -10%. El sistema las marcaba solo para "ML learning" sin ejecutarlas.
+
+Logs observados:
+  ⚠️ Trading PAUSED: Daily loss exceeded: -10.0%
+  ⚠️ Signal marked for ML learning only (sin ejecutarse)
+  ℹ️ Processing signal for ML learning only
+
+
+SOLUCIÓN APLICADA:
+──────────────────
+En MODO AUTOMÁTICO, el bot IGNORA el límite de pérdida diaria y EJECUTA 
+TODAS las señales detectadas.
+
+Cambios en 3 archivos:
+
+1️⃣  main.py - Línea 335 (Callback _on_candle_closed)
+   ├─ Agregado: if is_auto_mode: can_execute = True
+   ├─ Resultado: Señales se quedan en ejecución, no en "learning only"
+   └─ Log: 🤖 AUTO MODE: Forcing signal execution despite daily loss limit
+
+2️⃣  main.py - Línea 391 (_process_queued_signal)
+   ├─ Agregado: if is_auto_mode: can_execute = True
+   ├─ Resultado: Señales asincrónicas también se ejecutan
+   └─ Log: 🤖 AUTO MODE: Forcing signal execution despite daily loss limit
+
+3️⃣  phase1_integration.py - Línea 153 (process_signal_with_mode)
+   ├─ Agregado: Check por "Daily loss exceeded" - ignorar en AUTO
+   ├─ Resultado: Ejecución directa sin bloqueos por pérdida diaria
+   └─ Log: 🤖 AUTO mode: Ignoring daily loss pause. Executing signal...
+
+
+COMPORTAMIENTO DESPUÉS DEL FIX:
+──────────────────────────────
+
+✅ MODO AUTOMÁTICO (AUTO)
+   • TODAS las señales se ejecutan ✓
+   • Independientemente de pérdidas diarias ✓
+   • Solo bloquea por: pérdidas consecutivas extremas ⚠️
+   • Ideal para: Backtesting, pruebas agresivas
+
+⚠️  OTROS MODOS (MANUAL, HYBRID, SEMI_AUTO)
+   • Se respeta pausa por pérdida diaria
+   • Más control y seguridad del usuario
+   • Genera señales ML cuando está pausado
+
+
+PROTECCIONES MANTENIDAS:
+────────────────────────
+El sistema SIGUE bloqueando si hay:
+  • ≥ 5 pérdidas consecutivas (max_consecutive_losses)
+  • Racha de pérdidas que excede límite en dinero
+  • Salud de cuenta = 0% (crítica)
+
+
+LOGS QUE DEBERÍAS VER AHORA:
+─────────────────────────────
+✅ [CALLBACK] 🤖 AUTO MODE: Forcing signal execution despite daily loss limit for GBP/USD
+✅ [ASYNC] 🤖 AUTO MODE: Forcing signal execution despite daily loss limit for EUR/USD
+✅ [PHASE1] 🤖 AUTO mode: Ignoring daily loss pause. Executing signal for USD/JPY anyway.
+✅ [PHASE1] 🤖 AUTO mode: Trade for GBP/USD executed. Trade ID: 30
+
+(Sin logs de "marked for ML learning only" mientras estés en AUTO mode)
+
+
+TESTING RÁPIDO:
+───────────────
+1. Inicia el bot en MODO AUTO
+2. Deja que pierda >10% en un día
+3. Verifica que nuevas señales se ejecuten (no solo para ML learning)
+4. Revisa logs - deberías ver "🤖 AUTO MODE" messages
+
+
+ARCHIVOS MODIFICADOS:
+──────────────────────
+✅ main.py (2 cambios)
+✅ phase1_integration.py (1 cambio)
+📄 account_risk_manager.py (SIN CAMBIOS - sistema de pausa intacto)
+
+
+═══════════════════════════════════════════════════════════════════════════════

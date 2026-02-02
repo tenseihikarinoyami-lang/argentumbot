@@ -1,0 +1,224 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                        🔍 REFERENCIA RÁPIDA - CHEATSHEET                   ║
+║                                                                              ║
+║                  Acceso rápido a los comandos y puntos clave                ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  🚀 3 COMANDOS PARA EMPEZAR                                                 ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+Ventana 1 - Abre Chrome:
+  chrome.exe --remote-debugging-port=9222 https://qxbroker.com/es/demo-trade
+
+Ventana 2 - Inicia Bot:
+  python run_bot.py
+
+Ventana 3 - Verifica (opcional):
+  .\VERIFY_ASSET_CYCLING.ps1
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  📖 LECTURA RÁPIDA POR NECESIDAD                                           ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+¿QUÉ LEER?                                    ¿TIEMPO?   ¿RESULTADO?
+────────────────────────────────────────────────────────────────────
+ASSET_CYCLING_QUICK_START.txt                3 min     Listo para operar
+ASSET_CYCLING_TIMELINE.md                    5 min     Sé qué esperar
+ASSET_CYCLING_EXPLAINED.md                   15 min    Entiendo todo
+CODIGO_CAMBIOS_DETALLADOS.md                 20 min    Entiendo el código
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  ✅ LOGS QUE DEBES VER                                                      ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+SEGUNDO 5-10:
+  [MONITOR] Starting asset cycling mode...
+  [MONITOR] Will monitor 10 top assets in rotation
+  [MONITOR] 🎯 Top 10 high-payout assets detected
+
+SEGUNDO 10-20:
+  [CYCLE 1] ➡️ Switching to: USD/BRL (OTC)
+  [CHANGE-ASSET] Initiating change to USD/BRL (OTC)...
+  ✅ [CHANGE-ASSET] Successfully changed to USD/BRL (OTC)
+
+SEGUNDO 20-23:
+  [WS-WAIT] Waiting for WebSocket data for USD/BRL (OTC)...
+  📊 [WS-WAIT] Price #1: USD/BRL (OTC) = 125.834
+  📊 [WS-WAIT] Price #2: USD/BRL (OTC) = 125.835
+  ...
+  ✅ [WS-WAIT] Confirmed 5 prices for USD/BRL (OTC)
+
+SEGUNDO 23:
+  [ANALYSIS] 🔍 Analyzing USD/BRL (OTC) at price 125.839...
+  ✅ [ANALYSIS] Analysis complete for USD/BRL (OTC)
+  📱 [SIGNAL] ⬆️ USD/BRL (OTC) - Confianza: 92%
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  ❌ LOGS QUE NUNCA DEBES VER                                               ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+⚠️  [MONITOR] ⚠️ STARTUP PHASE
+    → Significa que estás ejecutando la versión antigua
+    → Solución: git pull && python run_bot.py
+
+⚠️  Could not get price for EUR/USD - using None
+    → Significa que un activo no tiene datos
+    → Normal en sistema antiguo (AHORA no debería suceder)
+
+⚠️  EUR/USD failed 3 times, skipping temporarily
+    → Significa que el monitor descartó el activo
+    → Normal en sistema antiguo (AHORA no debería suceder)
+
+⚠️  Error in monitor loop
+    → Significa que algo falló en el monitor
+    → Reinicia el bot
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  ⚙️  COMANDOS ÚTILES                                                        ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+VER LOGS EN TIEMPO REAL:
+  Get-Content bot_output.log -Wait
+
+BUSCAR SEÑALES:
+  Get-Content bot_output.log | Select-String "\[SIGNAL\]"
+
+BUSCAR CAMBIOS DE ACTIVOS:
+  Get-Content bot_output.log | Select-String "Switching to"
+
+BUSCAR ERRORES:
+  Get-Content bot_output.log | Select-String "ERROR|failed|❌"
+
+CONTAR SEÑALES:
+  (Get-Content bot_output.log | Select-String "\[SIGNAL\]").Count
+
+ACTUALIZAR CÓDIGO:
+  git pull
+
+REINICIAR BOT:
+  Stop-Process -Name python -Force
+  python run_bot.py
+
+VERIFICAR CHROME:
+  Get-Process chrome
+
+MATAR CHROME:
+  Get-Process chrome | Stop-Process -Force
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  🔧 CAMBIOS DE CONFIGURACIÓN                                               ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+Archivo: real_time_monitor.py (línea ~58-59)
+
+PARA MÁS RÁPIDO:
+  self.min_prices_to_confirm = 3
+  self.time_per_asset = 5.0
+
+PARA MÁS SEGURO:
+  self.min_prices_to_confirm = 8
+  self.time_per_asset = 12.0
+
+PARA DEFAULT (RECOMENDADO):
+  self.min_prices_to_confirm = 5
+  self.time_per_asset = 8.0
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  🐛 PROBLEMAS COMUNES Y SOLUCIONES                                         ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+❌ "No veo 'asset cycling mode' en logs"
+   ✓ git pull
+   ✓ python run_bot.py
+
+❌ "Los activos no cambian"
+   ✓ Get-Process chrome | Stop-Process -Force
+   ✓ chrome.exe --remote-debugging-port=9222 https://qxbroker.com/es/demo-trade
+   ✓ Esperar 30 segundos
+   ✓ python run_bot.py
+
+❌ "Port 9222 not responding"
+   ✓ Get-Process chrome | Stop-Process -Force
+   ✓ chrome.exe --remote-debugging-port=9222 https://qxbroker.com/es/demo-trade
+
+❌ "No hay señales después de 2 minutos"
+   ✓ ¿Está Chrome abierto con Quotex?
+   ✓ ¿Ves mensajes de cambio de activos?
+   ✓ ¿Ves "Confirmed X prices"?
+
+❌ "Activos tardan >20 segundos"
+   ✓ Reduce time_per_asset a 5.0
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  📊 MÉTRICAS ESPERADAS (PRIMERA HORA)                                     ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+TIEMPO              SEÑALES    CAMBIOS DE ACTIVO    CPU        RAM
+───────────────────────────────────────────────────────────────────
+1 minuto            2          2                    15-20%     300MB
+5 minutos           10         10                   15-20%     310MB
+10 minutos          20         20                   15-20%     320MB
+30 minutos          60         60                   15-20%     330MB
+60 minutos          120        120                  15-20%     350MB
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  📁 ARCHIVOS IMPORTANTES                                                   ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+CÓDIGO PRINCIPAL:
+  c:\Users\usuario\Documents\2\real_time_monitor.py
+  c:\Users\usuario\Documents\2\broker_capture.py
+
+LOGS:
+  c:\Users\usuario\Documents\2\bot_output.log
+
+CONFIGURACIÓN:
+  c:\Users\usuario\Documents\2\config.json
+
+DOCUMENTACIÓN:
+  c:\Users\usuario\Documents\2\ASSET_CYCLING_*.md
+  c:\Users\usuario\Documents\2\*_CHANGES_*.md
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  ✨ CHECKLIST RÁPIDO                                                        ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+ANTES DE EMPEZAR:
+  ☐ Chrome instalado
+  ☐ Python 3.8+ instalado
+  ☐ Repo actualizado (git pull)
+  ☐ Dependencias instaladas (pip install -r requirements.txt)
+
+AL EJECUTAR:
+  ☐ Chrome abierto con debugging en puerto 9222
+  ☐ Quotex cargado en la pestaña
+  ☐ Bot iniciado (python run_bot.py)
+
+VERIFICAR QUE FUNCIONA:
+  ☐ Ves "asset cycling mode" en logs
+  ☐ Ves cambios de activos cada 30 segundos
+  ☐ Ves "Confirmed X prices" messages
+  ☐ Ves señales generadas
+  ☐ CPU normal (15-20%)
+
+
+════════════════════════════════════════════════════════════════════════════════
+
+                            📌 TIP: Guarda este archivo
+
+              Úsalo como referencia rápida mientras operates
+
+════════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,87 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                ║
+║                     ✨ INICIAR EL BOT EN 1 COMANDO ✨                          ║
+║                                                                                ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+
+OPCIÓN 1 - RECOMENDADA (Funciona en Windows, Linux y Mac):
+═══════════════════════════════════════════════════════════════
+
+    python launcher.py
+
+Este comando:
+  • Verifica automáticamente la configuración
+  • Repara cualquier problema
+  • Inicia el bot
+  • Muestra todos los logs
+
+
+OPCIÓN 2 - WINDOWS BATCH (Doble clic):
+═══════════════════════════════════════════════════════════════
+
+    INICIAR_BOT.bat
+
+Simplemente doble clic en el archivo y el bot se inicia.
+
+
+OPCIÓN 3 - WINDOWS POWERSHELL:
+═══════════════════════════════════════════════════════════════
+
+    .\INICIAR_BOT.ps1
+
+O en PowerShell:
+    powershell -ExecutionPolicy Bypass -File INICIAR_BOT.ps1
+
+
+OPCIÓN 4 - DIRECTO (Si ya está todo configurado):
+═══════════════════════════════════════════════════════════════
+
+    python main.py
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+QUÉ PASARÁ:
+──────────
+1. El launcher verificará la configuración (2 segundos)
+2. Se iniciará el bot (5 segundos)
+3. Verá el mensaje: "BOT STARTED SUCCESSFULLY"
+4. El dashboard está disponible en: http://localhost:5000
+
+
+DASHBOARD:
+──────────
+Abra en el navegador mientras el bot esté corriendo:
+
+  🌐 http://localhost:5000
+
+
+QUÉ VER:
+────────
+Después de 5-10 minutos:
+
+  ✓ Señales siendo generadas
+  ✓ Trades ejecutándose automáticamente
+  ✓ Resultados (WIN/LOSS) apareciendo
+  ✓ Win rate calculándose
+  ✓ Historial actualizándose en tiempo real
+
+
+PARA DETENER:
+──────────────
+Presione: Ctrl + C en la ventana del bot
+
+
+SI TIENE PROBLEMAS:
+────────────────────
+1. Ejecute: python DIAGNOSE_HISTORY_DASHBOARD.py
+2. Luego: python FIX_DASHBOARD_AND_SIGNALS.py
+3. Finalmente: python launcher.py
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+¡Listo! El bot debería estar funcionando en menos de 30 segundos.
+
+═══════════════════════════════════════════════════════════════════════════════════

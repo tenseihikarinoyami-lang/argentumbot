@@ -1,0 +1,185 @@
+════════════════════════════════════════════════════════════════════════════════
+  ⚡ COMANDOS RÁPIDOS - BOT TRADING QUOTEX
+════════════════════════════════════════════════════════════════════════════════
+
+🚀 INICIAR BOT CON VERIFICACIÓN:
+────────────────────────────────────────────────────────────────────────────
+# (Asegúrate de que Chrome está abierto en puerto 9222 y Quotex visible)
+powershell -ExecutionPolicy Bypass -File RUN_BOT_VERIFY_FIXES.ps1
+
+
+📊 MONITOREO EN TIEMPO REAL:
+────────────────────────────────────────────────────────────────────────────
+# Ver TODOS los eventos (default):
+Get-Content bot_output.log -Wait
+
+# Ver solo PRECIOS:
+Get-Content bot_output.log -Wait | Select-String "\[PRICE\]"
+
+# Ver solo SEÑALES:
+Get-Content bot_output.log -Wait | Select-String "Signal"
+
+# Ver solo INDICADORES:
+Get-Content bot_output.log -Wait | Select-String "RSI|MACD|Bollinger|ADX"
+
+# Ver solo ERRORES:
+Get-Content bot_output.log -Wait | Select-String "ERROR"
+
+# Ver solo WEBSOCKET:
+Get-Content bot_output.log -Wait | Select-String "\[WS-"
+
+# Usar script de monitor mejorado:
+powershell -ExecutionPolicy Bypass -File MONITOR_BOT_REAL_TIME.ps1
+
+# Ver solo precios con monitor:
+powershell -ExecutionPolicy Bypass -File MONITOR_BOT_REAL_TIME.ps1 -Prices
+
+# Ver solo señales con monitor:
+powershell -ExecutionPolicy Bypass -File MONITOR_BOT_REAL_TIME.ps1 -Signals
+
+
+🌐 ACCESO A DASHBOARD:
+────────────────────────────────────────────────────────────────────────────
+# Abrir en navegador:
+Start-Process "http://localhost:5000"
+
+
+🔍 DIAGNÓSTICOS:
+────────────────────────────────────────────────────────────────────────────
+# Ver últimas 20 líneas del log:
+Get-Content bot_output.log -Tail 20
+
+# Ver líneas que contengan "NZDCAD":
+Get-Content bot_output.log | Select-String "NZDCAD"
+
+# Contar cuántas veces se detecto un precio:
+(Get-Content bot_output.log | Select-String "\[PRICE\]").Count
+
+# Ver cuántas señales se generaron:
+(Get-Content bot_output.log | Select-String "Signal detected").Count
+
+# Ver últimas 5 señales:
+Get-Content bot_output.log | Select-String "Signal detected" | Select-Object -Last 5
+
+# Ver distribucion de eventos:
+Write-Host "Precios: $((Get-Content bot_output.log | Select-String '\[PRICE\]').Count)"
+Write-Host "Señales: $((Get-Content bot_output.log | Select-String 'Signal detected').Count)"
+Write-Host "WebSocket: $((Get-Content bot_output.log | Select-String '\[WS-').Count)"
+
+
+🛑 DETENER BOT:
+────────────────────────────────────────────────────────────────────────────
+# Detener todos los procesos Python:
+Stop-Process -Name python -Force
+
+# Detener solo el bot (si conoces el PID):
+Stop-Process -Id <PID> -Force
+
+
+🖥️  CHROME:
+────────────────────────────────────────────────────────────────────────────
+# Iniciar Chrome con debug:
+chrome.exe --remote-debugging-port=9222
+
+# Ver procesos Chrome:
+Get-Process chrome
+
+# Detener Chrome:
+Stop-Process -Name chrome -Force
+
+# Verificar que Chrome está respondiendo:
+curl.exe -s "http://localhost:9222/json" | ConvertFrom-Json | Select-Object url, title
+
+
+✅ VERIFICACIÓN DEL SISTEMA:
+────────────────────────────────────────────────────────────────────────────
+# Verificar que Python funciona:
+python --version
+
+# Verificar que las dependencias están instaladas:
+pip list | Select-String "playwright|pandas|numpy"
+
+# Verificar que config.json es válido:
+Get-Content config.json | ConvertFrom-Json
+
+# Probar normalización de assets:
+python -c "
+from data_interceptor import WebSocketInterceptor
+tests = ['NZDCAD_otc', 'EURUSD_otc', 'BRLUSD_otc']
+for t in tests:
+    print(f'{t} -> {WebSocketInterceptor.normalize_asset_name(t)}')
+"
+
+
+📋 LIMPIAR Y REINICIAR:
+────────────────────────────────────────────────────────────────────────────
+# Limpiar logs:
+Remove-Item bot_output.log -Force
+
+# Limpiar caché Python:
+Remove-Item __pycache__ -Recurse -Force
+
+# Limpiar database de trading:
+Remove-Item trading_signals.db -Force
+
+# Reiniciar todo:
+Stop-Process -Name python -Force -ErrorAction SilentlyContinue
+Remove-Item bot_output.log -Force
+python main.py
+
+
+🔧 TROUBLESHOOTING:
+────────────────────────────────────────────────────────────────────────────
+# Si el bot no genera señales:
+1. Verifica que Chrome está en puerto 9222:
+   curl.exe "http://localhost:9222/json"
+
+2. Verifica que Quotex está visible en Chrome
+
+3. Revisa errores:
+   Get-Content bot_output.log | Select-String "ERROR" -Last 10
+
+4. Reinicia bot:
+   Stop-Process -Name python -Force
+   python main.py
+
+5. Si aún no funciona, revisa la normalización:
+   python -c "from data_interceptor import WebSocketInterceptor; print(WebSocketInterceptor.normalize_asset_name('NZDCAD_otc'))"
+
+# Si Puerto 9222 ya está en uso:
+Get-NetTCPConnection -LocalPort 9222
+Stop-Process -Id <PID> -Force
+chrome.exe --remote-debugging-port=9222
+
+# Si Puerto 5000 del dashboard está en uso:
+Get-NetTCPConnection -LocalPort 5000
+Stop-Process -Name python -Force
+python main.py
+
+
+📞 INFORMACIÓN DEL SISTEMA:
+────────────────────────────────────────────────────────────────────────────
+# Ver versión de PowerShell:
+$PSVersionTable.PSVersion
+
+# Ver información del sistema:
+systeminfo | Select-String "OS Name", "Total Physical Memory"
+
+# Ver procesos en ejecución:
+Get-Process | Select-Object Name, Id, CPU, Memory | Sort-Object Memory -Descending
+
+# Ver puertos en uso:
+Get-NetTCPConnection -State Listen | Select-Object LocalAddress, LocalPort
+
+
+════════════════════════════════════════════════════════════════════════════════
+
+💡 TIPS:
+
+• Mantén Chrome abierto TODO EL TIEMPO mientras el bot está corriendo
+• Asegúrate que Quotex esté VISIBLE (no minimizado)
+• Espera 2-5 minutos para las primeras señales
+• Revisa el dashboard: http://localhost:5000
+• Los logs actualizanensegundos - úsalos para diagnosticar problemas
+
+════════════════════════════════════════════════════════════════════════════════

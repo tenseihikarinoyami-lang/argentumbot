@@ -1,0 +1,55 @@
+🤖 START BOT WITH SIGNAL FIX - READY TO TRADE
+
+CRÍTICOS PROBLEMAS SOLUCIONADOS:
+═══════════════════════════════════════
+
+1. ✓ mode_manager was undefined → NOW INITIALIZED in AUTO mode
+2. ✓ asset_payouts was empty → NOW INITIALIZED on startup 
+3. ✓ Signal generation too strict → NOW USES AGGRESSIVE FALLBACKS
+4. ✓ Missing debug logging → NOW LOGS ALL REJECTION REASONS
+
+CAMBIOS REALIZADOS:
+═══════════════════════════════════════
+- main.py: Added mode_manager initialization (3 locations)
+- main.py: Initialize payouts BEFORE starting monitors
+- main.py: Enhanced debug logging in _on_candle_closed()
+- signal_generator.py: Changed is_optimization default to True
+- signal_generator.py: Added oscillator fallback for Forex
+
+EXPECTED BEHAVIOR:
+═══════════════════════════════════════
+✓ Bot will initialize payouts: EUR/USD: 85%, GBP/USD: 85%, etc.
+✓ Real-time monitor will start and cycle through assets
+✓ Every 2-3 minutes you should see: "[REAL-TIME] Signal detected"
+✓ Signals will be automatically executed in AUTO mode
+✓ If no signal: Look for debug logs showing why (payout filter, indicator issue, etc)
+
+START COMMAND:
+═══════════════════════════════════════
+python main.py
+
+VERIFICATION:
+═══════════════════════════════════════
+Wait 30 seconds and look for:
+- [PAYOUT] lines showing asset payouts initialized
+- [FOCUS] lines showing analysis happening  
+- [SIGNAL-GEN] lines with signal generation attempts
+- [REAL-TIME] Signal detected = SUCCESS!
+
+DEBUGGING IF NO SIGNALS:
+═══════════════════════════════════════
+1. Check logs for "[REAL-TIME] Asset {asset} filtered by payout"
+   → Means payout initialization failed
+   
+2. Check for "[REAL-TIME] No signal generated for {asset}"
+   → Means signal_generator returned None
+   → Look for "[SIGNAL-GEN]" lines to see why
+   
+3. Check for "[ANALYSIS]" lines  
+   → Means callback is being called
+
+QUICK TEST (if sync issues):
+═══════════════════════════════════════
+1. Comment out signal processing
+2. Run with: LOG_LEVEL=DEBUG python main.py
+3. Watch for which step is failing

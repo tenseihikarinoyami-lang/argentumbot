@@ -1,0 +1,217 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                      📚 GUÍA DE LECTURA RECOMENDADA                          ║
+║                                                                              ║
+║        ¿POR DÓNDE EMPEZAR? DEPENDE DE LO QUE QUIERAS SABER                 ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  1️⃣  QUIERO EMPEZAR INMEDIATAMENTE (5 minutos)                             ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+  Lectura: ASSET_CYCLING_QUICK_START.txt
+
+  Contenido:
+    ✓ 3 pasos para empezar
+    ✓ Qué esperar en los logs
+    ✓ Verificación rápida
+    ✓ Problemas comunes
+
+  Tiempo: 3-5 minutos
+  Resultado: Listo para ejecutar bot
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  2️⃣  QUIERO ENTENDER CÓMO FUNCIONA (15-20 minutos)                         ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+  Lectura en orden:
+
+    1. CAMBIOS_COMPLETADOS.txt
+       ├─ Problema vs Solución
+       ├─ Antes vs Después
+       └─ Impacto en rendimiento
+       Tiempo: 3 minutos
+
+    2. ASSET_CYCLING_EXPLAINED.md
+       ├─ Flujo de funcionamiento
+       ├─ Pasos detallados
+       ├─ Activos monitoreados
+       └─ Troubleshooting
+       Tiempo: 10-15 minutos
+
+  Resultado: Entiendes el sistema completamente
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  3️⃣  QUIERO VER EXACTAMENTE QUÉ ESPERAR EN LOS LOGS (5 minutos)            ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+  Lectura: ASSET_CYCLING_TIMELINE.md
+
+  Contenido:
+    ✓ Segundo a segundo qué sucede
+    ✓ Línea de tiempo desde el minuto 0
+    ✓ Patrones de logs esperados
+    ✓ Checklist de verificación
+
+  Tiempo: 5 minutos
+  Resultado: Sabes exactamente qué leer en los logs
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  4️⃣  QUIERO ENTENDER EL CÓDIGO (20-30 minutos)                             ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+  Lectura en orden:
+
+    1. SISTEMA_CHANGES_SUMMARY.md
+       ├─ Qué se cambió y por qué
+       ├─ Archivos modificados
+       └─ Métodos nuevos
+       Tiempo: 10 minutos
+
+    2. CODIGO_CAMBIOS_DETALLADOS.md
+       ├─ Código antes vs después
+       ├─ Cada método explicado
+       └─ Flujo visual
+       Tiempo: 15-20 minutos
+
+  Resultado: Entiendes completamente el código
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  5️⃣  TENGO UN PROBLEMA / QUIERO SOLUCIONAR (10-15 minutos)                 ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+  Paso 1: Ejecuta verificación automática
+    .\VERIFY_ASSET_CYCLING.ps1
+
+  Paso 2: Si falla, mira la sección "Troubleshooting" en:
+    • ASSET_CYCLING_EXPLAINED.md
+    • ASSET_CYCLING_QUICK_START.txt
+
+  Paso 3: Si sigue fallando, mira:
+    • ASSET_CYCLING_TIMELINE.md
+    • Busca logs que NO deberías ver
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  🗺️  MAPA DE DOCUMENTACIÓN COMPLETO                                        ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+📁 c:\Users\usuario\Documents\2\
+
+├─ 📖 LECTURA_RECOMENDADA.txt ← ESTÁS AQUÍ
+│
+├─ ⚡ QUICK START (Empieza aquí si tienes prisa)
+│  └─ ASSET_CYCLING_QUICK_START.txt (3 pasos)
+│
+├─ 📊 ENTENDER EL SISTEMA (Empieza aquí si quieres aprender)
+│  ├─ CAMBIOS_COMPLETADOS.txt (Resumen visual)
+│  ├─ ASSET_CYCLING_EXPLAINED.md (Guía completa)
+│  └─ ASSET_CYCLING_TIMELINE.md (Segundo a segundo)
+│
+├─ 🔧 DETALLES TÉCNICOS (Para entender el código)
+│  ├─ SYSTEM_CHANGES_SUMMARY.md (Cambios técnicos)
+│  └─ CODIGO_CAMBIOS_DETALLADOS.md (Código exacto)
+│
+├─ 🛠️  HERRAMIENTAS
+│  ├─ VERIFY_ASSET_CYCLING.ps1 (Verificación automática)
+│  └─ detect_available_assets.py (Diagnóstico de activos)
+│
+├─ 📝 CÓDIGO MODIFICADO
+│  ├─ broker_capture.py (agregué 15 líneas)
+│  └─ real_time_monitor.py (reescrito completamente)
+│
+└─ 📚 OTRO
+   ├─ QUICK_START_GUIDE.md (Guía original del bot)
+   └─ BOT_USER_MANUAL.md (Manual completo)
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  ⏱️  TIEMPOS DE LECTURA                                                     ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+📱 Opción EXPRESS (Quiero empezar YA):
+   └─ ASSET_CYCLING_QUICK_START.txt
+   ⏱️  3-5 minutos
+   ✅ Resultado: Ejecutas bot inmediatamente
+
+📖 Opción NORMAL (Quiero entender):
+   ├─ CAMBIOS_COMPLETADOS.txt (3 min)
+   ├─ ASSET_CYCLING_EXPLAINED.md (15 min)
+   └─ ASSET_CYCLING_TIMELINE.md (5 min)
+   ⏱️  23 minutos total
+   ✅ Resultado: Entiendes todo
+
+🔬 Opción COMPLETA (Quiero saber TODO):
+   ├─ CAMBIOS_COMPLETADOS.txt (3 min)
+   ├─ ASSET_CYCLING_EXPLAINED.md (15 min)
+   ├─ ASSET_CYCLING_TIMELINE.md (5 min)
+   ├─ SISTEMA_CHANGES_SUMMARY.md (10 min)
+   └─ CODIGO_CAMBIOS_DETALLADOS.md (20 min)
+   ⏱️  53 minutos total
+   ✅ Resultado: Eres experto en el sistema
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  🎯 DECISIÓN RÁPIDA: ¿QUÉ LEER?                                            ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+¿Solo quiero ejecutar el bot?
+  → ASSET_CYCLING_QUICK_START.txt
+
+¿Quiero saber qué esperar en los logs?
+  → ASSET_CYCLING_TIMELINE.md
+
+¿Quiero entender cómo funciona?
+  → ASSET_CYCLING_EXPLAINED.md
+
+¿Quiero ver los cambios de código?
+  → CODIGO_CAMBIOS_DETALLADOS.md
+
+¿Tengo un problema?
+  → 1. Ejecuta VERIFY_ASSET_CYCLING.ps1
+  → 2. Busca tu problema en ASSET_CYCLING_EXPLAINED.md sección "Troubleshooting"
+
+¿Quiero aprender todo?
+  → Lee en el orden de la "Opción COMPLETA" arriba
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  📌 ANTES DE EMPEZAR - CHECKLIST                                            ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+Antes de leer o ejecutar, verifica:
+
+  ✓ Tienes Python 3.8+ instalado
+    python --version
+
+  ✓ Tienes Chrome instalado
+    Get-Command chrome
+
+  ✓ Tienes el repo actualizado
+    git pull
+
+  ✓ Tienes dependencias instaladas
+    pip install -r requirements.txt
+
+  ✓ Tienes config.json configurado
+    Get-Content config.json | ConvertFrom-Json
+
+Si todo está ✓, entonces:
+  1. Lee ASSET_CYCLING_QUICK_START.txt
+  2. Ejecuta los 3 pasos
+  3. ¡Disfruta de las señales! 🚀
+
+
+════════════════════════════════════════════════════════════════════════════════
+
+                    🎯 RECOMENDACIÓN: Empieza por aquí
+
+              → ASSET_CYCLING_QUICK_START.txt (5 minutos)
+
+                   ¡Listo para operar! 🚀
+
+════════════════════════════════════════════════════════════════════════════════

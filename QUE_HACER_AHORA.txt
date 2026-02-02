@@ -1,0 +1,107 @@
+================================================================================
+                        QUE HACER AHORA - URGENTE
+================================================================================
+
+TIENES 4 FASES COMPLETADAS. NECESITAS INTEGRAR FASE 1.
+
+TIEMPO: 4-10 horas total
+
+RESULTADO: Bot 100% autonomo 24/7
+
+================================================================================
+3 PASOS INMEDIATOS
+================================================================================
+
+PASO 1: LECTURA (25 minutos)
+  1. Lee: FASE1_START_HERE.txt (5 min)
+  2. Lee: FASE1_VISUAL_SUMMARY.txt (5 min)
+  3. Lee primeros 3 pasos: PHASE1_INTEGRATION_GUIDE.md (15 min)
+
+PASO 2: PREPARACION (30 minutos)
+  1. Abre: main.py
+  2. Abre: config.json
+  3. Abre completo: PHASE1_INTEGRATION_GUIDE.md
+
+PASO 3: INTEGRACION (1-2 horas)
+  Sigue exactamente los 6 pasos de: PHASE1_INTEGRATION_GUIDE.md
+
+================================================================================
+ARCHIVOS CRITICOS
+================================================================================
+
+LEER AHORA:
+  1. FASE1_START_HERE.txt ← COMIENZA AQUI
+  2. PHASE1_INTEGRATION_GUIDE.md ← SIGUE ESTO PASO A PASO
+
+CODIGO A INTEGRAR:
+  - trade_executor.py
+  - operation_modes.py
+  - web_interface_v2.py
+  - phase1_integration.py
+
+CONFIGURACION:
+  - Añadir a config.json:
+    {
+      "risk_management": {
+        "total_capital": 1000.0,
+        "risk_per_trade": 0.01
+      }
+    }
+
+================================================================================
+RESULTADO ESPERADO
+================================================================================
+
+Después de integrar:
+
+MONITOR (seguro):
+  Bot genera señal → Dashboard visual → Tu ejecutas si quieres
+
+SEMI_AUTO (híbrido):
+  Bot genera señal → Pide confirmacion → Tu clic "Ejecutar"
+
+AUTO (autonomo):
+  Bot genera señal → Ejecuta automaticamente → Resultado en dashboard
+
+================================================================================
+ORDEN CORRECTO
+================================================================================
+
+PRIORIDAD 1 (Hoy):
+  [ ] Leer: FASE1_START_HERE.txt
+  [ ] Leer: PHASE1_INTEGRATION_GUIDE.md
+  [ ] Integrar Fase 1 (6 pasos)
+  [ ] Testing MONITOR mode
+
+PRIORIDAD 2 (Manana):
+  [ ] Testing SEMI_AUTO mode
+  [ ] Deploy VPS (opcional pero recomendado)
+  [ ] Documentar cambios
+
+PRIORIDAD 3 (Cuando estes listo):
+  [ ] Activar AUTO mode (con dinero real)
+
+================================================================================
+NO HAGAS ESTO
+================================================================================
+
+✗ No saltes pasos de la documentacion
+✗ No uses AUTO mode sin validar MONITOR primero
+✗ No configures con capital alto al inicio
+✗ No ignores los logs y errores
+
+================================================================================
+COMIENZA EN 10 SEGUNDOS
+================================================================================
+
+Abre en tu editor:
+  FASE1_START_HERE.txt
+
+Luego abre:
+  PHASE1_INTEGRATION_GUIDE.md
+
+Sigue los 6 pasos.
+
+FIN.
+
+================================================================================

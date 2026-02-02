@@ -1,0 +1,331 @@
+================================================================================
+EJEMPLOS DE LOGS DEL SISTEMA DE ROTACIÓN
+================================================================================
+
+Este archivo muestra qué verás en los logs cuando el sistema funciona correctamente.
+
+================================================================================
+EJEMPLO 1: INICIALIZACIÓN
+================================================================================
+
+2026-01-14 10:00:00 - INFO - [ROTATION-MGR] Initialized: Max 3 ops/rotation | ML threshold: 65%
+
+
+Explicación:
+- El sistema se inicializó correctamente
+- Máximo 3 operaciones por ciclo
+- Mínimo 65% de confianza ML requerido
+
+
+================================================================================
+EJEMPLO 2: SEÑAL APROBADA Y REGISTRADA
+================================================================================
+
+2026-01-14 10:05:32 - INFO - [SIGNAL] New signal generated for EURUSD
+2026-01-14 10:05:32 - INFO - [ML-MODEL] Confidence score: 78%
+2026-01-14 10:05:33 - INFO - [ROTATION-MGR] ✅ Operation EURUSD_5_1704067533 registered for EURUSD
+2026-01-14 10:05:33 - INFO - [ROTATION-MGR] 📊 EURUSD: 1/3 ops in rotation
+2026-01-14 10:05:33 - INFO - [ROTATION-MGR] 🔒 EURUSD LOCKED until all operations complete
+2026-01-14 10:05:33 - INFO - [ROTATION-MGR] 🤖 ML Confidence: 78.0%
+
+
+Explicación:
+- Señal CALL generada para EURUSD
+- ML confidence 78% (mayor que 65%)
+- Operación registrada exitosamente
+- EURUSD bloqueado (1/3 operaciones)
+- El bot NO puede cambiar de activo ahora
+
+
+================================================================================
+EJEMPLO 3: OPERACIÓN VENCE Y CIERRA
+================================================================================
+
+2026-01-14 10:10:45 - INFO - [EVALUATOR] Evaluating signal EURUSD_5_1704067533
+2026-01-14 10:10:46 - INFO - [EVALUATOR] Signal result: WIN (Entry: 1.08500 | Exit: 1.08650)
+2026-01-14 10:10:46 - INFO - [ROTATION-MGR] ✅ Operation EURUSD_5_1704067533 closed: WIN (5.2min)
+2026-01-14 10:10:46 - INFO - [ROTATION-MGR] 🔓 Asset EURUSD UNLOCKED - ready for next rotation
+
+
+Explicación:
+- Operación se evaluó después de 5 minutos
+- Ganancia (WIN)
+- Operación cerrada correctamente
+- EURUSD desbloqueado
+- Bot puede cambiar de activo si lo desea
+- Contador permanece en 1/3 (para contabilidad del ciclo)
+
+
+================================================================================
+EJEMPLO 4: SEGUNDA OPERACIÓN EN EL MISMO ACTIVO
+================================================================================
+
+2026-01-14 10:15:20 - INFO - [SIGNAL] New signal generated for EURUSD
+2026-01-14 10:15:20 - INFO - [ML-MODEL] Confidence score: 82%
+2026-01-14 10:15:21 - INFO - [ROTATION-MGR] ✅ Operation EURUSD_5_1704067721 registered for EURUSD
+2026-01-14 10:15:21 - INFO - [ROTATION-MGR] 📊 EURUSD: 2/3 ops in rotation
+2026-01-14 10:15:21 - INFO - [ROTATION-MGR] 🔒 EURUSD LOCKED until all operations complete
+2026-01-14 10:15:21 - INFO - [ROTATION-MGR] 🤖 ML Confidence: 82.0%
+
+
+Explicación:
+- Segunda señal para EURUSD
+- ML confidence 82% (aprobada)
+- Operación 2/3 registrada
+- EURUSD vuelve a bloquearse
+- Una operación anterior se cerró, pero el contador sigue en 2/3
+
+
+================================================================================
+EJEMPLO 5: TERCERA OPERACIÓN (LÍMITE ALCANZADO)
+================================================================================
+
+2026-01-14 10:20:45 - INFO - [SIGNAL] New signal generated for EURUSD
+2026-01-14 10:20:45 - INFO - [ML-MODEL] Confidence score: 71%
+2026-01-14 10:20:46 - INFO - [ROTATION-MGR] ✅ Operation EURUSD_5_1704067846 registered for EURUSD
+2026-01-14 10:20:46 - INFO - [ROTATION-MGR] 📊 EURUSD: 3/3 ops in rotation
+2026-01-14 10:20:46 - INFO - [ROTATION-MGR] 🔒 EURUSD LOCKED until all operations complete
+2026-01-14 10:20:46 - INFO - [ROTATION-MGR] 🤖 ML Confidence: 71.0%
+2026-01-14 10:20:46 - WARNING - [ROTATION-MGR] ⚠️ ROTATION LIMIT REACHED for EURUSD (3/3)
+
+
+Explicación:
+- Tercera y última operación permitida
+- ML confidence 71% (aprobada)
+- Operación 3/3 registrada
+- ⚠️ LÍMITE DE ROTACIÓN ALCANZADO
+- Próximas señales para EURUSD serán RECHAZADAS
+
+
+================================================================================
+EJEMPLO 6: RECHAZO POR LÍMITE ALCANZADO
+================================================================================
+
+2026-01-14 10:25:30 - INFO - [SIGNAL] New signal generated for EURUSD
+2026-01-14 10:25:30 - INFO - [ML-MODEL] Confidence score: 85%
+2026-01-14 10:25:31 - WARNING - [ROTATION-MGR] Cannot execute EURUSD_5_1704068131 for EURUSD: Rotation limit reached (3/3)
+2026-01-14 10:25:31 - INFO - [SIGNAL] Signal EURUSD rejected - Rotation limit reached
+
+
+Explicación:
+- Señal con ML 85% (muy buena)
+- PERO: EURUSD ya hizo 3/3 operaciones
+- Signal RECHAZADA automáticamente
+- Bot protege contra sobre-trading
+
+
+================================================================================
+EJEMPLO 7: RECHAZO POR ML BAJO
+================================================================================
+
+2026-01-14 10:30:15 - INFO - [SIGNAL] New signal generated for GBPUSD
+2026-01-14 10:30:15 - INFO - [ML-MODEL] Confidence score: 55%
+2026-01-14 10:30:16 - WARNING - [ROTATION-MGR] Cannot execute GBPUSD_5_1704068216 for GBPUSD: ML confidence 55.0% below threshold 65%
+2026-01-14 10:30:16 - INFO - [SIGNAL] Signal GBPUSD rejected - ML confidence too low
+
+
+Explicación:
+- Señal GBPUSD con ML 55%
+- 55% < 65% (threshold mínimo)
+- Señal RECHAZADA automáticamente
+- Bot protege contra señales de baja confianza
+- GBPUSD no se bloquea
+
+
+================================================================================
+EJEMPLO 8: INTENTO DE CAMBIO DE ACTIVO BLOQUEADO
+================================================================================
+
+2026-01-14 10:35:00 - INFO - [BOT] Attempting to switch asset from EURUSD to GBPUSD
+2026-01-14 10:35:01 - WARNING - [ROTATION-MGR] Cannot switch: EURUSD has 1 active operation(s)
+2026-01-14 10:35:01 - INFO - [BOT] Asset switch blocked
+
+
+Explicación:
+- Bot intenta cambiar de EURUSD a GBPUSD
+- EURUSD tiene 1 operación activa
+- Cambio BLOQUEADO automáticamente
+- Bot espera a que la operación se cierre
+
+
+================================================================================
+EJEMPLO 9: CAMBIO DE ACTIVO PERMITIDO
+================================================================================
+
+2026-01-14 10:41:00 - INFO - [BOT] Attempting to switch asset from EURUSD to GBPUSD
+2026-01-14 10:41:01 - INFO - [ROTATION-MGR] Switching from EURUSD to GBPUSD
+2026-01-14 10:41:02 - INFO - [BOT] Asset switched successfully
+
+
+Explicación:
+- Todas las operaciones de EURUSD se cerraron
+- Cambio permitido
+- Bot cambia a GBPUSD
+- GBPUSD empieza nuevo ciclo (0/3)
+
+
+================================================================================
+EJEMPLO 10: RESET DE CICLO
+================================================================================
+
+2026-01-14 11:00:00 - INFO - [ROTATION-MGR] 🔄 Rotation reset for EURUSD (was 3/3)
+2026-01-14 11:00:00 - INFO - [BOT] EURUSD ready for new rotation cycle (0/3)
+
+
+Explicación:
+- Ciclo completado
+- Reset manual o automático
+- Contador vuelve a 0/3
+- Listo para nueva rotación
+
+
+================================================================================
+EJEMPLO 11: STATUS REPORT COMPLETO
+================================================================================
+
+[ROTATION-MGR] Status Report:
+
+  EURUSD: 🔒 LOCKED | 📊 IN PROGRESS
+    Rotation: 2/3
+    Active: 1 | Closed: 2
+      - EURUSD_5_1704067533: CALL @ 1.08500 (ML:78% | 5.2m)
+  
+  GBPUSD: 🔓 UNLOCKED | 📊 IN PROGRESS
+    Rotation: 1/3
+    Active: 0 | Closed: 1
+  
+  USDJPY: 🔓 UNLOCKED | 📊 IN PROGRESS
+    Rotation: 0/3
+    Active: 0 | Closed: 0
+
+  🔒 Currently Locked: EURUSD
+
+
+Explicación:
+- EURUSD: Bloqueado, 1 operación activa, 2 cerradas, 2/3 ciclo
+- GBPUSD: Desbloqueado, 1 operación completada, 1/3 ciclo
+- USDJPY: Desbloqueado, sin operaciones, 0/3 ciclo
+- Solo EURUSD está bloqueado en este momento
+
+
+================================================================================
+EJEMPLO 12: MÚLTIPLES ACTIVOS ACTIVOS SIMULTÁNEAMENTE
+================================================================================
+
+2026-01-14 11:05:00 - INFO - [ROTATION-MGR] ✅ Operation EURUSD_1 registered for EURUSD
+2026-01-14 11:05:00 - INFO - [ROTATION-MGR] 🔒 EURUSD LOCKED
+2026-01-14 11:05:30 - INFO - [ROTATION-MGR] ✅ Operation GBPUSD_1 registered for GBPUSD
+2026-01-14 11:05:30 - INFO - [ROTATION-MGR] 🔒 GBPUSD LOCKED
+2026-01-14 11:06:00 - INFO - [ROTATION-MGR] ✅ Operation USDJPY_1 registered for USDJPY
+2026-01-14 11:06:00 - INFO - [ROTATION-MGR] 🔒 USDJPY LOCKED
+
+[ROTATION-MGR] Status Report:
+  EURUSD: 🔒 LOCKED | Active: 1
+  GBPUSD: 🔒 LOCKED | Active: 1
+  USDJPY: 🔒 LOCKED | Active: 1
+  🔒 Currently Locked: EURUSD, GBPUSD, USDJPY
+
+
+Explicación:
+- 3 activos bloqueados simultáneamente
+- Cada uno tiene 1 operación activa
+- El sistema maneja múltiples activos sin problemas
+
+
+================================================================================
+LOGS ESPERADOS EN SITUACIONES NORMALES
+================================================================================
+
+Búscar estos patrones en tus logs:
+
+✅ APROBACIÓN:
+  [ROTATION-MGR] ✅ Operation X registered
+  [ROTATION-MGR] 📊 Asset: X/3 ops in rotation
+  [ROTATION-MGR] 🔒 Asset LOCKED
+
+✅ CIERRE:
+  [ROTATION-MGR] ✅ Operation X closed: WIN/LOSS/DRAW
+  [ROTATION-MGR] 🔓 Asset UNLOCKED
+
+⚠️ LÍMITES:
+  [ROTATION-MGR] ⚠️ ROTATION LIMIT REACHED
+  [ROTATION-MGR] Rotation limit reached (3/3)
+
+❌ RECHAZOS:
+  [ROTATION-MGR] Cannot execute: ML confidence X% below threshold
+  [ROTATION-MGR] Cannot execute: Rotation limit reached
+  [ROTATION-MGR] Cannot switch: Asset has X active operations
+
+
+================================================================================
+CÓMO INTERPRETAR LOS LOGS
+================================================================================
+
+Símbolos utilizados:
+✅ = Operación exitosa, aprobada
+🔒 = Activo bloqueado
+🔓 = Activo desbloqueado
+📊 = Progreso de rotación
+🤖 = Información sobre ML
+⚠️ = Advertencia, límite alcanzado
+❌ = Rechazado, no permitido
+
+Colores/Niveles:
+INFO   = Información normal
+WARNING = Advertencia (rechazos, límites)
+ERROR  = Error (problemas graves)
+
+
+================================================================================
+DEBUGGING: LOGS NO ESPERADOS
+================================================================================
+
+Si ves estos logs:
+
+[ROTATION-MGR] Cannot execute: Asset X is LOCKED
+  → Significa que hay operaciones activas en curso
+  → Normal si acabas de ejecutar una operación
+
+[ROTATION-MGR] Rotation limit reached (3/3)
+  → Normal después de 3 operaciones
+  → El bot NO va a ejecutar más en este activo
+
+[ROTATION-MGR] ML confidence X% below threshold Y%
+  → Normal si el modelo no es confiado en una señal
+  → El bot protege contra sobre-trading
+
+
+================================================================================
+FALTA DE LOGS
+================================================================================
+
+Si NO ves logs [ROTATION-MGR]:
+
+1. Verificar que asset_rotation_manager.py está importado
+   → En main.py línea ~30: from asset_rotation_manager import ...
+
+2. Verificar que está inicializado
+   → En __init__: self.rotation_manager = AssetRotationManager(...)
+
+3. Verificar que se llama a los métodos
+   → can_execute_signal()
+   → register_operation()
+   → close_operation()
+
+4. Verificar logging
+   → logger debe estar configurado en asset_rotation_manager.py
+
+
+================================================================================
+CONCLUSIÓN
+================================================================================
+
+Los logs [ROTATION-MGR] son tu mejor amigo para:
+- Verificar que el sistema funciona
+- Entender qué pasó con cada operación
+- Debuggear problemas
+- Monitorear el estado del bot
+
+Revísalos regularmente durante los primeros días después de integrar.
+
+================================================================================

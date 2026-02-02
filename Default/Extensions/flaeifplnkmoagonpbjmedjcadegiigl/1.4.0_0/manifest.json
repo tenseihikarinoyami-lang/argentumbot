@@ -1,0 +1,48 @@
+{
+   "action": {
+      "default_icon": {
+         "128": "logo_OFF128.png",
+         "16": "logo_OFF16.png",
+         "32": "logo_OFF32.png",
+         "48": "logo_OFF48.png"
+      },
+      "default_popup": "src/popup/index.html"
+   },
+   "background": {
+      "service_worker": "service-worker-loader.js",
+      "type": "module"
+   },
+   "content_scripts": [ {
+      "js": [ "assets/isolated.js-loader-fb1fc642.js" ],
+      "matches": [ "\u003Call_urls>" ],
+      "run_at": "document_start",
+      "type": "module"
+   }, {
+      "all_frames": true,
+      "js": [ "assets/main.js-loader-94f27580.js" ],
+      "match_about_blank": true,
+      "match_origin_as_fallback": true,
+      "matches": [ "\u003Call_urls>" ],
+      "run_at": "document_start",
+      "world": "MAIN"
+   } ],
+   "description": "Your 100% free VPN for Chrome. Enjoy unlimited bandwidth, no data limit, and no speed limit. Protect and hide your IP address.",
+   "host_permissions": [ "\u003Call_urls>" ],
+   "icons": {
+      "128": "logo_ON128.png",
+      "16": "logo_ON16.png",
+      "32": "logo_ON32.png",
+      "48": "logo_ON48.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApWjCYYrPM+DIvG9Tci77bpKSRzkcXIdwToVgKn2vF3ZGGxJboIFiQ962SZ+QWYp+P6NFV5xN+FBS/9pcOZujTktfy8Vp/1Y74nq2UTFzktHet8C3slLXkX5Z7uuco0s0tC9X9h/D7ltBdx3eJ8IVL9lgXfC2sWBZi+/0WH1T5tY5CcvFJ51zoUJwNgU74aXv6MqMtMfdV8zF1eo11by6/mRK5f01RI4P2FUCyNWNcN69aMxcGVzM4wOQp5XOrNsuTDm0JZRRNzeplAen1GCWH2wJXveIbP0Vtc0ctZ1sliI7jOb43L+Ws4QxlgbKUNpVL5TFvFpmzMvpznjv5ScX0QIDAQAB",
+   "manifest_version": 3,
+   "name": "X-VPN: Free VPN Chrome Extension",
+   "permissions": [ "proxy", "webRequest", "webRequestAuthProvider", "storage", "notifications" ],
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "1.4.0",
+   "web_accessible_resources": [ {
+      "matches": [ "\u003Call_urls>" ],
+      "resources": [ "assets/storeAction-f0511a96.js", "assets/isolated.js-4560294e.js", "assets/main.js-596d28a2.js" ],
+      "use_dynamic_url": false
+   } ]
+}

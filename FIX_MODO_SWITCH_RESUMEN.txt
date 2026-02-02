@@ -1,0 +1,137 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                    FIX COMPLETADO: ERROR DE CAMBIO DE MODO                      ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+❌ PROBLEMA ORIGINAL:
+   "Error: Failed to switch mode" al intentar cambiar entre modos en la interfaz web
+
+✅ SOLUCION APLICADA:
+
+┌─ 1. web_interface.py (Línea 458-504) ────────────────────────────────────────┐
+│                                                                                │
+│ • Validación explícita del modo antes de procesarlo                           │
+│ • Logging detallado en cada paso (Received → Processing → Result)             │
+│ • Verificación de que phase1_system existe en el bot                          │
+│ • Mejor manejo de excepciones con stack trace completo                        │
+│ • Mensajes de error específicos para cada caso                                │
+│                                                                                │
+│ Ejemplo de logs ahora:                                                        │
+│ [API] Received set_mode request: mode=AUTO, data={...}                       │
+│ [API] AUTO/HYBRID mode params: capital=1000, risk_per_trade=0.01             │
+│ [API] Calling phase1_system.set_operation_mode(AUTO, {...})                  │
+│ [MODE] Successfully switched to AUTO mode                                     │
+└────────────────────────────────────────────────────────────────────────────────┘
+
+┌─ 2. phase1_integration.py (Línea 45-91) ──────────────────────────────────────┐
+│                                                                                │
+│ • Validación explícita de modo con lista de modos válidos                    │
+│ • Logging de entrada con parámetros                                           │
+│ • Manejo seguro de real_time_monitor (verifica que exista)                   │
+│ • Mejor información en caso de error                                          │
+│                                                                                │
+│ Ejemplo de logs:                                                              │
+│ [PHASE1] Setting operation mode: AUTO with kwargs: {...)                     │
+│ [PHASE1] Calling mode_manager.set_mode with mode=OperationMode.AUTO         │
+│ [PHASE1] Successfully set mode to AUTO                                       │
+│ [PHASE1] Real-time monitor locked to asset: None                             │
+└────────────────────────────────────────────────────────────────────────────────┘
+
+┌─ 3. JavaScript en web_interface.py (Línea 270-334) ─────────────────────────┐
+│                                                                                │
+│ • Validación de que campos HTML existen antes de usarlos                      │
+│ • Validación de que valores numéricos son válidos (no NaN)                   │
+│ • Validación de que SEMI_AUTO tiene un activo                                │
+│ • Feedback visual: alertas con detalles del error                            │
+│ • Logs en consola para debugging (console.log)                               │
+│ • Mejor manejo de errores de conexión (catch de fetch)                       │
+│                                                                                │
+│ Ejemplo de flujo:                                                             │
+│ 1. Usuario hace clic en botón de modo                                        │
+│ 2. JS valida campos → Si hay error, muestra alert                            │
+│ 3. JS envía fetch a /api/set_mode                                           │
+│ 4. Espera respuesta                                                           │
+│ 5. Si success=true → alert "✅ Modo cambiado"                                │
+│ 6. Si error → alert "❌ Error: {mensaje detallado}"                          │
+└────────────────────────────────────────────────────────────────────────────────┘
+
+📋 ARCHIVOS MODIFICADOS:
+   ✅ web_interface.py          (2 cambios: endpoint + JavaScript)
+   ✅ phase1_integration.py      (1 cambio: método set_operation_mode)
+
+🧪 COMO TESTEAR:
+
+Opción A - Script de Test (RECOMENDADO):
+────────────────────────────────────────
+   $ python main.py                    # Terminal 1: inicia el bot
+   $ python TEST_MODE_SWITCH.py        # Terminal 2: ejecuta tests
+   
+   Verás: ✅ SUCCESS para cada modo o ❌ FAILED con detalles
+
+Opción B - Desde la Web:
+────────────────────────
+   1. http://localhost:5000
+   2. Haz clic en "Automático" (o tu modo preferido)
+   3. Completa Capital: 1000, Riesgo: 1
+   4. Haz clic en "Confirmar Automático"
+   5. Deberías ver: ✅ Modo cambiado a AUTO
+   
+Opción C - DevTools (F12):
+──────────────────────────
+   1. Abre DevTools (F12)
+   2. Tab Console
+   3. Pega:
+      fetch('/api/set_mode', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({mode: 'AUTO', capital: 1000, risk_per_trade: 0.01})
+      }).then(r => r.json()).then(d => console.log(d));
+   4. Presiona Enter
+   5. Busca "status": "success" en la respuesta
+
+🔍 QUE BUSCAR EN LOS LOGS:
+
+ÉXITO (deberías ver esto):
+──────────────────────────
+   [API] Received set_mode request: mode=AUTO, data={...}
+   [PHASE1] Setting operation mode: AUTO with kwargs: {...}
+   [PHASE1] Successfully set mode to AUTO
+   [MODE] Successfully switched to AUTO mode
+
+ERROR (si ves esto, busca el problema):
+────────────────────────────────────────
+   [API] Bot instance not initialized          → python main.py primero
+   [API] Phase1 system not initialized         → Bot no tiene phase1_system
+   [API] Invalid mode: XXX                     → Usa: MONITOR|SEMI_AUTO|AUTO|HYBRID
+   [PHASE1] mode_manager.set_mode returned False → Ver logs de OperationMode
+
+📊 VALIDACIONES AGREGADAS:
+
+   En web_interface.py (servidor):
+   ✓ Bot existe
+   ✓ Bot tiene phase1_system
+   ✓ Modo es uno de: MONITOR, SEMI_AUTO, AUTO, HYBRID
+   ✓ AUTO/HYBRID tienen capital y risk_per_trade
+   ✓ SEMI_AUTO tiene asset
+   
+   En phase1_integration.py:
+   ✓ String de modo es válido (mapea a OperationMode)
+   ✓ mode_manager.set_mode retorna True
+   ✓ real_time_monitor existe antes de usarlo
+   
+   En JavaScript (cliente):
+   ✓ Elementos HTML existen
+   ✓ Valores numéricos son válidos (no NaN)
+   ✓ SEMI_AUTO tiene asset no vacío
+   ✓ Respuesta del servidor tiene status
+
+✨ MEJORAS ADICIONALES:
+
+   • Todos los errores ahora tienen mensajes específicos
+   • Logging con prefijo [API] para fácil filtrado
+   • Stack traces completos para debugging
+   • Mensajes de error en la interfaz web (no genéricos)
+   • Console.log en JavaScript para debugging
+
+╔════════════════════════════════════════════════════════════════════════════════╗
+║ PRÓXIMO PASO: Ejecuta python TEST_MODE_SWITCH.py y verifica los logs          ║
+╚════════════════════════════════════════════════════════════════════════════════╝

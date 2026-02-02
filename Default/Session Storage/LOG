@@ -1,0 +1,36 @@
+2025/11/01-02:15:36.763 28c0 Reusing MANIFEST C:\Users\usuario\Documents\2\Default\Session Storage/MANIFEST-000001
+2025/11/01-02:15:36.776 28c0 Recovering log #400
+2025/11/01-02:15:36.807 28c0 Reusing old log C:\Users\usuario\Documents\2\Default\Session Storage/000400.log 
+2025/11/01-02:16:48.515 169c Level-0 table #404: started
+2025/11/01-02:16:48.534 169c Level-0 table #404: 47696 bytes OK
+2025/11/01-02:16:48.536 169c Delete type=0 #400
+2025/11/01-02:16:48.537 169c Compacting 4@0 + 1@1 files
+2025/11/01-02:16:48.563 169c Generated table #405@0: 529 keys, 57524 bytes
+2025/11/01-02:16:48.564 169c Compacted 4@0 + 1@1 files => 57524 bytes
+2025/11/01-02:16:48.565 169c compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/11/01-02:16:48.567 169c Delete type=2 #395
+2025/11/01-02:16:48.567 169c Delete type=2 #397
+2025/11/01-02:16:48.567 169c Delete type=2 #399
+2025/11/01-02:16:48.568 169c Delete type=2 #401
+2025/11/01-02:16:48.568 169c Delete type=2 #404
+2025/11/01-05:10:27.792 28c0 Level-0 table #407: started
+2025/11/01-05:10:27.803 28c0 Level-0 table #407: 47145 bytes OK
+2025/11/01-05:10:27.805 28c0 Delete type=0 #403
+2025/11/01-10:14:49.156 28c0 Level-0 table #409: started
+2025/11/01-10:14:49.167 28c0 Level-0 table #409: 47145 bytes OK
+2025/11/01-10:14:49.169 28c0 Delete type=0 #406
+2025/11/01-17:35:51.174 28c0 Level-0 table #411: started
+2025/11/01-17:35:51.189 28c0 Level-0 table #411: 47145 bytes OK
+2025/11/01-17:35:51.192 28c0 Delete type=0 #408
+2025/11/01-20:03:31.457 28c0 Level-0 table #413: started
+2025/11/01-20:03:31.470 28c0 Level-0 table #413: 47145 bytes OK
+2025/11/01-20:03:31.473 28c0 Delete type=0 #410
+2025/11/01-20:03:31.474 28c0 Compacting 4@0 + 1@1 files
+2025/11/01-20:03:31.488 28c0 Generated table #414@0: 529 keys, 57524 bytes
+2025/11/01-20:03:31.488 28c0 Compacted 4@0 + 1@1 files => 57524 bytes
+2025/11/01-20:03:31.489 28c0 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/11/01-20:03:31.491 28c0 Delete type=2 #405
+2025/11/01-20:03:31.491 28c0 Delete type=2 #407
+2025/11/01-20:03:31.491 28c0 Delete type=2 #409
+2025/11/01-20:03:31.491 28c0 Delete type=2 #411
+2025/11/01-20:03:31.491 28c0 Delete type=2 #413

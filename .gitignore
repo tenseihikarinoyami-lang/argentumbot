@@ -1,0 +1,153 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Configuration files with sensitive data
+config.json
+!config.example.json
+
+# Database files
+*.db
+*.db-journal
+trading_signals.db
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# Test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# ML Models
+*.pkl
+*.joblib
+*.model
+models/
+
+# Browser data
+chrome_data/
+browser_data/
+chrome_profile/
+Default/
+AutofillStates/
+BrowserMetrics/
+component_crx_cache/
+extensions_crx_cache/
+SSLErrorAssistant/
+TpcdMetadata/
+TrustTokenKeyCommitments/
+ZxcvbnData/
+hyphen-data/
+MEIPreload/
+BrowserMetrics-spare.pma
+CrashpadMetrics-active.pma
+CertificateRevocation/
+CookieReadinessList/
+Crashpad/
+Crowd\ Deny/
+FileTypePolicies/
+FirstPartySetsPreloaded/
+GrShaderCache/
+GraphiteDawnCache/
+MediaFoundationWidevineCdm/
+Notification\ Resources/
+OnDeviceHeadSuggestModel/
+OpenCookieDatabase/
+OptimizationHints/
+OriginTrials/
+PKIMetadata/
+PrivacySandboxAttestationsPreloaded/
+ProbabilisticRevealTokenRegistry/
+RecoveryImproved/
+Safe\ Browsing/
+SafetyTips/
+ShaderCache/
+Subresource\ Filter/
+TpcdMetadata/
+Variations/
+WasmTtsEngine/
+Webstore\ Downloads/
+WidevineCdm/
+ZxcvbnData/
+
+# Correlation and cache files
+asset_correlations.json
+*.cache
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# Compiled Python
+*.pyc
+*.pyo
+
+# Node modules (if using npm)
+node_modules/
+package-lock.json
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+temp/
+tmp/
+
+# Backups and others
+BACKUPS/
+respaldo/
+.qodo/
+.zencoder/
+.zenflow/
+*.spec
+*.txt
+*.log
+*.png
+*.jpg
+!README.md
+!00_*.txt

@@ -1,0 +1,185 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                     ✅ CHECKLIST DE VERIFICACIÓN RÁPIDA                    ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+ANTES DE INICIAR:
+─────────────────────────────────────────────────────────────────────────────
+
+□ Leí "RESUMEN_FINAL_FIX.txt" para entender qué se corrigió
+□ Ejecuté "VERIFY_FIX.ps1" y todos los fixes fueron encontrados ✅
+□ Tengo 2 terminales disponibles
+□ Quotex demo está disponible en línea
+
+────────────────────────────────────────────────────────────────────────────
+
+PASO 1: CHROME CON DEBUG (Terminal 1)
+─────────────────────────────────────────────────────────────────────────────
+
+□ Abrí una terminal (PowerShell o CMD)
+□ Ejecuté: chrome.exe --remote-debugging-port=9222
+□ Chrome se abrió (puede abrir con Google homepage)
+□ Espere a que Chrome se estabilice (5 segundos)
+
+Verificar:
+  [ ] Chrome abierto
+  [ ] Título de ventana incluye "Chrome"
+  [ ] No hay errores en terminal
+
+────────────────────────────────────────────────────────────────────────────
+
+PASO 2: QUOTEX EN CHROME
+─────────────────────────────────────────────────────────────────────────────
+
+□ En la barra de dirección escribo: https://qxbroker.com/es/demo-trade
+□ Presiono Enter
+□ Espero a que cargue Quotex completamente (10-15 segundos)
+□ Veo el gráfico con los activos
+
+Verificar:
+  [ ] Quotex cargó correctamente
+  [ ] Gráfico está visible
+  [ ] Veo el precio actual del activo
+  [ ] Los botones de trading están presentes
+  
+⚠️  IMPORTANTE: NO CIERRES esta pestaña ni cambies de tab
+                El bot NECESITA que Quotex esté visible
+
+────────────────────────────────────────────────────────────────────────────
+
+PASO 3: BOT EN SEGUNDO PLANO (Terminal 2)
+─────────────────────────────────────────────────────────────────────────────
+
+□ Abrí una segunda terminal (PowerShell)
+□ Navego a la carpeta: cd c:\Users\usuario\Documents\2
+□ Ejecuto: python run_bot.py
+□ Espero a que el bot inicie (30-60 segundos)
+
+En LOGS deberías ver:
+  ✅ [BOT] STARTING TRADING BOT FOR BINARY OPTIONS
+  ✅ [1/5] Starting browser...
+  ✅ [2/5] Starting signal evaluator...
+  ✅ [3/5] Loading/Training ML model...
+  ✅ [4/5] Starting optimization components...
+  ✅ [5/5] Starting web server...
+  ✅ [OK] BOT STARTED SUCCESSFULLY
+
+Si ves estos mensajes → ¡Continúa! ✅
+
+────────────────────────────────────────────────────────────────────────────
+
+PASO 4: ESPERAR Y OBSERVAR (2-5 minutos)
+─────────────────────────────────────────────────────────────────────────────
+
+□ El bot está conectado y monitoreando
+□ Espero 2-5 minutos
+
+En LOGS deberías ver aparecer:
+  ✅ 🔍 [WS-DETECTED] Asset name event: CADJPY_otc
+     (WebSocket detectando eventos - ESTO ES NORMAL)
+  
+  ✅ [REAL-TIME] Signal detected for CADJPY_otc: UP (78%)
+     (NUEVA SEÑAL GENERADA - ¡ESTO ES LO QUE QUEREMOS!)
+  
+  ✅ [ML-DATA] Saved training data: CADJPY_otc TREND OPTIMAL
+     (Datos ML guardados en BD)
+  
+  ✅ [SIGNAL] Saved signal #123: CADJPY_otc UP
+     (Señal guardada en base de datos)
+  
+  ✅ [ASSET-CLOSE] Switched from CADJPY_otc to EUR/USD
+     (Activo cerrado - navegó a EUR/USD)
+
+Si ves ESTOS LOGS → ¡EXCELENTE! El fix funcionó ✅
+
+────────────────────────────────────────────────────────────────────────────
+
+PASO 5: VERIFICAR DASHBOARD
+─────────────────────────────────────────────────────────────────────────────
+
+□ Abro navegador (nueva tab): http://localhost:5000
+□ Cargo la página
+□ Espero 2 segundos a que cargue
+
+En el DASHBOARD deberías ver:
+  ✅ TOTAL SEÑALES: 10+ (no 0 como antes)
+  ✅ ÓPTIMAS: 7+
+  ✅ RIESGO: 3+
+  ✅ WIN RATE: 50-65%
+  ✅ GANANCIAS: +$ (número positivo)
+
+Si ves números → ¡FUNCIONA PERFECTAMENTE! ✅
+
+────────────────────────────────────────────────────────────────────────────
+
+SOLUCIÓN A PROBLEMAS COMUNES
+─────────────────────────────────────────────────────────────────────────────
+
+❌ PROBLEMA: Chrome no se abrió
+   SOLUCIÓN: Ejecuta: chrome.exe --remote-debugging-port=9222
+             O instala Chrome primero
+
+❌ PROBLEMA: "Chrome not found" en logs
+   SOLUCIÓN: Verifica que Chrome esté instalado en:
+             C:\Program Files\Google\Chrome\Application\chrome.exe
+             O usa el path completo en el comando
+
+❌ PROBLEMA: Quotex no carga
+   SOLUCIÓN: Verifica conexión a internet
+             Prueba: https://qxbroker.com/es/demo-trade en navegador normal
+
+❌ PROBLEMA: Bot muestra errores en logs
+   SOLUCIÓN: Verifica que:
+             1. Python 3.9+ esté instalado: python --version
+             2. Dependencias: pip install -r requirements.txt
+             3. Quotex esté visible en Chrome
+
+❌ PROBLEMA: "Solo WebSocket events" en logs (problema original)
+   SOLUCIÓN: Significa que el fix NO se aplicó. 
+             Ejecuta VERIFY_FIX.ps1 de nuevo
+             Revisa que broker_capture.py línea 1175 tenga "PRIORITY 1"
+
+❌ PROBLEMA: Dashboard muestra "0 señales" después de 5 minutos
+   SOLUCIÓN: 
+             1. Verifica Chrome Console (F12) - ¿hay errores?
+             2. Verifica que Quotex esté visible
+             3. Cierra y reinicia bot completamente
+             4. Aumenta espera a 10 minutos (a veces tarda más)
+
+────────────────────────────────────────────────────────────────────────────
+
+✅ SIGNOS DE ÉXITO
+─────────────────────────────────────────────────────────────────────────────
+
+El fix trabajó CORRECTAMENTE si:
+
+  ✅ Ves "[REAL-TIME] Signal detected" en logs
+  ✅ Dashboard muestra TOTAL SEÑALES > 0
+  ✅ Ves "[ASSET-CLOSE] Switched" periódicamente
+  ✅ ML training data está siendo guardado
+  ✅ No hay errores en los logs (warnings ok, errors NO)
+
+────────────────────────────────────────────────────────────────────────────
+
+PRÓXIMAS ACCIONES
+─────────────────────────────────────────────────────────────────────────────
+
+Cuando TODO funcione correctamente (después de 5-10 minutos):
+
+□ Lee: BOT_USER_MANUAL.md para operación completa
+□ Configura: Telegram (opcional) para notificaciones
+□ Prueba: 100+ trades en DEMO antes de dinero real
+□ Monitorea: Los primeros 3 días de operación
+□ Documenta: Resultados y ajustes realizados
+
+════════════════════════════════════════════════════════════════════════════════
+
+🎯 RESUMEN:
+
+1 Terminal:   Chrome con --remote-debugging-port=9222
+2 Terminal:   python run_bot.py  
+3 Pestaña:    http://localhost:5000 (Dashboard)
+4 Espera:     2-5 minutos
+5 Resultado:  SEÑALES en dashboard ✅
+
+════════════════════════════════════════════════════════════════════════════════
+Versión: Checklist v1.0 - 2024-10-26

@@ -1,0 +1,512 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                   FASE 1 - ARQUITECTURA DEL SISTEMA                        ║
+║                                                                            ║
+║              Sistema Autónomo de Ejecución de Operaciones                 ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+
+═════════════════════════════════════════════════════════════════════════════
+DIAGRAMA DE CAPAS
+═════════════════════════════════════════════════════════════════════════════
+
+                          ┌─────────────────────┐
+                          │   WebInterfaceV2    │  <- Dashboard profesional
+                          │   (Flask + HTML5)   │     - KPIs
+                          │                     │     - Feed de señales
+                          │  📊 Dashboard Pro   │     - Selector de modos
+                          └──────────┬──────────┘
+                                     │
+                    ┌────────────────┼────────────────┐
+                    │                │                │
+         ┌──────────▼──────────┐     │    ┌──────────▼──────────┐
+         │  Phase1Integration  │     │    │  API Routes         │
+         │  (Coordinador)      │     │    │  - GET /api/mode    │
+         │                     │     │    │  - POST /api/mode   │
+         │  • Procesa señales  │     │    │  - GET /api/stats   │
+         │  • Coordina modos   │     │    │  - GET /api/signals │
+         │  • Inicia web       │     │    │  - POST /api/signal │
+         └──────────┬──────────┘     │    └─────────────────────┘
+                    │                │
+         ┌──────────┴───────────┐    │
+         │                      │    │
+    ┌────▼─────────────┐   ┌───▼────────────────┐
+    │ OperationMode    │   │  TradeExecutor     │  <- Ejecuta operaciones
+    │ Manager          │   │  (trade_executor)  │
+    │                  │   │                    │
+    │ 3 Modos:         │   │  • Valida signal   │
+    │ ├─ MONITOR       │   │  • Simula humano   │
+    │ ├─ SEMI_AUTO     │   │  • Calcula monto   │
+    │ └─ AUTO          │   │  • Navega a asset  │
+    │                  │   │  • Ejecuta orden   │
+    │ Decisiones:      │   │  • Registra trade  │
+    │ ├─ Qué ejecutar  │   │  • Obtiene resultado
+    │ ├─ Cuándo        │   │                    │
+    │ └─ Cómo          │   └────┬───────────────┘
+    └────┬─────────────┘        │
+         │                      │
+    ┌────▼──────────────────────▼─────┐
+    │                                   │
+    │        BrokerCapture             │  <- Interfaz con broker
+    │        (Quotex)                  │     - get_current_price
+    │                                   │     - change_asset
+    │                                   │     - place_trade
+    │                                   │     - get_trade_result
+    └────┬──────────────────────┬──────┘
+         │                      │
+    ┌────▼──────┐       ┌──────▼──────┐
+    │  Browser  │       │   Quotex    │  <- Plataforma real
+    │  (Chrome) │       │   Platform  │
+    │  WebDriver│       │  (API REST) │
+    └───────────┘       └─────────────┘
+
+
+═════════════════════════════════════════════════════════════════════════════
+FLUJO DE PROCESAMIENTO DE SEÑAL
+═════════════════════════════════════════════════════════════════════════════
+
+                        Signal Generated
+                              │
+                              ▼
+                    ┌─────────────────────┐
+                    │  Is Phase1 active?  │
+                    └──────┬──────┬───────┘
+                           │      │
+                        YES│      │NO
+                           ▼      │
+                  ┌─────────────┐ └──→ [Skip to notification]
+                  │Phase1System │
+                  │.process_    │
+                  │signal_      │
+                  │with_mode()  │
+                  └──────┬──────┘
+                         │
+                         ▼
+        ┌────────────────────────────────┐
+        │ OperationModeManager           │
+        │ .process_signal()              │
+        └──┬───────────────────┬────┬────┘
+           │                   │    │
+        MONITOR            SEMI_AUTO│ AUTO
+           │                   │    │
+           │                   │    ▼
+           │                   │  ┌──────────────────────┐
+           │                   │  │ should_execute = True│
+           │                   │  └──────────┬───────────┘
+           │                   │             │
+           ▼                   ▼             ▼
+    ┌──────────────┐    ┌──────────────┐   ┌─────────────────┐
+    │ Dashboard    │    │ Dashboard    │   │ TradeExecutor   │
+    │ "Nueva señal"│    │ "Confirmación│   │ .execute_trade()│
+    │              │    │  requerida"  │   │                 │
+    │ (Sin ejecutar)    │              │   │ 1. Validate     │
+    └──────────────┘    │ Aguarda clic │   │ 2. Simulate     │
+                        │ del usuario  │   │ 3. Calculate    │
+                        └──────┬───────┘   │ 4. Navigate     │
+                               │           │ 5. Execute      │
+                               │           │ 6. Register     │
+                               ▼           └────────┬────────┘
+                        Usuario ejecuta              │
+                        si lo desea                  │
+                               │                     │
+                               └────────┬────────────┘
+                                        │
+                              ┌─────────▼──────────┐
+                              │ BrokerCapture      │
+                              │ .place_trade()     │
+                              └─────────┬──────────┘
+                                        │
+                              ┌─────────▼──────────┐
+                              │ Quotex Platform    │
+                              │ Ejecuta en broker  │
+                              └─────────┬──────────┘
+                                        │
+                              ┌─────────▼──────────┐
+                              │ Esperar resultado  │
+                              │ (hasta expiración) │
+                              └─────────┬──────────┘
+                                        │
+                              ┌─────────▼──────────┐
+                              │ Registrar resultado│
+                              │ (WIN/LOSS/DRAW)    │
+                              └─────────┬──────────┘
+                                        │
+                              ┌─────────▼──────────┐
+                              │ Actualizar         │
+                              │ Dashboard + DB     │
+                              └────────────────────┘
+
+
+═════════════════════════════════════════════════════════════════════════════
+ESTRUCTURA DE COMPONENTES
+═════════════════════════════════════════════════════════════════════════════
+
+Phase1System (Orquestador Central)
+├── TradeExecutor
+│   ├── BrokerCapture
+│   ├── Validaciones
+│   ├── Delays humanoides
+│   ├── Cálculo de montos
+│   ├── Registro de operaciones
+│   └── Callbacks
+│
+├── OperationModeManager
+│   ├── OperationMode enum
+│   │   ├── MONITOR
+│   │   ├── SEMI_AUTO
+│   │   └── AUTO
+│   ├── Lógica de decisión
+│   ├── Configuración por modo
+│   └── Callbacks
+│
+└── WebInterfaceV2
+    ├── Flask app
+    ├── Template HTML5
+    ├── Estilos CSS3
+    ├── JavaScript
+    ├── Rutas API
+    ├── Dashboard KPI
+    ├── Selector de modos
+    └── Feed de señales
+
+
+═════════════════════════════════════════════════════════════════════════════
+FLUJO DE DATOS
+═════════════════════════════════════════════════════════════════════════════
+
+                         TradingBot (main.py)
+                               │
+                               ▼
+        ┌──────────────────────────────────────┐
+        │ Signal Generated                     │
+        │ {asset, direction, confidence, ...}  │
+        └──────────────┬───────────────────────┘
+                       │
+         ┌─────────────▼─────────────┐
+         │ Phase1System              │
+         │ .process_signal_with_mode()│
+         └──────────┬────────────────┘
+                    │
+         ┌──────────▼───────────┐
+         │ OperationModeManager │
+         │ .process_signal()    │
+         └──────────┬───────────┘
+                    │
+         ┌──────────▼──────────────────────────┐
+         │ Decision by Mode                    │
+         │                                      │
+         │ if MONITOR:                         │
+         │   should_execute = False            │
+         │                                      │
+         │ if SEMI_AUTO:                       │
+         │   should_execute = False (espera UI)│
+         │   send_ui_confirmation = True       │
+         │                                      │
+         │ if AUTO:                            │
+         │   should_execute = validation(      │
+         │     confidence >= min,              │
+         │     payout >= 85,                   │
+         │     capital available               │
+         │   )                                 │
+         └──────┬──────────────────────────────┘
+                │
+         ┌──────▼────────────────────────────┐
+         │ If should_execute = True           │
+         │ TradeExecutor.execute_trade(       │
+         │   signal,                          │
+         │   mode=current_mode                │
+         │ )                                  │
+         └──────┬────────────────────────────┘
+                │
+         ┌──────▼────────────────────┐
+         │ Validation Steps          │
+         │ 1. Asset valid?           │
+         │ 2. Direction valid?       │
+         │ 3. Confidence >= min?     │
+         │ 4. Payout >= 85%?         │
+         └──────┬────────────────────┘
+                │
+         ┌──────▼────────────────────┐
+         │ Simulate Human Behavior   │
+         │ Delay: 800-3000ms random  │
+         └──────┬────────────────────┘
+                │
+         ┌──────▼────────────────────┐
+         │ Calculate Trade Amount    │
+         │ base * confidence_mult    │
+         └──────┬────────────────────┘
+                │
+         ┌──────▼────────────────────┐
+         │ Navigate to Asset         │
+         │ Change chart if needed    │
+         └──────┬────────────────────┘
+                │
+         ┌──────▼────────────────────┐
+         │ Execute Order in Broker   │
+         │ place_trade()             │
+         │ Returns: trade_id         │
+         └──────┬────────────────────┘
+                │
+         ┌──────▼────────────────────┐
+         │ Register Trade            │
+         │ Store in execution_history│
+         └──────┬────────────────────┘
+                │
+         ┌──────▼────────────────────┐
+         │ WebInterfaceV2            │
+         │ .add_signal()             │
+         │ Update dashboard          │
+         └──────┬────────────────────┘
+                │
+         ┌──────▼────────────────────┐
+         │ Wait for Expiration       │
+         │ Monitor trade result      │
+         └──────┬────────────────────┘
+                │
+         ┌──────▼────────────────────┐
+         │ Get Trade Result          │
+         │ WIN / LOSS / DRAW         │
+         └──────┬────────────────────┘
+                │
+         ┌──────▼────────────────────┐
+         │ Update Statistics         │
+         │ Dashboard + Database      │
+         └────────────────────────────┘
+
+
+═════════════════════════════════════════════════════════════════════════════
+MATRIZ DE DECISIÓN - OPERACIÓN POR MODO
+═════════════════════════════════════════════════════════════════════════════
+
+┌────────────┬──────────────┬─────────────┬────────────────┐
+│ Modo       │ Ejecuta Auto │ Req. Confirm│ Notif. Telegram│
+├────────────┼──────────────┼─────────────┼────────────────┤
+│ MONITOR    │ NO           │ NO          │ SI             │
+│ SEMI_AUTO  │ NO           │ SI          │ SI (si ejecuta)│
+│ AUTO       │ SI           │ NO          │ SI (después)   │
+└────────────┴──────────────┴─────────────┴────────────────┘
+
+┌────────────┬────────────────┬──────────────┬───────────────┐
+│ Modo       │ Dashboard View │ Trades Logs  │ Riesgo Capital│
+├────────────┼────────────────┼──────────────┼───────────────┤
+│ MONITOR    │ COMPLETO       │ TODOS        │ NULO          │
+│ SEMI_AUTO  │ COMPLETO       │ SELECTIVOS   │ BAJO          │
+│ AUTO       │ COMPLETO       │ TODOS        │ MEDIO         │
+└────────────┴────────────────┴──────────────┴───────────────┘
+
+
+═════════════════════════════════════════════════════════════════════════════
+ESTADOMÁQUINA DE OPERACIÓN
+═════════════════════════════════════════════════════════════════════════════
+
+                    ┌──────────────┐
+                    │   MONITOR    │  <- Estado inicial (seguro)
+                    └────┬─────────┘
+                         │
+                         │ Usuario clic "SEMIAUTOMÁTICO"
+                         ▼
+                    ┌──────────────┐
+                    │  SEMI_AUTO   │
+                    └────┬─────────┘
+                         │
+       ┌─────────────────┴─────────────────┐
+       │                                   │
+       │ Usuario clic "AUTOMÁTICO"         │ Usuario clic "MONITOR"
+       ▼                                   ▼
+    ┌──────────────┐              ┌──────────────┐
+    │     AUTO     │◄─────────────│   MONITOR    │
+    │ (si capital) │              │ (fallback)   │
+    └──────────────┘              └──────────────┘
+         │
+         └──────────────────────────────┘
+              Cambio a MONITOR
+              en cualquier momento
+
+
+═════════════════════════════════════════════════════════════════════════════
+COMPONENTES Y RESPONSABILIDADES
+═════════════════════════════════════════════════════════════════════════════
+
+TradeExecutor
+├─ Responsabilidad: Ejecutar operaciones
+├─ Entradas: Signal dict, Mode
+├─ Salidas: success (bool), trade_id (int)
+├─ Métodos públicos:
+│  ├─ execute_trade()
+│  ├─ get_trade_result()
+│  └─ get_stats()
+└─ Métodos privados:
+   ├─ _validate_trade()
+   ├─ _simulate_human_behavior()
+   ├─ _calculate_trade_amount()
+   ├─ _navigate_to_asset()
+   ├─ _execute_order()
+   └─ _register_trade()
+
+OperationModeManager
+├─ Responsabilidad: Decidir qué hacer con cada señal
+├─ Entradas: Signal dict
+├─ Salidas: Decision (should_execute bool)
+├─ Métodos públicos:
+│  ├─ set_mode()
+│  ├─ get_current_mode()
+│  ├─ should_execute_signal()
+│  ├─ process_signal()
+│  ├─ get_mode_info()
+│  └─ get_all_modes()
+└─ Métodos privados:
+   └─ (ninguno público)
+
+WebInterfaceV2
+├─ Responsabilidad: Mostrar datos e interfaz
+├─ Entradas: State updates, signals
+├─ Salidas: HTML renderizado, JSON APIs
+├─ Métodos públicos:
+│  ├─ run()
+│  ├─ run_async()
+│  ├─ update_state()
+│  └─ add_signal()
+└─ Rutas API:
+   ├─ GET /
+   ├─ GET /api/status
+   ├─ GET /api/mode
+   ├─ POST /api/mode
+   ├─ GET /api/signals
+   ├─ POST /api/signal
+   └─ GET /api/kpis
+
+Phase1System
+├─ Responsabilidad: Orquestar componentes
+├─ Entradas: Signal dict, Comando de cambio de modo
+├─ Salidas: Ejecución, actualización de UI
+├─ Métodos públicos:
+│  ├─ process_signal_with_mode()
+│  ├─ set_operation_mode()
+│  ├─ get_execution_stats()
+│  ├─ get_mode_info()
+│  ├─ get_all_modes()
+│  └─ start_web_interface()
+└─ Métodos privados:
+   ├─ _initialize_components()
+   ├─ _on_trade_executed()
+   ├─ _on_trade_result()
+   ├─ _on_mode_changed()
+   └─ _on_signal_received()
+
+
+═════════════════════════════════════════════════════════════════════════════
+INTEGRACIÓN CON main.py
+═════════════════════════════════════════════════════════════════════════════
+
+main.py (TradingBot)
+│
+├─ __init__():
+│  └─ Crear Phase1System(self, config)
+│
+├─ start():
+│  └─ Llamar phase1_system.start_web_interface()
+│
+├─ finalize_and_save_signal():
+│  └─ Llamar phase1_system.process_signal_with_mode(signal)
+│
+├─ handle_signal_result():
+│  └─ Desbloquear monitor si operación finalizada
+│
+└─ Web routes:
+   ├─ GET /api/mode
+   ├─ POST /api/mode
+   └─ GET /api/phase1/stats
+
+
+═════════════════════════════════════════════════════════════════════════════
+CALLBACKS Y EVENTOS
+═════════════════════════════════════════════════════════════════════════════
+
+TradeExecutor Events
+├─ on_trade_executed(trade_id, signal)
+│  └─ Se dispara cuando se ejecuta una operación
+└─ on_trade_result(trade_id, trade)
+   └─ Se dispara cuando se obtiene resultado
+
+OperationModeManager Events
+├─ on_mode_changed(mode, config)
+│  └─ Se dispara cuando cambia el modo
+├─ on_signal_received(result)
+│  └─ Se dispara cuando se recibe señal
+└─ on_confirmation_required(signal)
+   └─ Se dispara cuando SEMI_AUTO necesita confirmación
+
+Phase1System Events
+├─ on_trade_executed() [delegado a TradeExecutor]
+├─ on_trade_result() [delegado a TradeExecutor]
+├─ on_mode_changed() [delegado a OperationModeManager]
+└─ on_signal_received() [delegado a OperationModeManager]
+
+
+═════════════════════════════════════════════════════════════════════════════
+VALIDACIONES ANTES DE EJECUTAR
+═════════════════════════════════════════════════════════════════════════════
+
+Niveles de validación:
+1. Asset validation
+   └─ ¿El activo existe en config?
+
+2. Direction validation
+   └─ ¿Es CALL o PUT?
+
+3. Confidence validation
+   └─ ¿Confidence >= min_confidence?
+
+4. Payout validation
+   └─ ¿Payout >= 85%?
+
+5. Capital validation
+   └─ ¿Hay capital disponible?
+
+6. Mode validation
+   └─ ¿El modo permite ejecución?
+
+Todas las validaciones deben pasar para ejecutar
+
+
+═════════════════════════════════════════════════════════════════════════════
+FLUJO DE DINERO (AUTO MODE)
+═════════════════════════════════════════════════════════════════════════════
+
+Capital Total: $1,000.00
+Risk per trade: 1% = $10.00
+
+Signal 1: EUR/USD CALL
+├─ Confidence: 85% → Multiplier: 1.35
+├─ Amount: $10 * 1.35 = $13.50
+├─ Payout: 87%
+├─ Result: WIN → Ganancia: $13.50 * 0.87 = $11.75
+└─ Balance: $1,000 + $11.75 = $1,011.75
+
+Signal 2: GBP/USD PUT
+├─ Confidence: 72% → Multiplier: 1.22
+├─ Amount: $10 * 1.22 = $12.20
+├─ Payout: 87%
+├─ Result: LOSS → Pérdida: -$12.20
+└─ Balance: $1,011.75 - $12.20 = $999.55
+
+Signal 3: USD/JPY CALL
+├─ Confidence: 70% → Multiplier: 1.20
+├─ Amount: $10 * 1.20 = $12.00
+├─ Payout: 87%
+├─ Result: WIN → Ganancia: $12.00 * 0.87 = $10.44
+└─ Balance: $999.55 + $10.44 = $1,009.99
+
+...continúa el ciclo...
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+Esta arquitectura proporciona:
+✅ Modularidad: Componentes independientes
+✅ Extensibilidad: Fácil agregar nuevas características
+✅ Testabilidad: Cada componente es testeable
+✅ Escalabilidad: Ready para FASE 2, 3, 4
+✅ Seguridad: Múltiples capas de validación
+✅ Control: Usuario tiene control total del modo
+
+═════════════════════════════════════════════════════════════════════════════

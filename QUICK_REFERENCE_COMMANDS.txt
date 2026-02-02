@@ -1,0 +1,233 @@
+================================================================================
+QUICK COMMANDS REFERENCE
+Bot Argentum - December 2025
+================================================================================
+
+VERIFY SYSTEM (Optional - Recommended First Step)
+─────────────────────────────────────────────────────────────────────────────
+
+Run complete system verification:
+
+    python verify_complete_system.py
+
+Expected output: "SYSTEM STATUS: READY TO RUN"
+
+This checks:
+  [OK] Syntax of 12 critical Python files
+  [OK] 7 module dependencies installed
+  [OK] Configuration file valid
+  [OK] Databases healthy
+  [OK] All components integrated
+  [OK] 28+ features present
+
+Time to run: ~10-15 seconds
+
+
+RUN THE BOT
+─────────────────────────────────────────────────────────────────────────────
+
+Option 1 - PowerShell (Recommended)
+────────────────────────────────────────────
+
+Set UTF-8 encoding first, then run:
+
+    $env:PYTHONIOENCODING='utf-8'
+    powershell -ExecutionPolicy Bypass -File run_bot_simple.ps1
+
+Or use the batch file:
+
+    RUN_BOT.bat
+
+
+Option 2 - Direct Python
+────────────────────────────────────────────
+
+    $env:PYTHONIOENCODING='utf-8'
+    python main.py
+
+
+What happens when bot starts:
+  - Chrome browser opens (headless disabled)
+  - Connects to Quotex broker
+  - Web server starts (http://localhost:5000)
+  - Real-time monitoring begins
+  - AI engines initialize
+  - Signals generated automatically
+
+
+ACCESS DASHBOARD
+─────────────────────────────────────────────────────────────────────────────
+
+Open browser and go to:
+
+    http://localhost:5000
+
+Features available:
+  [OK] Real-time signal monitoring
+  [OK] Live statistics (win rate, profit)
+  [OK] Asset analysis
+  [OK] On-demand analysis
+  [OK] Mode selection (Aggressive/Conservative/Adaptive)
+  [OK] Performance charts
+
+
+STOP THE BOT
+─────────────────────────────────────────────────────────────────────────────
+
+In the PowerShell/Command console:
+
+    Ctrl+C
+
+The bot will:
+  - Stop gracefully
+  - Save all data to database
+  - Release all resources
+  - Show "Bot stopped correctly"
+
+
+INSTALL/UPDATE DEPENDENCIES
+─────────────────────────────────────────────────────────────────────────────
+
+If you get "Module not found" error:
+
+    pip install -r requirements.txt
+
+Or install individual packages:
+
+    pip install numpy pandas tensorflow requests
+
+
+CHECK PYTHON VERSION
+─────────────────────────────────────────────────────────────────────────────
+
+    python --version
+
+Required: Python 3.7+
+Recommended: Python 3.10+
+
+
+MODIFY CONFIGURATION
+─────────────────────────────────────────────────────────────────────────────
+
+Edit config.json in any text editor:
+
+    config.json
+
+Key settings:
+  - broker: "quotex"
+  - assets: [list of symbols]
+  - timeframes: [1, 5] (minutes)
+  - web_server.port: 5000
+  - ml_settings.min_confidence: 0.65
+
+After editing, restart bot for changes to take effect.
+
+
+VIEW LOGS
+─────────────────────────────────────────────────────────────────────────────
+
+Logs print to console in real-time.
+
+To save logs to file:
+
+    $env:PYTHONIOENCODING='utf-8'
+    python main.py > bot_run.log 2>&1
+
+
+CHECK DATABASE
+─────────────────────────────────────────────────────────────────────────────
+
+Database files created automatically:
+
+    trading_signals.db        (Signal history and trades)
+    timeseries.db             (Price data)
+
+Do NOT delete or modify while bot is running.
+
+
+TROUBLESHOOTING COMMANDS
+─────────────────────────────────────────────────────────────────────────────
+
+Check Python installed:
+    python --version
+
+Check packages installed:
+    pip list
+
+Check Python syntax:
+    python -m py_compile main.py
+
+Verify config.json valid:
+    python -m json.tool config.json
+
+Check port 5000:
+    netstat -ano | findstr :5000
+
+Kill process on port 5000:
+    taskkill /PID <PID> /F
+
+
+COMMON ISSUES
+─────────────────────────────────────────────────────────────────────────────
+
+Issue: "Module not found"
+Fix: pip install -r requirements.txt
+
+Issue: "Port 5000 already in use"
+Fix: taskkill /PID <PID> /F
+Or: Change port in config.json
+
+Issue: "Chrome not found"
+Fix: Ensure Chrome is installed
+
+Issue: "Unicode/Encoding error"
+Fix: $env:PYTHONIOENCODING='utf-8'
+
+
+DOCUMENTATION FILES
+─────────────────────────────────────────────────────────────────────────────
+
+Read for full information:
+
+    SESSION_SUMMARY.txt          - What was fixed
+    SYSTEM_STATUS_COMPLETE.md    - Full documentation
+    VERIFICATION_REPORT.txt      - Test results
+    START_HERE_FINAL.txt         - Quick start
+
+View:
+    type SESSION_SUMMARY.txt
+
+
+SYSTEM STATUS
+─────────────────────────────────────────────────────────────────────────────
+
+Latest Verification:
+    Syntax:       12/12 files [OK]
+    Imports:      7/7 modules [OK]
+    Configuration: [OK]
+    Databases:    [OK]
+    Components:   11/11 [OK]
+    Features:     All 5 phases [OK]
+
+Status: [OK] 100% OPERATIONAL
+
+
+RECOMMENDED WORKFLOW
+─────────────────────────────────────────────────────────────────────────────
+
+1. Verify system (first time only):
+   python verify_complete_system.py
+
+2. Run bot:
+   $env:PYTHONIOENCODING='utf-8'
+   python main.py
+
+3. Open dashboard:
+   http://localhost:5000
+
+4. Monitor in real-time
+
+5. Stop when done:
+   Ctrl+C
+
+================================================================================

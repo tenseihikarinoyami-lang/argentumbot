@@ -1,0 +1,275 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                 ║
+║                  🚀 AUTO MODE CORREGIDO Y LISTO PARA USAR 🚀                    ║
+║                                                                                 ║
+║                     Modo Automático Completamente Reparado                      ║
+║                                                                                 ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+                              ✅ PROBLEMA SOLUCIONADO
+
+Error anterior:
+  ❌ 'BrokerCapture' object has no attribute 'place_trade'
+
+Solución implementada:
+  ✅ Método place_trade() - Coloca trades automáticamente
+  ✅ Método _place_trade_async() - Lógica asincrónica
+  ✅ Capital Management - 10% automático por trade
+  ✅ Integration completa con Phase1System
+  ✅ Logging detallado para debugging
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+                          📊 CAPITAL MANAGEMENT
+
+Total Capital (configurable):     $10,000
+Capital por Trade (10%):           $1,000
+
+El bot automáticamente usa el 10% de tu capital en cada operación.
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+                       🎯 INSTRUCCIONES PASO A PASO
+
+PASO 1: PREPARA CHROME CON DEBUGGING
+─────────────────────────────────────
+
+Abre una terminal (PowerShell o CMD) y ejecuta:
+
+    chrome.exe --remote-debugging-port=9222
+
+O haz doble clic en: chrome_start_debug.bat (si existe)
+
+Espera a que se abra Chrome.
+
+
+PASO 2: ACCEDE AL BROKER
+────────────────────────
+
+En la ventana de Chrome que se abrió:
+  1. Ve a tu broker (Quotex o PocketOption)
+  2. Inicia sesión
+  3. Selecciona un activo (GBP/USD es lo ideal)
+  4. Deja visible la pantalla del activo con botones CALL/PUT
+
+Importante: No cierres Chrome - el bot lo controla via puerto 9222
+
+
+PASO 3: EJECUTA EL TEST DE 3 OPERACIONES
+─────────────────────────────────────────
+
+Abre otra terminal en la carpeta del bot y ejecuta:
+
+    python TEST_AUTO_TRADES_3_OPERATIONS.py
+
+El bot hará:
+  ✓ TRADE #1: GBP/USD CALL  $1,000 (10% capital)
+  ✓ TRADE #2: GBP/USD PUT   $1,000 (10% capital)
+  ✓ TRADE #3: GBP/USD CALL  $1,000 (10% capital)
+
+Esperado: 3 operaciones colocadas automáticamente en menos de 30 segundos.
+
+
+PASO 4: VERIFICA LOS LOGS
+─────────────────────────
+
+En la terminal verás:
+
+    [TRADE_EXEC] 🎯 Placing trade #1: GBP/USD CALL $1,000.00 (2min)
+    [TRADE_EXEC] ✓ Amount set using selector: input[placeholder*="amount" i]
+    [TRADE_EXEC] Clicking CALL button...
+    [TRADE_EXEC] ✅ CALL button clicked successfully!
+    [TRADE_EXEC] 📊 Trade ID: TRADE_GBP_USD_CALL_1_1733484289
+    [TRADE_EXEC] ✅ Trade placed successfully. ID: TRADE_GBP_USD_CALL_1_1733484289
+    [TRADE_EXEC] Total trades executed: 1
+
+✓ Si ves esto = ¡El trade fue ejecutado!
+
+
+PASO 5: PARA EJECUTAR BOT EN MODO AUTO
+──────────────────────────────────────
+
+Una vez que el test funcione, ejecuta:
+
+    python main.py
+
+Luego en el dashboard web:
+  1. Ve a http://localhost:5000
+  2. Haz clic en "Modo → AUTO"
+  3. El bot operará automáticamente
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+                        💰 CAMBIAR EL CAPITAL
+
+Opción 1: Editar config.json
+────────────────────────────
+Abre config.json y busca:
+
+    "risk_management": {
+        "total_capital": 10000,    ← EDITA ESTE NÚMERO
+
+Cambios:
+  - Para $5,000:   "total_capital": 5000
+  - Para $20,000:  "total_capital": 20000
+
+Guarda el archivo. Los cambios aplican en el próximo inicio.
+
+
+Opción 2: En código Python
+──────────────────────────
+
+Antes de ejecutar:
+    executor.set_trading_capital(5000)  # Ahora usará $500 por trade
+
+
+Opción 3: PowerShell Script
+───────────────────────────
+
+    .\START_AUTO_MODE_WITH_CAPITAL.ps1 -Capital 5000 -Mode AUTO
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+                        🔍 SI ALGO NO FUNCIONA
+
+Problema: "Browser page not connected"
+───────────────────────────────────────
+Solución:
+  1. Cierra el bot (Ctrl+C)
+  2. Asegúrate que Chrome está abierto con: chrome.exe --remote-debugging-port=9222
+  3. Vuelve a ejecutar el test
+
+
+Problema: "Could not find amount input" o "Button click failed"
+────────────────────────────────────────────────────────────────
+Solución: Los selectores de Quotex pueden variar
+  1. Abre DevTools en Chrome (F12)
+  2. Inspecciona el campo de cantidad
+  3. Copia su selector (class o id)
+  4. Edita broker_capture.py, busca amount_selectors
+  5. Añade tu selector a la lista
+  6. Intenta de nuevo
+
+
+Problema: "Trade placement timeout"
+────────────────────────────────────
+Solución:
+  1. Asegúrate que los botones CALL/PUT son visibles
+  2. Espera a que el gráfico cargue completamente
+  3. Aumenta el timeout en broker_capture.py (búsca timeout=15.0)
+
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+                        📁 ARCHIVOS IMPORTANTES
+
+MODIFICADOS:
+  ✓ broker_capture.py
+    - Agregó: place_trade() [línea 1968]
+    - Agregó: _place_trade_async() [línea 2014]
+    - Agregó: set_trading_capital() [línea 1958]
+
+  ✓ trade_executor.py
+    - Agregó: capital management
+    - Modificó: execute_trade() para usar 10%
+    - Agregó: set_trading_capital()
+
+NUEVOS:
+  ✓ TEST_AUTO_TRADES_3_OPERATIONS.py - Test de 3 operaciones
+  ✓ START_AUTO_MODE_WITH_CAPITAL.ps1 - Script de inicio
+  ✓ AUTO_MODE_COMPLETE_FIX_GUIDE.md - Documentación técnica
+  ✓ AUTO_MODE_FIX_SUMMARY.txt - Resumen visual
+  ✓ VALIDATE_AUTO_MODE_INSTALLATION.py - Validador
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+                        ⚡ COMANDOS RÁPIDOS
+
+Test de 3 operaciones:
+  python TEST_AUTO_TRADES_3_OPERATIONS.py
+
+Bot completo:
+  python main.py
+
+Validar instalación:
+  python VALIDATE_AUTO_MODE_INSTALLATION.py
+
+Ver configuración:
+  cat config.json
+
+Cambiar capital (PowerShell):
+  .\START_AUTO_MODE_WITH_CAPITAL.ps1 -Capital 5000
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+                        ✨ DETALLES TÉCNICOS
+
+Flujo completo:
+  Signal Generator
+    ↓
+  Phase1System (AUTO mode)
+    ↓
+  TradeExecutor (calcula 10%)
+    ↓
+  BrokerCapture.place_trade()
+    ↓
+  DOM Interactions (clica botones)
+    ↓
+  ✅ Trade Ejecutado
+
+Cálculo de monto:
+  amount = trading_capital × 0.10
+  amount = $10,000 × 0.10 = $1,000
+
+Human-like behavior:
+  ✓ Busca activo correcto
+  ✓ Simula movimiento de mouse
+  ✓ Delays naturales (0.1-0.4 seg)
+  ✓ Fallbacks con teclado
+  ✓ Múltiples selectores CSS
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+                        🎯 PRÓXIMOS PASOS
+
+1. Ejecuta: python TEST_AUTO_TRADES_3_OPERATIONS.py
+   → Debería colocar 3 operaciones automáticamente
+
+2. Si todo funciona:
+   python main.py
+   → Inicia el bot completo
+   → Ve a http://localhost:5000
+   → Selecciona Modo AUTO
+
+3. Observa los trades:
+   → Dashboard muestra operaciones en tiempo real
+   → Logs en la terminal
+   → Histórico en la base de datos
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+                        ✅ CHECKLIST FINAL
+
+Antes de operar:
+
+  ☐ Chrome está abierto con --remote-debugging-port=9222
+  ☐ Estoy conectado al broker
+  ☐ Un activo está visible (GBP/USD o similar)
+  ☐ Los botones CALL/PUT están visibles
+  ☐ config.json está editado con mi capital
+  ☐ He ejecutado el test y funcionó
+
+Si todo ✓:
+  ¡LISTO! El bot está completamente funcional en AUTO mode.
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+🎉 AUTO MODE COMPLETAMENTE REPARADO Y LISTO PARA USAR 🎉
+
+Documento: START_HERE_AUTO_MODE.txt
+Fecha: 2025-12-06
+Versión: 1.0 - LISTO PARA PRODUCCIÓN
+
+═══════════════════════════════════════════════════════════════════════════════════

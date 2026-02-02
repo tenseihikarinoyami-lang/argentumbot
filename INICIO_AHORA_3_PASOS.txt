@@ -1,0 +1,218 @@
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                                                                           ║
+║                  ⚠️  ESTADO ACTUAL: BOT OFFLINE                           ║
+║                                                                           ║
+║  El diagnóstico muestra que el bot NO está ejecutando.                    ║
+║  Por eso no hay señales, no hay callbacks, nada.                          ║
+║                                                                           ║
+║  SOLUCIÓN: Ejecutar estas 3 acciones en orden                            ║
+║                                                                           ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+
+🚀 PASO 1: ABRE CHROME (si no está abierto)
+═══════════════════════════════════════════════════════════════════════════
+
+Opción A - Manual:
+  1. Abre Chrome
+  2. Ve a: https://qxbroker.com/es/demo-trade
+  3. Mantén esta ventana abierta
+
+Opción B - Con PowerShell:
+  chrome.exe --remote-debugging-port=9222
+
+
+🤖 PASO 2: INICIA EL BOT (NUEVA ventana PowerShell)
+═══════════════════════════════════════════════════════════════════════════
+
+En PowerShell (en c:\Users\usuario\Documents\2):
+
+  python run_bot.py
+
+ESPERADO - Verás algo así:
+
+  2025-10-26 03:15:00 - INFO - [1/5] Initializing trading bot...
+  2025-10-26 03:15:05 - INFO - [2/5] Connecting to Chrome...
+  2025-10-26 03:15:10 - INFO - [3/5] Starting market data service...
+  2025-10-26 03:15:15 - INFO - [4/5] Starting real-time monitor...
+  2025-10-26 03:15:20 - INFO - [5/5] Starting web server...
+  2025-10-26 03:15:22 - INFO - OK BOT STARTED SUCCESSFULLY
+  
+  Después de 5-10 segundos deberías ver:
+  
+  2025-10-26 03:15:30 - INFO - [CYCLE 1] ➡️ Switching to: USD/BRL
+  2025-10-26 03:15:31 - INFO - [CYCLE 1] [1/4] Changing asset...
+  2025-10-26 03:15:32 - INFO - [CYCLE 1] [2/4] Waiting for WebSocket data...
+  2025-10-26 03:15:38 - INFO - [CYCLE 1] [3/4] Analyzing asset...
+  2025-10-26 03:15:39 - INFO - [CALLBACK] 🔔 Candle closed callback triggered
+
+SI SALE UN ERROR:
+  → Revisa qué dice exactamente
+  → Cópialo y contacta con el error
+  → Generalmente es: Chrome no conecta, puerto en uso, etc.
+
+
+📊 PASO 3: MONITOREA EN OTRA VENTANA PowerShell (TERCERA)
+═══════════════════════════════════════════════════════════════════════════
+
+En otra ventana PowerShell:
+
+  Get-Content bot_output.log -Wait | Select-String "[CYCLE]|[CALLBACK]|Signal detected"
+
+ESPERADO - Verás:
+
+  [CYCLE 1] ➡️ Switching to: USD/BRL
+  [CYCLE 1] [3/4] Analyzing asset...
+  [CALLBACK] 🔔 Candle closed callback triggered
+  Signal detected for USD/BRL: UP (78%)
+  [CYCLE 2] ➡️ Switching to: EUR/USD
+  [CYCLE 2] [3/4] Analyzing asset...
+  [CALLBACK] 🔔 Candle closed callback triggered
+  Signal detected for EUR/USD: DOWN (65%)
+
+ESPERA 30-60 SEGUNDOS:
+  → Primer ciclo se completa (~8 segundos)
+  → Si ves [CYCLE] y [CALLBACK]: ✅ Sistema funcionando
+  → Si ves "Signal detected": ✅ Señales generándose
+  
+
+⚡ VERIFICACIÓN RÁPIDA (mientras el bot corre)
+═══════════════════════════════════════════════════════════════════════════
+
+Cosa 1: Dashboard
+  - Abre: http://localhost:5000
+  - Verifica:
+    ✅ "ESTADO DEL BOT" = EJECUTANDO (no DESCONOCIDO)
+    ✅ "CONEXIÓN A DB" = CONECTADO (no DESCONOCIDO)
+    ✅ "ACTIVOS MONITOREADOS" = 10 (no 0)
+    ✅ "SEÑALES DETECTADAS" aumenta (no 0)
+
+Cosa 2: Chrome tabs
+  - Abre Chrome
+  - Presiona: Ctrl+Shift+T (ver pestañas)
+  - Deberías ver: 1 pestaña (la del activo actual)
+  - NO: 15+ pestañas acumuladas
+
+Cosa 3: Logs
+  - Cada 8-10 segundos debería haber una nueva entrada [CYCLE]
+  - Cada ciclo genera [CALLBACK] → "Signal detected"
+
+
+✅ CHECKLIST DE ÉXITO (Todos deben estar en verde)
+═══════════════════════════════════════════════════════════════════════════
+
+En logs del bot:
+  ✅ [CYCLE N] aparece (asset cycling funciona)
+  ✅ [1/4] Changing asset aparece (cambio funciona)
+  ✅ [2/4] Waiting for WebSocket data aparece (WebSocket funciona)
+  ✅ [3/4] Analyzing asset aparece (análisis funciona)
+  ✅ [CALLBACK] aparece (callback se ejecuta)
+  ✅ Signal detected aparece (SEÑALES SE GENERAN)
+
+En dashboard:
+  ✅ "ESTADO DEL BOT" = EJECUTANDO
+  ✅ "CONEXIÓN A DB" = CONECTADO
+  ✅ "MONITOR REALTIME" = ACTIVO
+  ✅ "ACTIVOS MONITOREADOS" = 10
+  ✅ "SEÑALES DETECTADAS" > 0
+
+Browser:
+  ✅ 1 pestaña de Quotex abierta
+  ✅ Sin acumulación de pestañas
+
+
+🔴 PROBLEMAS COMUNES
+═══════════════════════════════════════════════════════════════════════════
+
+PROBLEMA: Error "Chrome not found" o "connection refused"
+SOLUCIÓN: 
+  1. Cierra Chrome completamente
+  2. Ejecuta: chrome.exe --remote-debugging-port=9222
+  3. Navega a Quotex
+  4. Reinicia bot
+
+PROBLEMA: Error "Port 5000 already in use"
+SOLUCIÓN:
+  1. Busca qué usa puerto 5000: Get-NetTCPConnection -LocalPort 5000
+  2. Mata proceso: Stop-Process -Name python -Force
+  3. Reinicia bot
+
+PROBLEMA: Ves [CYCLE] pero NO [CALLBACK]
+SOLUCIÓN:
+  1. El análisis no se ejecuta
+  2. Probablemente _wait_for_websocket_data() timeout
+  3. Verifica que Quotex muestre el gráfico del activo correcto
+  4. Si persiste: contacta con el error exacto
+
+PROBLEMA: Ves [CALLBACK] pero NO "Signal detected"
+SOLUCIÓN:
+  1. Callback ejecuta pero signal_generator no genera
+  2. Busca en logs: "[SIGNAL-GEN]" para ver error
+  3. Probablemente: payout < 80%, indicadores fallan, o dataframe insuficiente
+  4. Contacta con el error específico
+
+PROBLEMA: Dashboard sigue mostrando "DESCONOCIDO"
+SOLUCIÓN:
+  1. Recarga página: F5
+  2. Espera 5 segundos
+  3. Vuelve a recargar F5
+  4. Si sigue: bot_instance no registrado en web_interface
+
+
+💡 PRÓXIMOS PASOS DESPUÉS DE INICIAR
+═══════════════════════════════════════════════════════════════════════════
+
+1. Deja el bot ejecutando 5 minutos mínimo
+
+2. Monitorea que genere señales consistentemente
+
+3. Verifica dashboard cada minuto (debe actualizar)
+
+4. Si TODO está verde: Sistema 100% operativo ✅
+
+5. Ahora puedes:
+   - Hacer trades de prueba en demo
+   - Ajustar configuración en config.json
+   - Cambiar activos, timeframes, indicadores
+
+6. Si hay problemas:
+   - Captura los logs: Get-Content bot_output.log -Tail 100
+   - Captura screenshot del dashboard
+   - Contacta con detalles
+
+
+📝 RESUMEN RÁPIDO
+═══════════════════════════════════════════════════════════════════════════
+
+Terminal 1 (Chrome):
+  chrome.exe --remote-debugging-port=9222
+  → Navega a Quotex
+
+Terminal 2 (Bot):
+  python run_bot.py
+  → Espera a que inicie
+
+Terminal 3 (Monitor):
+  Get-Content bot_output.log -Wait | Select-String "[CYCLE]|Signal"
+  → Espera señales
+
+Dashboard:
+  http://localhost:5000
+  → Verifica que muestre datos reales
+
+DURACIÓN: 2-3 minutos
+RESULTADO: Sistema operativo o error claro
+
+
+═══════════════════════════════════════════════════════════════════════════
+                        ¡LISTO PARA COMENZAR!
+═══════════════════════════════════════════════════════════════════════════
+
+Los cambios se han aplicado. El logging es mejor ahora.
+Cuando ejecutes el bot, VERÁS exactamente qué sucede en cada paso.
+
+Ejecuta los 3 pasos arriba y reporta qué ves.
+
+Buena suerte! 🚀
+
+═══════════════════════════════════════════════════════════════════════════

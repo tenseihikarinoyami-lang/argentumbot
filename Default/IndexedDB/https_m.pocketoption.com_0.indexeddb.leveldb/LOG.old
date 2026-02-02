@@ -1,0 +1,13 @@
+2025/10/21-01:33:33.560 2e48 Reusing MANIFEST C:\Users\usuario\Documents\2\Default\IndexedDB\https_m.pocketoption.com_0.indexeddb.leveldb/MANIFEST-000001
+2025/10/21-01:33:33.561 2e48 Recovering log #66
+2025/10/21-01:33:33.562 2e48 Reusing old log C:\Users\usuario\Documents\2\Default\IndexedDB\https_m.pocketoption.com_0.indexeddb.leveldb/000066.log 
+2025/10/21-01:33:33.753 3358 Level-0 table #71: started
+2025/10/21-01:33:33.756 3358 Level-0 table #71: 2064 bytes OK
+2025/10/21-01:33:33.761 3358 Delete type=0 #66
+2025/10/21-01:33:33.761 2e48 Manual compaction at level-0 from '\x00\x13\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x14\x00\x00\x00' @ 0 : 0; will stop at '\x00\x13\x00\x00\x05' @ 958 : 1
+2025/10/21-01:33:33.761 2e48 Compacting 1@0 + 1@1 files
+2025/10/21-01:33:33.764 2e48 Generated table #72@0: 89 keys, 2086 bytes
+2025/10/21-01:33:33.764 2e48 Compacted 1@0 + 1@1 files => 2086 bytes
+2025/10/21-01:33:33.765 2e48 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/21-01:33:33.766 2e48 Delete type=2 #71
+2025/10/21-01:33:33.767 2e48 Manual compaction at level-0 from '\x00\x13\x00\x00\x05' @ 958 : 1 .. '\x00\x14\x00\x00\x00' @ 0 : 0; will stop at (end)

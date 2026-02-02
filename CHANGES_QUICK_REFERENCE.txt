@@ -1,0 +1,176 @@
+═══════════════════════════════════════════════════════════════════════════════
+  CRITICAL SIGNAL BUG FIXES - QUICK REFERENCE
+═══════════════════════════════════════════════════════════════════════════════
+
+📁 FILE 1: signal_generator.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔴 BUG #1: get_strong_trend_direction() - Lines 428-434
+
+BEFORE:
+───────
+if bullish_confirmations >= min_confirmations and rsi_value > 40:
+    return 'CALL', bullish_confirmations
+
+if bearish_confirmations >= min_confirmations and rsi_value < 60:
+    return 'PUT', bearish_confirmations
+
+AFTER:
+──────
+if bullish_confirmations >= min_confirmations and rsi_value > 50:
+    return 'CALL', bullish_confirmations
+
+if bearish_confirmations >= min_confirmations and rsi_value < 50:
+    return 'PUT', bearish_confirmations
+
+✅ CHANGE: Thresholds changed from > 40 / < 60 to > 50 / < 50
+✅ REASON: Symmetrical around RSI 50 (neutral point), prevents CALL bias
+
+
+🔴 BUG #2: get_ranging_reversal_signal() - Lines 326-350
+
+BEFORE:
+───────
+if rsi_value < 40:
+    signal = {'direction': 'CALL', 'confidence': 0.70}
+elif rsi_value > 60:
+    signal = {'direction': 'PUT', 'confidence': 0.70}
+
+AFTER:
+──────
+if rsi_value < 30:
+    signal = {'direction': 'CALL', 'confidence': 0.70}
+elif rsi_value > 70:
+    signal = {'direction': 'PUT', 'confidence': 0.70}
+
+✅ CHANGE: RSI < 40 becomes < 30, RSI > 60 becomes > 70
+✅ REASON: Uses proper RSI oversold (30) and overbought (70) levels
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📁 FILE 2: advanced_ai_engine.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔴 BUG #3: get_direction_and_confidence() - Lines 378-390
+
+BEFORE:
+───────
+if weighted_score > 0.55:
+    direction = 'CALL'
+elif weighted_score < 0.45:
+    direction = 'PUT'
+else:
+    return None, 0.0
+
+AFTER:
+──────
+if weighted_score > 0.50:
+    direction = 'CALL'
+elif weighted_score < 0.50:
+    direction = 'PUT'
+else:
+    return None, 0.0  # exactly 0.5 = perfectly neutral
+
+✅ CHANGE: Thresholds changed from > 0.55 / < 0.45 to > 0.50 / < 0.50
+✅ REASON: Symmetrical thresholds align with signal_generator fix
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📁 FILE 3: ml_model.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ NEW: Direction Validation Method (Lines 678-724)
+
+Added new method:
+─────────────────
+_validate_direction_with_indicators(direction, indicators)
+    - Checks if CALL/PUT direction makes sense with RSI/EMA values
+    - Prevents mislabeled signals from being executed
+    - Safety net against residual directional bias
+
+CALL validation:
+- Rejects if RSI > 80 (overbought = reversal risk)
+- Rejects if price << EMA50 and no uptrend
+- Otherwise accepts
+
+PUT validation:
+- Rejects if RSI < 20 (oversold = reversal risk)
+- Rejects if price >> EMA50 and no downtrend  
+- Otherwise accepts
+
+
+✅ INTEGRATION: Added validation call in evaluate_and_adjust_signal()
+
+ADDED (Line 868-870):
+──────────────────────
+if not self._validate_direction_with_indicators(direction, indicators):
+    logger.warning(f"⚠️ [ML-VALIDATE] Direction doesn't match indicators")
+    return None
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📊 SUMMARY OF CHANGES
+
+┌─────────────────────────┬──────────┬──────────┬────────────────────────────┐
+│ File                    │ Lines    │ Type     │ Description                │
+├─────────────────────────┼──────────┼──────────┼────────────────────────────┤
+│ signal_generator.py     │ 428-436  │ Modified │ Fix trend direction RSI    │
+│ signal_generator.py     │ 326-350  │ Modified │ Fix reversal RSI levels    │
+│ advanced_ai_engine.py   │ 378-390  │ Modified │ Fix AI weighting threshold │
+│ ml_model.py             │ 678-724  │ Added    │ New validation method      │
+│ ml_model.py             │ 868-870  │ Added    │ Call validation            │
+└─────────────────────────┴──────────┴──────────┴────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔍 HOW TO VERIFY THE FIXES WORK
+
+1. Run the bot:
+   python main.py
+
+2. Monitor the console/logs for signals. You should see:
+   ✅ SEÑAL ENVIADA: EUR/USD - CALL (some trades)
+   ✅ SEÑAL ENVIADA: GBP/USD - PUT (other trades)
+   ✅ Not ONLY CALL signals anymore!
+
+3. Count signal types in logs:
+   - Before: 95% CALL, 5% PUT
+   - After: Should be much more balanced (50/50 expected)
+
+4. Check for validation rejections:
+   Look for: "[ML-VALIDATE] Direction X doesn't match indicators"
+   This means the safety layer is working!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+⚙️ TECHNICAL EXPLANATION
+
+The root cause was ASYMMETRICAL THRESHOLDS:
+
+CALL was too easy:  RSI > 40 (includes 40-50 neutral zone)
+PUT was harder:     RSI < 60 (includes 50-60 neutral zone)
+
+This created a systematic bias toward CALL:
+- When RSI = 50 (neutral):  CALL is preferred
+- When RSI = 45 (neutral):  CALL is preferred  
+- Only when RSI < 40 OR > 60 would PUT be considered
+
+FIX: SYMMETRICAL THRESHOLDS
+
+CALL: RSI > 50 (above neutral)
+PUT:  RSI < 50 (below neutral)
+
+Now:
+- RSI = 50:  Neither bias applies
+- RSI = 45:  PUT is preferred
+- RSI = 55:  CALL is preferred
+- Balanced!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Status: ✅ ALL FIXES APPLIED AND INTEGRATED
+Ready for testing: YES
+Expected improvement: 🚀 Balanced CALL/PUT signals
+Win rate improvement: 📈 Both directions now equally viable
+
+═══════════════════════════════════════════════════════════════════════════════

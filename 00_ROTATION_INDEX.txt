@@ -1,0 +1,369 @@
+================================================================================
+SISTEMA DE ROTACIÓN DE ACTIVOS - ÍNDICE COMPLETO
+================================================================================
+
+¡Bienvenido! Este es tu guía para navegar los 10 archivos del sistema.
+
+================================================================================
+🚀 COMIENZA AQUÍ - 3 OPCIONES
+================================================================================
+
+Opción A: Integración Rápida (5 minutos)
+├─ 1. Lee: 00_ROTATION_SYSTEM_QUICK_START.txt
+├─ 2. Copia: 3 pasos de código
+├─ 3. Listo: Ejecuta el bot
+
+Opción B: Entender el Sistema (20 minutos)
+├─ 1. Lee: ROTATION_SYSTEM_SUMMARY.md
+├─ 2. Lee: ROTATION_SYSTEM_INTEGRATION.md
+├─ 3. Copia: ROTATION_IMPLEMENTATION_EXAMPLE.py
+├─ 4. Verifica: ROTATION_VERIFICATION_CHECKLIST.txt
+
+Opción C: Completa (30 minutos)
+├─ 1. Lee todo en este orden
+├─ 2. Ejecuta: python test_rotation_manager.py
+├─ 3. Integra en main.py
+├─ 4. Monitorea los logs
+
+
+================================================================================
+📚 ARCHIVOS POR PROPÓSITO
+================================================================================
+
+IMPLEMENTACIÓN:
+===============
+
+1. asset_rotation_manager.py (15.7 KB)
+   ├─ QUÉ: Módulo principal del sistema
+   ├─ POR QUÉ: Este es el único código que necesitas agregar
+   ├─ CUÁNDO: Copiar a tu proyecto
+   └─ ESTADO: ✅ Listo para producción
+
+2. test_rotation_manager.py (11.4 KB)
+   ├─ QUÉ: 8 tests unitarios
+   ├─ POR QUÉ: Valida que todo funciona correctamente
+   ├─ CUÁNDO: Ejecutar antes de integrar (opcional pero recomendado)
+   └─ COMANDO: python test_rotation_manager.py
+
+
+DOCUMENTACIÓN PRINCIPAL:
+========================
+
+3. 00_ROTATION_SYSTEM_QUICK_START.txt (9.2 KB) ⭐ EMPIEZA AQUÍ
+   ├─ QUÉ: Guía rápida de 3 pasos
+   ├─ POR QUÉ: Entender qué hace el sistema sin tecnicismos
+   ├─ TIEMPO: 5 minutos
+   └─ CONTENIDO: Resumen + 5 pasos + ejemplos
+
+4. ROTATION_SYSTEM_INTEGRATION.md (8.2 KB)
+   ├─ QUÉ: Manual completo de integración
+   ├─ POR QUÉ: Entender cómo integrar en main.py
+   ├─ TIEMPO: 10 minutos
+   └─ CONTENIDO: 7 pasos + flujos + troubleshooting
+
+5. ROTATION_IMPLEMENTATION_EXAMPLE.py (13.7 KB)
+   ├─ QUÉ: Código de ejemplo listo para copiar/pegar
+   ├─ POR QUÉ: Saber exactamente qué cambiar en main.py
+   ├─ TIEMPO: 5 minutos
+   └─ CONTENIDO: Código comentado para cada paso
+
+6. ROTATION_SYSTEM_SUMMARY.md (9.2 KB)
+   ├─ QUÉ: Resumen técnico completo
+   ├─ POR QUÉ: Referencia técnica durante integración
+   ├─ TIEMPO: 10 minutos
+   └─ CONTENIDO: Ventajas + variables + preguntas frecuentes
+
+7. ROTATION_SYSTEM_COMPLETE.md (10 KB)
+   ├─ QUÉ: Este es el resumen ejecutivo completo
+   ├─ POR QUÉ: Visión general de todo el sistema
+   ├─ TIEMPO: 5 minutos
+   └─ CONTENIDO: Qué se implementó + archivos + pasos
+
+
+VERIFICACIÓN & DEBUGGING:
+=========================
+
+8. ROTATION_SYSTEM_LOG_EXAMPLES.txt (12.4 KB)
+   ├─ QUÉ: Ejemplos de logs que verás en ejecución
+   ├─ POR QUÉ: Entender si el sistema funciona correctamente
+   ├─ CUÁNDO: Después de integrar, cuando ejecutes el bot
+   └─ CONTENIDO: 12 escenarios + qué significan + debugging
+
+9. ROTATION_VERIFICATION_CHECKLIST.txt (6.2 KB)
+   ├─ QUÉ: Checklist antes/durante/después
+   ├─ POR QUÉ: Validar que todo está correcto
+   ├─ CUÁNDO: Antes y después de integrar
+   └─ CONTENIDO: Checklist de verificación + testing
+
+10. ROTATION_CONFIG_TEMPLATE.json (3.9 KB)
+    ├─ QUÉ: Configuración recomendada
+    ├─ POR QUÉ: Ejemplo de valores a usar
+    ├─ CUÁNDO: Opcional, para referencia
+    └─ CONTENIDO: Config + modos predefinidos
+
+
+================================================================================
+📋 GUÍA DE LECTURA RECOMENDADA
+================================================================================
+
+OPCIÓN RÁPIDA (15 minutos):
+┌─────────────────────────────────────────────────────────┐
+│ 1. 00_ROTATION_SYSTEM_QUICK_START.txt (5 min)           │
+│ 2. ROTATION_IMPLEMENTATION_EXAMPLE.py (5 min)           │
+│ 3. python test_rotation_manager.py (5 min)              │
+│ ✅ Listo para integrar en main.py                       │
+└─────────────────────────────────────────────────────────┘
+
+OPCIÓN COMPLETA (30 minutos):
+┌─────────────────────────────────────────────────────────┐
+│ 1. 00_ROTATION_SYSTEM_QUICK_START.txt (5 min)           │
+│ 2. ROTATION_SYSTEM_SUMMARY.md (10 min)                  │
+│ 3. ROTATION_SYSTEM_INTEGRATION.md (10 min)              │
+│ 4. ROTATION_IMPLEMENTATION_EXAMPLE.py (5 min)           │
+│ 5. python test_rotation_manager.py (5 min)              │
+│ ✅ Completamente entendido y listo                      │
+└─────────────────────────────────────────────────────────┘
+
+OPCIÓN VERIFICACIÓN (10 minutos):
+┌─────────────────────────────────────────────────────────┐
+│ 1. Integra en main.py (5 min)                           │
+│ 2. python test_rotation_manager.py (2 min)              │
+│ 3. Ejecuta bot y revisa logs [ROTATION-MGR] (3 min)    │
+│ ✅ Sistema funcionando                                  │
+└─────────────────────────────────────────────────────────┘
+
+
+================================================================================
+🎯 FLUJO DE TRABAJO
+================================================================================
+
+PASO 1: ENTENDER
+────────────────
+→ Leer: 00_ROTATION_SYSTEM_QUICK_START.txt
+→ Resultado: Entiendes qué hace el sistema
+
+
+PASO 2: APRENDER A INTEGRAR
+─────────────────────────────
+→ Leer: ROTATION_SYSTEM_INTEGRATION.md
+→ Ver: ROTATION_IMPLEMENTATION_EXAMPLE.py
+→ Resultado: Sabes exactamente qué cambiar
+
+
+PASO 3: VALIDAR
+────────────────
+→ Ejecutar: python test_rotation_manager.py
+→ Resultado: Verificas que el código funciona (8/8 ✅)
+
+
+PASO 4: INTEGRAR
+─────────────────
+→ Copiar: asset_rotation_manager.py a tu proyecto
+→ Editar: main.py siguiendo pasos de ROTATION_IMPLEMENTATION_EXAMPLE.py
+→ Resultado: Sistema integrado en tu bot
+
+
+PASO 5: VERIFICAR
+──────────────────
+→ Ver: ROTATION_SYSTEM_LOG_EXAMPLES.txt
+→ Ejecutar: El bot
+→ Resultado: Verificas logs [ROTATION-MGR]
+
+
+PASO 6: VALIDACIÓN FINAL
+─────────────────────────
+→ Usar: ROTATION_VERIFICATION_CHECKLIST.txt
+→ Probar: Escenarios de prueba
+→ Resultado: Sistema completamente validado
+
+
+================================================================================
+🔍 BUSCA POR PALABRA CLAVE
+================================================================================
+
+¿Dónde encuentro...?
+
+"Cómo integro rápidamente"
+→ 00_ROTATION_SYSTEM_QUICK_START.txt
+
+"Código para copiar/pegar"
+→ ROTATION_IMPLEMENTATION_EXAMPLE.py
+
+"Paso a paso detallado"
+→ ROTATION_SYSTEM_INTEGRATION.md
+
+"Qué logs espero ver"
+→ ROTATION_SYSTEM_LOG_EXAMPLES.txt
+
+"Cómo valido que funciona"
+→ ROTATION_VERIFICATION_CHECKLIST.txt
+
+"Referencia técnica"
+→ ROTATION_SYSTEM_SUMMARY.md
+
+"Preguntas frecuentes"
+→ ROTATION_SYSTEM_SUMMARY.md
+
+"Ejemplos de escenarios"
+→ ROTATION_IMPLEMENTATION_EXAMPLE.py o ROTATION_SYSTEM_LOG_EXAMPLES.txt
+
+"Configuración recomendada"
+→ ROTATION_CONFIG_TEMPLATE.json o ROTATION_SYSTEM_SUMMARY.md
+
+"Tests para validar"
+→ python test_rotation_manager.py
+
+"Troubleshooting"
+→ ROTATION_SYSTEM_INTEGRATION.md o ROTATION_VERIFICATION_CHECKLIST.txt
+
+
+================================================================================
+⚡ ATAJOS RÁPIDOS
+================================================================================
+
+Acción Rápida                          Archivo
+───────────────────────────────────────────────────────────────────────────
+"Dame los 3 pasos principales"        → 00_ROTATION_SYSTEM_QUICK_START.txt
+"Muéstrame código para copiar"        → ROTATION_IMPLEMENTATION_EXAMPLE.py
+"Necesito validar que funciona"       → python test_rotation_manager.py
+"Qué logs debo esperar"              → ROTATION_SYSTEM_LOG_EXAMPLES.txt
+"Entrenamiento completo"              → ROTATION_SYSTEM_INTEGRATION.md
+"Dame el resumen técnico"             → ROTATION_SYSTEM_SUMMARY.md
+"Validación final"                    → ROTATION_VERIFICATION_CHECKLIST.txt
+"Voy a implementar ahora"             → ROTATION_IMPLEMENTATION_EXAMPLE.py
+"Estoy confundido"                    → ROTATION_SYSTEM_SUMMARY.md (FAQ)
+
+
+================================================================================
+✅ CHECKLIST DE LECTURA
+================================================================================
+
+MÍNIMO OBLIGATORIO:
+☐ 00_ROTATION_SYSTEM_QUICK_START.txt
+☐ ROTATION_IMPLEMENTATION_EXAMPLE.py
+☐ python test_rotation_manager.py
+
+RECOMENDADO:
+☐ ROTATION_SYSTEM_INTEGRATION.md
+☐ ROTATION_SYSTEM_LOG_EXAMPLES.txt
+☐ ROTATION_VERIFICATION_CHECKLIST.txt
+
+OPCIONAL PERO ÚTIL:
+☐ ROTATION_SYSTEM_SUMMARY.md
+☐ ROTATION_CONFIG_TEMPLATE.json
+☐ ROTATION_SYSTEM_COMPLETE.md (este documento)
+
+
+================================================================================
+📞 SOPORTE RÁPIDO
+================================================================================
+
+"No entiendo nada"
+→ Leer: 00_ROTATION_SYSTEM_QUICK_START.txt (5 min)
+
+"¿Cómo integro?"
+→ Ver: ROTATION_IMPLEMENTATION_EXAMPLE.py
+
+"¿Está funcionando?"
+→ Buscar: logs con [ROTATION-MGR]
+→ Ver: ROTATION_SYSTEM_LOG_EXAMPLES.txt
+
+"¿Es thread-safe?"
+→ Leer: ROTATION_SYSTEM_SUMMARY.md
+
+"¿Puedo cambiar los valores?"
+→ Leer: ROTATION_IMPLEMENTATION_EXAMPLE.py
+
+"¿Cómo debuggeo?"
+→ Leer: ROTATION_VERIFICATION_CHECKLIST.txt
+
+
+================================================================================
+🎓 ESTRUCTURA DEL SISTEMA
+================================================================================
+
+┌────────────────────────────────────────────────────┐
+│         ASSET ROTATION MANAGER                     │
+│  (asset_rotation_manager.py)                       │
+├────────────────────────────────────────────────────┤
+│                                                    │
+│  ┌─────────────────┐    ┌─────────────────┐       │
+│  │ ML Validation   │    │ Operation Limit │       │
+│  │ (65% min)       │    │ (3 max)         │       │
+│  └────────┬────────┘    └────────┬────────┘       │
+│           │                      │                │
+│           └──────────┬───────────┘                │
+│                      ▼                            │
+│          ┌───────────────────────┐               │
+│          │  Can Execute Signal?  │               │
+│          │  (YES/NO)             │               │
+│          └───────────┬───────────┘               │
+│                      │                            │
+│       ┌──────────────┴──────────────┐            │
+│       ▼                             ▼            │
+│    ✅ EXECUTE                  ❌ REJECT       │
+│    └─┬─────────────────────────────┘            │
+│      │                                           │
+│      ▼                                           │
+│  ┌─────────────────────────────┐               │
+│  │ Register Operation          │               │
+│  │ Lock Asset 🔒               │               │
+│  └──────────┬──────────────────┘               │
+│             │                                  │
+│             ├─────────→ Increment Counter    │
+│             │           (1/3, 2/3, 3/3)      │
+│             │                                  │
+│             └─────────→ When Done:           │
+│                         Close Operation      │
+│                         Unlock Asset 🔓      │
+│                         Check if more...     │
+│                                               │
+└────────────────────────────────────────────────────┘
+
+
+================================================================================
+📊 ESTADÍSTICAS DEL SISTEMA
+================================================================================
+
+Líneas de código:          300+
+Tests incluidos:           8 (8/8 pasando ✅)
+Archivos de documentación: 10
+Peso total:                ~100 KB
+Líneas de documentación:   1000+
+Ejemplos incluidos:        12+
+Escenarios cubiertos:      20+
+
+Estado:        ✅ PRODUCCIÓN
+Thread-safe:   ✅ SÍ (RLock)
+Validado:      ✅ 100% tests
+Documentado:   ✅ SÍ
+
+
+================================================================================
+🚀 COMIENZA AHORA
+================================================================================
+
+1. Lee: 00_ROTATION_SYSTEM_QUICK_START.txt
+   (5 minutos)
+
+2. Ve: ROTATION_IMPLEMENTATION_EXAMPLE.py
+   (5 minutos)
+
+3. Ejecuta: python test_rotation_manager.py
+   (1 minuto)
+
+4. Integra: En main.py
+   (10 minutos)
+
+5. Verifica: Logs [ROTATION-MGR]
+   (contínuo)
+
+📈 Tiempo total: 30 minutos
+
+================================================================================
+
+VERSIÓN: 1.0
+FECHA: 14/01/2026
+STATUS: ✅ LISTO PARA USAR
+
+================================================================================

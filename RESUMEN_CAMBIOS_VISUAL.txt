@@ -1,0 +1,235 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                   RESUMEN VISUAL DE LAS 4 MEJORAS                             ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 1️⃣  ROTACIÓN DE ACTIVOS: 5 MINUTOS MÍNIMO + 3 OPERACIONES                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+ANTES:                          DESPUÉS:
+┌──────────┐                   ┌──────────────────────────────────────┐
+│ Activo A │ (cambio inmediato)│ Activo A                             │
+│ Op 1     │                   │ 10:00-10:05 (espera 5 minutos)      │
+│ Op 2     │                   │   │ Op 1: 10:01 cierra 10:02        │
+│ Op 3     │                   │   │ Op 2: 10:02 cierra 10:04        │
+│ Op 4 (X) │──────────────────>│   │ Op 3: 10:03 cierra 10:05        │
+│ Op 5 (X) │  cambio a Activo B│ 10:05-10:07 (espera cerrar todas)  │
+│ Op 6 (X) │                   │   └─ Todas cierran ✓               │
+└──────────┘                   │ 10:07 Cambio a Activo B             │
+                               └──────────────────────────────────────┘
+
+Resultado: 
+✓ 3 operaciones máximo por activo
+✓ 5 minutos mínimo en activo
+✓ No cambia hasta cerrar todas las operaciones
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 2️⃣  NOTIFICACIONES MEJORADAS CON INDICADORES                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+ANTES:                         DESPUÉS:
+┌──────────────────┐          ┌──────────────────────────────────────┐
+│ NUEVA SEÑAL      │          │ 📈 *NUEVA SEÑAL* 📈                 │
+│ EUR/USD          │          │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
+│ CALL (UP)        │          │ *Activo:* EUR/USD                   │
+│ Precio: 1.08250  │          │ *Dirección:* CALL (UP)              │
+│ Vencimiento: 5min│  ──────> │ *Precio Entrada:* 1.08250           │
+│                  │          │ *Vencimiento:* 5 minutos            │
+│ [Captura]        │          │                                      │
+└──────────────────┘          │ *🧠 Confianza IA/ML:*              │
+                              │   • Estrategia: 78%                │
+                              │   • ML Model: 75%                  │
+                              │                                      │
+                              │ *📊 Indicadores Usados:*            │
+                              │   📊 RSI oversold (28)             │
+                              │      → bounce potential           │
+                              │   🔺 MACD bullish crossover       │
+                              │      → positive momentum          │
+                              │   📈 Price above MA20              │
+                              │      → uptrend confirmed          │
+                              │   💪 Strong trend (ADX 28.5)      │
+                              │      → high quality setup         │
+                              │                                      │
+                              │ [Captura]                          │
+                              └──────────────────────────────────────┘
+
+Resultado: 
+✓ Sabe QUÉ indicadores se usaron
+✓ Sabe POR QUÉ entraron
+✓ Ve análisis detallado antes de operar
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 3️⃣  MONITOR DE NOTICIAS CADA 1 HORA                                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+CONFIGURACIÓN:
+┌────────────────────────────────────────┐
+│  Cada 60 minutos:                      │
+│  1. Verifica noticias forex            │
+│  2. Verifica noticias crypto           │
+│  3. Verifica noticias commodities      │
+│  4. Filtra top 5 relevantes            │
+│  5. Envía a Telegram con resumen+link  │
+└────────────────────────────────────────┘
+
+EJEMPLO DE NOTICIA:
+┌──────────────────────────────────────┐
+│ 📰 *NOTICIA FINANCIERA* 📰            │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
+│ *Categoría:* Forex                   │
+│ *Relevancia:* 🔴🔴🔴                  │
+│ *Fuente:* Bloomberg                  │
+│                                      │
+│ *Fed Signals Pause in Rate Hikes*   │
+│                                      │
+│ 📝 Federal Reserve Chair indicated   │
+│    that the central bank may pause   │
+│    interest rate increases...        │
+│                                      │
+│ 🔗 [Leer artículo completo]          │
+│    (https://bloomberg.com/...)       │
+└──────────────────────────────────────┘
+
+Resultado:
+✓ Informado de noticias importantes
+✓ Puede leer artículo completo
+✓ Sabe relevancia de cada noticia
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 4️⃣  REPORTE ML/IA CADA 2 HORAS                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+CONTENIDO DEL REPORTE:
+┌──────────────────────────────────────────┐
+│ 🤖 REPORTE ML/IA CADA 2 HORAS 🤖        │
+│                                          │
+│ 📊 RENDIMIENTO:                          │
+│   • Total Señales: 287                  │
+│   • Win Rate: 54.2%                     │
+│   • Ganancia: $1,245.50                 │
+│   • Últimas 50: 56.0% ✓                 │
+│                                          │
+│ 🧠 ESTADO DEL MODELO:                   │
+│   ✅ Modelo Entrenado                    │
+│   • Fase: REFINAMIENTO                  │
+│   • Progreso: [██████████░░░░░░] 67%   │
+│   • Señales para siguiente: 213         │
+│                                          │
+│ 💚 SALUD DEL MODELO:                    │
+│   • Estado: 👍 BUENO (score 72/100)    │
+│   • Alertas: Win rate < 55%             │
+│                                          │
+│ 📈 TENDENCIAS:                          │
+│   • General: 📈 Mejorando                │
+│   • Reciente: 📈 Mejorando               │
+│                                          │
+│ 📊 CONFIANZA (últimas 100 señales):     │
+│   • Muy Alta (>80%): 22%                │
+│   • Alta (70-80%): 43%                  │
+│   • Media (60-70%): 25%                 │
+│   • Baja (50-60%): 7%                   │
+│   • Muy Baja (<50%): 3%                 │
+└──────────────────────────────────────────┘
+
+FASES DE APRENDIZAJE:
+┌──────────────────────────────────────┐
+│ 0-50 señales     INICIAL              │
+│ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
+│                                      │
+│ 50-200 señales   ENTRENAMIENTO       │
+│ ████████████░░░░░░░░░░░░░░░░░░░░░░  │ ← Aquí
+│                                      │
+│ 200-500 señales  REFINAMIENTO        │
+│ ████████████████████░░░░░░░░░░░░░░  │
+│                                      │
+│ 500+ señales     OPTIMIZACIÓN        │
+│ ████████████████████████████░░░░░░  │
+└──────────────────────────────────────┘
+
+Resultado:
+✓ Sabe cómo está aprendiendo el modelo
+✓ Ve progreso hacia próxima fase
+✓ Alerta si hay problemas
+✓ Monitora salud del modelo
+
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                           INTEGRACIÓN TOTAL                                   ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+FLUJO COMPLETO DEL BOT:
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                                                                             │
+│  INICIO BOT                                                                 │
+│       ↓                                                                     │
+│  ┌─────────────────┬────────────────┬─────────────────┐                   │
+│  │ Rotation Mgr    │ Enhanced Notif │ News Monitor    │ ML Reporter        │
+│  │ (5min min)      │ (con indicadores)│ (cada 1h)     │ (cada 2h)         │
+│  └────────┬────────┴────────┬────────┴────────┬────────┴────────┬─────────┘
+│           │                 │                  │                 │
+│      Traders               Señales         Noticias            Reports
+│      bloqueados           mejoradas         financieras         de ML
+│      x 5min               con análisis       en Telegram        en Telegram
+│                                                               
+│  OPERATORIA NORMAL (sin cambios)
+│       ↓
+│  GENERA SEÑAL
+│       ↓
+│  ┌─ MEJORA 2 (antes)
+│  │ Envía: análisis de indicadores
+│  │         RSI, MACD, Bollinger, etc.
+│  │         POR QUÉ se generó la señal
+│  │
+│  └─ NOTIFICA TELEGRAM
+│     Envía: captura de pantalla (como antes)
+│
+│  CADA 1 HORA (sin interferir)
+│  ┌─ MEJORA 3
+│  │ Verifica noticias
+│  │ Envía: top 5 noticias con resumen+link
+│  │
+│  └─ NOTIFICA TELEGRAM
+│
+│  CADA 2 HORAS (sin interferir)
+│  ┌─ MEJORA 4
+│  │ Genera reporte ML
+│  │ Envía: win rate, fase, salud, alertas
+│  │
+│  └─ NOTIFICA TELEGRAM
+│
+│  TODO EN PARALELO (no bloquea operatoria)
+│       ↓
+│  OPERACIÓN CONTINÚA NORMAL
+
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                         CÓMO INICIA TODO                                      ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+LOGS AL INICIAR:
+
+[1/5] Starting browser...
+[2/5] Starting signal evaluator...
+[3/5] Loading/Training ML model...
+[4/5] Starting optimization components...
+[5/5] Starting web server...
+[6/6] Starting enhanced features (news, ML reports)...
+
+✅ [ROTATION-MGR] Initialized: Max 3 ops/rotation | Min duration: 5min
+✅ [SIGNAL-NOTIF] EnhancedSignalNotifier initialized
+✅ [NEWS-MONITOR] NewsMonitorTelegram initialized
+✅ [ML-REPORTER] MLPerformanceReporter initialized
+
+[NEWS-MONITOR] Monitoring loop started
+[ML-REPORTER] Reporting loop started
+
+═════════════════════════════════════════════════════════════════════════════════
+                          ¡SISTEMA COMPLETAMENTE INTEGRADO!
+═════════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,248 @@
+================================================================================
+⚡ COMANDOS RÁPIDOS - ASSET ROTATION MANAGER
+================================================================================
+
+📋 VERIFICACIÓN RÁPIDA (30 SEGUNDOS)
+────────────────────────────────────
+
+1. Compilar main.py
+   $ python -m py_compile main.py
+   Esperado: Exit code 0
+
+2. Ejecutar tests
+   $ python test_rotation_manager.py
+   Esperado: "✅ ALL TESTS PASSED!"
+
+3. Ejecutar integration test
+   $ python INTEGRATION_TEST_ROTATION.py
+   Esperado: "✅ INTEGRATION TEST PASSED"
+
+================================================================================
+🚀 INICIAR BOT (CON ROTACIÓN ACTIVA)
+────────────────────────────────────
+
+$ python main.py
+
+El bot automáticamente:
+• Inicializa rotation_manager
+• Valida signales contra límite de 3 ops/activo
+• Registra y cierra operaciones automáticamente
+• Muestra logs [ROTATION-MGR]
+
+================================================================================
+📊 MONITOREAR LOGS EN TIEMPO REAL
+─────────────────────────────────
+
+Opción 1: Monitor con filtro automático
+$ python monitor_rotation_logs.py
+
+Opción 2: Ver logs con grep
+$ grep "[ROTATION-MGR]" logs/trading_bot.log
+
+Opción 3: Última líneas en tiempo real
+$ tail -f logs/trading_bot.log | grep "[ROTATION-MGR]"
+
+Opción 4: Estadísticas rápidas
+$ python monitor_rotation_logs.py --stats
+
+================================================================================
+🔍 BÚSQUEDA DE INFORMACIÓN
+──────────────────────────
+
+¿Qué activos están en rotación?
+$ grep "[ROTATION-MGR]" logs/trading_bot.log | grep "LOCKED\|UNLOCKED"
+
+¿Cuántas operaciones se registraron?
+$ grep -c "registered for" logs/trading_bot.log
+
+¿Cuántas rotaciones se completaron?
+$ grep -c "ROTATION COMPLETE" logs/trading_bot.log
+
+¿Ver progreso específico de EURUSD?
+$ grep "EURUSD" logs/trading_bot.log | grep "[ROTATION-MGR]"
+
+================================================================================
+🔧 CONFIGURACIÓN (PERSONALIZACIÓN)
+──────────────────────────────────
+
+En main.py, línea 149-152, puedes cambiar:
+
+# Aumentar máximo de operaciones
+self.rotation_manager = AssetRotationManager(
+    max_operations_per_rotation=5,  # ← Cambiar a 5 máximo
+    ml_confidence_threshold=0.65
+)
+
+# Aumentar umbral ML
+self.rotation_manager = AssetRotationManager(
+    max_operations_per_rotation=3,
+    ml_confidence_threshold=0.75  # ← Cambiar a 75% mínimo
+)
+
+Luego compilar:
+$ python -m py_compile main.py
+
+================================================================================
+🛠️ OPERACIONES MANUALES
+──────────────────────
+
+Si necesitas resetear una rotación manualmente (desde código):
+
+```python
+# En un script o directamente en el código
+bot.rotation_manager.reset_asset_rotation('EURUSD')
+print(bot.rotation_manager.get_status_report())
+```
+
+O crear un script reset_rotation.py:
+
+```python
+from main import TradingBot
+from logger_config import setup_logger
+
+logger = setup_logger(__name__)
+bot = TradingBot()
+
+# Reset EURUSD
+bot.rotation_manager.reset_asset_rotation('EURUSD')
+logger.info("✅ EURUSD rotation reset")
+
+# Ver estado
+print(bot.rotation_manager.get_status_report())
+```
+
+================================================================================
+📈 INTERPRETACIÓN DE LOGS
+────────────────────────
+
+EURUSD: 🔒 LOCKED | 📊 IN PROGRESS
+├─ Rotation: 1/3
+├─ Active: 1 | Closed: 0
+└─ OP001: CALL @ 1.08500 (ML:75% | 0.0m)
+
+Significado:
+• 🔒 LOCKED = No se pueden registrar más operaciones en EURUSD
+• 📊 IN PROGRESS = Ciclo de rotación activo
+• Rotation: 1/3 = 1 de 3 operaciones completadas
+• Active: 1 = 1 operación actualmente abierta
+• Closed: 0 = 0 operaciones cerradas
+• CALL @ 1.08500 = Dirección y precio de entrada
+• ML:75% = Confianza del modelo de ML
+
+================================================================================
+⚠️ ALERTAS IMPORTANTES
+─────────────────────
+
+1. [ROTATION] ⛔ Señal rechazada para EURUSD
+   ➜ Significa: Assetucanzó límite de 3 ops, no puede operar
+
+2. [ROTATION] ⚠️ ROTATION COMPLETE for EURUSD
+   ➜ Significa: Se completó el ciclo de 3 operaciones
+
+3. [ROTATION] 🔒 Cannot switch to GBPUSD
+   ➜ Significa: No puede cambiar de activo (hay ops activas)
+
+4. Cannot execute OP002 for GBPUSD: ML confidence 55% below threshold 65%
+   ➜ Significa: Confianza ML muy baja, señal rechazada
+
+================================================================================
+🎯 FLUJO TÍPICO DE UNA SESIÓN
+────────────────────────────
+
+1. Bot inicia (python main.py)
+   [ROTATION-MGR] Initialized: Max 3 ops/rotation | ML threshold: 65%
+
+2. Primera señal EURUSD
+   [ROTATION-MGR] ✅ Operation OP001 registered for EURUSD
+   [ROTATION-MGR] 📊 EURUSD: 1/3 ops in rotation
+   [ROTATION-MGR] 🔒 EURUSD LOCKED until all operations complete
+
+3. Operación gana después de 5 minutos
+   [ROTATION-MGR] ✅ Operation OP001 closed: WIN (5.0min)
+   [ROTATION-MGR] 🔓 Asset EURUSD UNLOCKED - ready for next rotation
+
+4. Segunda señal EURUSD
+   [ROTATION-MGR] ✅ Operation OP002 registered for EURUSD
+   [ROTATION-MGR] 📊 EURUSD: 2/3 ops in rotation
+
+5. Y así hasta 3 operaciones...
+   [ROTATION-MGR] ⚠️ ROTATION LIMIT REACHED for EURUSD (3/3)
+
+6. Nueva señal rechazada
+   [ROTATION-MGR] Cannot execute for EURUSD: Asset reached rotation limit
+
+7. Bot cambia a GBPUSD
+   [ROTATION-MGR] ✅ Switching from EURUSD to GBPUSD
+
+================================================================================
+🆘 TROUBLESHOOTING RÁPIDO
+─────────────────────────
+
+P: ¿Por qué mi señal fue rechazada?
+R: Ver log:
+   $ grep "rejected for" logs/trading_bot.log
+
+P: ¿Cuántas operaciones tiene EURUSD?
+R: Ver log más reciente:
+   $ grep "EURUSD" logs/trading_bot.log | tail -1
+
+P: ¿Cómo reseteo la rotación?
+R: En código:
+   bot.rotation_manager.reset_asset_rotation('EURUSD')
+
+P: ¿El bot no está iniciando?
+R: Compilar primero:
+   $ python -m py_compile main.py
+
+P: ¿No veo logs [ROTATION-MGR]?
+R: Buscar en archivo:
+   $ grep -i "rotation" logs/trading_bot.log
+
+================================================================================
+📞 REFERENCIA RÁPIDA DE MÉTODOS
+────────────────────────────────
+
+En el código puedes usar:
+
+# Validar si se puede ejecutar una señal
+can_execute, reason = bot.rotation_manager.can_execute_signal('EURUSD', 0.75)
+
+# Registrar una operación
+success = bot.rotation_manager.register_operation(
+    asset='EURUSD',
+    operation_id='OP001',
+    direction='CALL',
+    entry_price=1.0850,
+    ml_confidence=0.75,
+    timeframe_minutes=1
+)
+
+# Cerrar una operación
+bot.rotation_manager.close_operation(
+    asset='EURUSD',
+    operation_id='OP001',
+    result='win',
+    exit_price=1.0860
+)
+
+# Ver progreso
+progress = bot.rotation_manager.get_rotation_progress('EURUSD')
+# Retorna: {
+#   'operations_count': 2,
+#   'max_operations': 3,
+#   'remaining': 1,
+#   'rotation_complete': False
+# }
+
+# Ver estado de todos
+report = bot.rotation_manager.get_status_report()
+print(report)
+
+# Resetear rotación
+bot.rotation_manager.reset_asset_rotation('EURUSD')
+
+# Ver activos bloqueados
+locked = bot.rotation_manager.get_locked_assets()
+# Retorna: ['EURUSD', 'GBPUSD']
+
+================================================================================

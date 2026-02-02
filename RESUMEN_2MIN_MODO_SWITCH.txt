@@ -1,0 +1,96 @@
+RESUMEN 2 MINUTOS - FIX DE CAMBIO DE MODO
+═════════════════════════════════════════
+
+PROBLEMA:
+❌ "Error: Failed to switch mode" al cambiar modo en la interfaz web
+
+CAUSA:
+• Falta validación en web_interface.py
+• Falta logging detallado para debugging
+• Errores no manejados en JavaScript
+
+SOLUCION APLICADA:
+✅ 3 archivos mejorados:
+   1. web_interface.py → endpoint /api/set_mode con validación completa
+   2. phase1_integration.py → logging detallado en set_operation_mode
+   3. JavaScript → mejor manejo de errores y feedback
+
+COMO VERIFICAR:
+
+Opción 1 (RAPIDA - 30 segundos):
+────────────────────────────────
+Terminal 1:
+  python main.py
+
+Terminal 2:
+  python TEST_MODE_SWITCH.py
+
+Resultado esperado: ✅ SUCCESS para cada modo
+
+
+Opción 2 (VISUAL - 1 minuto):
+─────────────────────────────
+1. http://localhost:5000
+2. Haz clic en "Automático"
+3. Capital: 1000, Riesgo: 1
+4. Haz clic en "Confirmar"
+
+Resultado: ✅ "Modo cambiado a AUTO"
+
+
+Opción 3 (TECHNICAL - 2 minutos):
+──────────────────────────────────
+F12 → Console → Ejecuta:
+  fetch('/api/set_mode', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+          mode: 'AUTO',
+          capital: 1000,
+          risk_per_trade: 0.01
+      })
+  }).then(r => r.json()).then(d => console.log(d))
+
+Busca: "status": "success"
+
+
+LOGS QUE DEBERAS VER:
+─────────────────────
+[API] Received set_mode request: mode=AUTO
+[PHASE1] Setting operation mode: AUTO
+[PHASE1] Successfully set mode to AUTO
+[MODE] Successfully switched to AUTO mode
+
+Si ves esto, ¡TODO FUNCIONA! ✅
+
+
+QUE CAMBIO:
+───────────
+Antes:  Mensaje genérico "Failed to switch mode" sin detalles
+Ahora:  Mensajes específicos en cada paso: "Capital inválido", "Bot no iniciado", etc.
+
+Antes:  Logs vacíos sin rastrear qué pasó
+Ahora:  Logs detallados [API] y [PHASE1] mostrando cada paso
+
+Antes:  Errores silenciosos en JavaScript
+Ahora:  Validación de campos y errores claros en pantalla
+
+
+ARCHIVOS CREADOS PARA TESTING:
+──────────────────────────────
+• TEST_MODE_SWITCH.py - Script para testear todos los modos
+• MODO_SWITCH_FIX.md - Documentación técnica completa
+• FIX_MODO_SWITCH_RESUMEN.txt - Resumen visual del fix
+• INSTRUCCIONES_FIX_MODO_SWITCH.txt - Paso a paso detallado
+• RESUMEN_2MIN_MODO_SWITCH.txt - Este archivo
+
+
+PRÓXIMO PASO:
+─────────────
+python TEST_MODE_SWITCH.py
+
+Si todos pasan: ✅ El fix funciona
+Si alguno falla: Busca el error en los logs del bot
+
+
+═════════════════════════════════════════════════════════════════════════════════

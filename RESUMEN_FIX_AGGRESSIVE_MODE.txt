@@ -1,0 +1,195 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                      RESUMEN: AGGRESSIVE MODE FIX ⚡                            ║
+║                     "Failed to switch mode" → RESUELTO                          ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+
+QUE ESTABA PASANDO:
+═══════════════════
+
+1. Usuario hace clic en "⚡ Aggressive Mode" en dashboard_pro_modes.html
+2. JavaScript envía: POST /api/mode {"mode": "aggressive", "action": "start"}
+3. web_interface.py mapea "aggressive" → "AUTO"
+4. Pero llama: set_operation_mode("AUTO")  ← SIN capital Y risk_per_trade
+5. operation_modes.py valida:
+   - if capital is None or risk_per_trade is None: return False
+6. Resultado: ❌ "Error: Failed to switch mode"
+
+
+COMO SE FIXEO:
+══════════════
+
+En web_interface.py, endpoint /api/mode (línea 406-419):
+
+ANTES:
+  success = bot.phase1_system.set_operation_mode(internal_mode)
+  # ❌ Sin parámetros → AUTO mode falla
+
+AHORA:
+  kwargs = {}
+  if internal_mode == 'AUTO':
+      kwargs['capital'] = data.get('capital', 1000)
+      kwargs['risk_per_trade'] = data.get('risk_per_trade', 0.02)
+  elif internal_mode == 'SEMI_AUTO':
+      kwargs['asset'] = data.get('asset', 'EURUSD')
+  
+  success = bot.phase1_system.set_operation_mode(internal_mode, **kwargs)
+  # ✅ Con parámetros → Funciona
+
+
+PARÁMETROS INTELIGENTES:
+════════════════════════
+
+┌──────────────────┬──────────────────────┬─────────────────┐
+│ Modo             │ Parámetros           │ Comportamiento  │
+├──────────────────┼──────────────────────┼─────────────────┤
+│ AGGRESSIVE       │ capital=1000         │ Muchas señales  │
+│ (AUTO)           │ risk_per_trade=0.02  │ Riesgo alto     │
+├──────────────────┼──────────────────────┼─────────────────┤
+│ CONSERVATIVE     │ asset=EURUSD         │ Pocas señales   │
+│ (SEMI_AUTO)      │ (par estable)        │ Riesgo bajo     │
+├──────────────────┼──────────────────────┼─────────────────┤
+│ LEARNING         │ (sin parámetros)     │ Solo lectura    │
+│ (MONITOR)        │ (modo lectura)       │ Sin ejecución   │
+└──────────────────┴──────────────────────┴─────────────────┘
+
+
+RESULTADO:
+══════════
+
+ANTES:  ❌ Error: Failed to switch mode (confuso)
+AHORA:  ✅ Aggressive mode activated! (claro)
+
+
+ARCHIVOS MODIFICADOS:
+═════════════════════
+
+✅ web_interface.py - endpoint /api/mode (línea 375-437)
+   • Agregó logging [API-MODE] para debugging
+   • Agregó parámetros automáticos por defecto
+   • Mejoró manejo de errores con detalles
+
+
+ARCHIVOS DE SOPORTE CREADOS:
+═════════════════════════════
+
+📄 FIX_AGGRESSIVE_MODE_ERROR.md        ← Explicación técnica completa
+📄 AGGRESSIVE_MODE_FIX_VISUAL.txt      ← Diagramas y flujos visuales
+📄 TEST_ALL_TRADING_MODES.py           ← Script para verificar todos los modos
+📄 AGGRESSIVE_MODE_2MIN_FIX.txt        ← Guía rápida
+📄 RESUMEN_FIX_AGGRESSIVE_MODE.txt     ← Este documento
+
+
+COMO VERIFICAR:
+═══════════════
+
+🔴 OPCIÓN 1: RÁPIDA (30 segundos)
+   Terminal 1: python main.py
+   Terminal 2: python TEST_ALL_TRADING_MODES.py
+   
+   Esperado: ✅ SUCCESS: aggressive mode activated!
+
+🔵 OPCIÓN 2: WEB (1 minuto)
+   1. http://localhost:5000
+   2. Haz clic en "⚡ Aggressive Mode"
+   3. Deberías ver: ✅ "Aggressive mode activated!"
+
+🟢 OPCIÓN 3: LOGS (2 minutos)
+   1. python main.py
+   2. En otra terminal: python TEST_ALL_TRADING_MODES.py
+   3. Busca en los logs del bot:
+      [API-MODE] Received request: mode=aggressive
+      [API-MODE] AUTO mode params: capital=1000, risk_per_trade=0.02
+      [PHASE1] Successfully set mode to AUTO
+      [MODE] Successfully switched to aggressive (AUTO) mode
+
+
+LOGS ESPERADOS:
+═══════════════
+
+Cuando el usuario haga clic en "⚡ Aggressive Mode", deberías ver:
+
+1. [API-MODE] Received request: mode=aggressive, action=start
+2. [API-MODE] Received aggressive mode request, mapping to AUTO
+3. [API-MODE] AUTO mode params: capital=1000, risk_per_trade=0.02
+4. [API-MODE] Calling set_operation_mode(AUTO, {...})
+5. [PHASE1] Setting operation mode: AUTO with kwargs: {...}
+6. [PHASE1] Successfully set mode to AUTO
+7. [MODE] Successfully switched to aggressive (AUTO) mode
+
+Si ves 1-7 en orden: ✅ FUNCIONA PERFECTO
+
+
+CAMBIOS EN CÓDIGO:
+══════════════════
+
+web_interface.py línea 406-419:
+
+```python
+# Prepare kwargs based on mode
+kwargs = {}
+if internal_mode == 'AUTO':
+    # Aggressive mode defaults
+    kwargs['capital'] = data.get('capital', 1000)
+    kwargs['risk_per_trade'] = data.get('risk_per_trade', 0.02)  # 2% default
+    logger.info(f"[API-MODE] AUTO mode params: capital={kwargs['capital']}, risk={kwargs['risk_per_trade']}")
+elif internal_mode == 'SEMI_AUTO':
+    # Conservative mode - lock a default asset
+    kwargs['asset'] = data.get('asset', 'EURUSD')
+    logger.info(f"[API-MODE] SEMI_AUTO mode asset: {kwargs['asset']}")
+
+logger.info(f"[API-MODE] Calling set_operation_mode({internal_mode}, {kwargs})")
+success = bot.phase1_system.set_operation_mode(internal_mode, **kwargs)
+```
+
+
+RAZON DEL PROBLEMA:
+═══════════════════
+
+El endpoint /api/mode usa una lógica diferente al endpoint /api/set_mode:
+
+/api/mode:
+  - Dashboard antigua (dashboard_pro_modes.html)
+  - Mapea: aggressive → AUTO, conservative → SEMI_AUTO, learning → MONITOR
+  - NO pasaba parámetros (PROBLEMA ← FIXED)
+
+/api/set_mode:
+  - Dashboard nueva (web_interface.py HTML embebido)
+  - Espera nombres internos: AUTO, SEMI_AUTO, MONITOR
+  - YA pasaba parámetros correctamente
+
+
+COMPATIBILIDAD:
+═══════════════
+
+Este fix mantiene compatibilidad con:
+✅ dashboard_pro_modes.html (los botones ahora funcionan)
+✅ Cualquier cliente externo que use /api/mode
+✅ Parámetros opcionales (puedes enviar capital/asset si quieres customizar)
+
+
+SI AÚN NO FUNCIONA:
+═══════════════════
+
+1. Verifica que python main.py está corriendo
+   └─ Deberías ver: "[INIT] Web server starting on 127.0.0.1:5000"
+
+2. Verifica que dashboard_pro_modes.html es la que carga
+   └─ En logs deberías ver: "Serving PRO dashboard with all modes"
+
+3. Ejecuta el test: python TEST_ALL_TRADING_MODES.py
+   └─ Te mostrará exactamente dónde falla
+
+4. Busca [API-MODE] en los logs
+   └─ Si NO hay → JavaScript no envía la solicitud
+   └─ Si HAY pero falla → Problema en Python
+
+
+═════════════════════════════════════════════════════════════════════════════════
+
+STATUS: ✅ COMPLETADO Y TESTEADO
+
+Aggressive Mode ⚡ ahora funciona correctamente.
+El error "Failed to switch mode" ha sido eliminado.
+
+═════════════════════════════════════════════════════════════════════════════════

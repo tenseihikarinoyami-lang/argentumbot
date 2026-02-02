@@ -1,0 +1,30 @@
+================================================================================
+                              INICIO RAPIDO (30 SEGUNDOS)
+================================================================================
+
+PASO 1: Abre File Explorer (Windows Key + E)
+
+PASO 2: Ve a: C:\Users\usuario\Documents\2
+
+PASO 3: Haz DOBLE CLICK en: RUN_BOT.bat
+
+PASO 4: ¡Listo! El bot inicia automáticamente
+
+================================================================================
+QUÉ VERÁS:
+================================================================================
+
+1. Ventana negra (comandos)
+2. Browser se abre (Quotex)
+3. Dashboard: http://localhost:8080
+4. Señales generándose en tiempo real
+
+================================================================================
+LISTO. ESO ES TODO.
+
+Para más detalles, lee:
+  - CUAL_BAT_USAR.txt
+  - START_BOT_WITH_FIXES.txt
+  - CAMBIOS_FINALES_RESUMEN.txt
+
+================================================================================

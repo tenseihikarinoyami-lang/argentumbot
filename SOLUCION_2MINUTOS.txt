@@ -1,0 +1,67 @@
+SOLUCION: Async Signals + Web Controls (2 minutos)
+===================================================
+
+ERROR #1
+--------
+'WebInterface' object has no attribute 'add_signal'
+Cuando procesa signals asincronicos.
+
+SOLUCION: Se agregó método add_signal() en clase WebInterface (web_interface.py, linea 937)
+
+ERROR #2
+--------
+No hay botones para controlar el bot (start/stop/pause/resume) en la interfaz web
+
+SOLUCION: 
+- Agregado endpoint /api/bot/control (web_interface.py, linea 507)
+- Agregada sección "Control de Automatización" en HTML (web_interface.py, linea 139)
+- Agregada función JavaScript botControl() (web_interface.py, linea 192)
+
+RESUMEN DE CAMBIOS
+==================
+
+web_interface.py:
+
+1. Linea 111-123: CSS para botones (control-btn-start, stop, pause, resume)
+2. Linea 139-151: HTML con 4 botones + indicador de estado
+3. Linea 192-238: JavaScript para controlar bot desde navegador
+4. Linea 507-570: Endpoint /api/bot/control (start/stop/pause/resume/status)
+5. Linea 857-881: Registrar WebInterface con async processor
+6. Linea 937-956: Metodo add_signal() en clase WebInterface
+
+VERIFICACION RAPIDA
+===================
+
+Abre web_interface.py y busca:
+
+1. "def add_signal" → Debe estar en la clase WebInterface (linea ~937)
+2. "@app.route('/api/bot/control'" → Debe haber endpoint (linea ~507)
+3. "Control de Automatización" → Debe estar en HTML (linea ~139)
+
+Si encuentras los 3, TODO ESTA ARREGLADO.
+
+COMO PROBAR
+===========
+
+1. Inicia bot: python run_argentum.py
+2. Abre: http://localhost:5000
+3. Deberías ver:
+   - Sección "Control de Automatización" arriba
+   - Botones: Iniciar, Pausar, Reanudar, Detener
+   - Indicador de estado (DETENIDO / EJECUTÁNDOSE)
+   - Tabla de señales sin errores
+
+RESULTADO
+=========
+
+ANTES:
+- Error de 'add_signal'
+- No hay botones
+
+AHORA:
+- Sin errores
+- Botones funcionan
+- Se puede controlar bot desde web
+- Señales se ven en tabla en tiempo real
+
+LISTO!

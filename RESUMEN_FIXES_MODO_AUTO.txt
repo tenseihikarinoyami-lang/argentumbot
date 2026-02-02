@@ -1,0 +1,206 @@
+================================================================================
+RESUMEN EJECUTIVO: FIXES PARA SEÑALES PUT EN MODO AUTO
+================================================================================
+Fecha: 2025-12-17
+Problema: Bot en modo AUTO genera señales PUT pero NO las ejecuta
+Estado: ✓ ARREGLADO - 6/6 fixes verificados
+
+================================================================================
+PROBLEMA REPORTADO
+================================================================================
+En los logs del bot se veía:
+- ✓ "✅ [Oscillator] OVERBOUGHT signal for PUT"  (Señal generada)
+- ✓ "✓ Fallback PUT in uptrend"                   (Fallback creado)
+- ✓ Señal en async processor                      (Encolada)
+- ✗ Pero NO se ejecutaba el trade
+- ✗ "❌ No signal generated for GBP/USD"         (Rechazada silenciosamente)
+
+================================================================================
+CAUSAS RAÍZ IDENTIFICADAS
+================================================================================
+
+1. ERROR EN SQLITE3.ROW (Crítico)
+   Archivo: database.py línea 372
+   Problema: get_signals_by_date() devolvía Row objects en lugar de dicts
+   Efecto: ML model.train() crasheaba con "'sqlite3.Row' object has no attribute 'get'"
+   Fix: Convertir [dict(row) for row in data]
+   
+2. ML MODEL REJECTABA PUT SIGNALS
+   Archivo: main.py líneas 450-456
+   Problema: Si ML model rechazaba un signal (return None), se ignoraba
+   Efecto: En AUTO mode debería forzar ejecución de señales trend-aligned
+   Fix: Agregar fallback que ejecute original signal si ML rechaza en AUTO mode
+   
+3. FLAG trend_aligned NO SE ASIGNABA
+   Archivo: main.py líneas 343, 346
+   Problema: Fallback signals no marcados como 'trend_aligned'
+   Efecto: No se diferenciaban de otras señales
+   Fix: Agregar 'trend_aligned': True a los fallback signals
+   
+4. LÓGICA NULL_POINTER
+   Archivo: main.py línea 454
+   Problema: Trataba de hacer signal_data.get() después de que era None
+   Efecto: Confusión en logs
+   Fix: Guardar 'original_direction' antes de llamar ML model
+
+================================================================================
+CAMBIOS REALIZADOS
+================================================================================
+
+FILE: database.py
+────────────────────────────────────────────────────────────────────────────────
+LÍNEA 372 (método get_signals_by_date):
+  
+  ANTES:
+    return data
+    
+  DESPUÉS:
+    return [dict(row) for row in data]  # Convertir Row objects a dicts
+
+
+FILE: main.py
+────────────────────────────────────────────────────────────────────────────────
+LÍNEA 343 (Fallback CALL signal):
+
+  ANTES:
+    signal = {'asset': asset, 'direction': 'CALL', 'confidence': 0.55, 'expiration_minutes': 1}
+    
+  DESPUÉS:
+    signal = {'asset': asset, 'direction': 'CALL', 'confidence': 0.55, 'expiration_minutes': 1, 'trend_aligned': True}
+
+
+LÍNEA 346 (Fallback PUT signal):
+
+  ANTES:
+    signal = {'asset': asset, 'direction': 'PUT', 'confidence': 0.55, 'expiration_minutes': 1}
+    
+  DESPUÉS:
+    signal = {'asset': asset, 'direction': 'PUT', 'confidence': 0.55, 'expiration_minutes': 1, 'trend_aligned': True}
+
+
+LÍNEAS 451-468 (AUTO mode ML fallback):
+
+  ANTES:
+    signal_data = self.ml_model.evaluate_and_adjust_signal(signal_data, indicators_1m)
+    if signal_data is None:
+        logger.info(...)
+        return  # ❌ Rechaza la señal sin importar el modo
+        
+  DESPUÉS:
+    original_direction = signal_data.get('direction', 'UNKNOWN')  # Guardar ANTES
+    adjusted_signal = self.ml_model.evaluate_and_adjust_signal(signal_data, indicators_1m)
+    
+    if adjusted_signal is None:
+        if is_auto_mode:  # ✓ En AUTO mode, usar signal original
+            signal_data['ml_probability'] = 0.50
+            signal_data['ml_model_used'] = 'skipped_in_auto_mode'
+            signal_data['trend_aligned'] = True
+        else:  # En otros modos, rechazar
+            return
+    else:
+        signal_data = adjusted_signal
+
+================================================================================
+FLUJO CORREGIDO EN AUTO MODE
+================================================================================
+
+ANTES (Roto):
+  Signal generada (PUT, RSI > 65)
+    ↓
+  ML model evalúa
+    ↓
+  Si ML rechaza → RETORNA SIN EJECUTAR (❌ BUG)
+    ↓
+  Trade NUNCA se coloca
+
+DESPUÉS (Arreglado):
+  Signal generada (PUT, RSI > 65) + trend_aligned=True
+    ↓
+  ML model evalúa
+    ↓
+  Si ML APRUEBA → Ejecuta trade con probabilidad ML ✓
+  Si ML RECHAZA en AUTO mode → EJECUTA CON trend_aligned=True ✓
+  Si ML RECHAZA en otros modos → Rechaza normalmente ✓
+    ↓
+  Trade se coloca correctamente
+
+================================================================================
+IMPACTO DE LOS FIXES
+================================================================================
+
+Win Rate:
+  - ANTES: Solo señales aprobadas por ML → Baja frecuencia, false confidence alta
+  - DESPUÉS: Señales trend-aligned siempre ejecutan → Más datos para el modelo
+
+Ejecución en AUTO mode:
+  - ANTES: Modo AUTO era ignorado, ML decidía todo
+  - DESPUÉS: AUTO mode fuerza ejecución de signals válidos
+
+Crashes del ML model:
+  - ANTES: Error: "'sqlite3.Row' object has no attribute 'get'"
+  - DESPUÉS: ML model entrena sin errores
+
+================================================================================
+VERIFICACIÓN DE FIXES
+================================================================================
+
+Se ejecutó script de verificación: VERIFY_FIXES.py
+
+Resultado: [SUCCESS] ALL FIXES VERIFIED SUCCESSFULLY
+✓ Check 1: sqlite3.Row conversion verified
+✓ Check 2: Fallback CALL with trend_aligned verified  
+✓ Check 3: Fallback PUT with trend_aligned verified
+✓ Check 4: AUTO mode ML fallback logic verified
+✓ Check 5: Original direction saved before ML call verified
+✓ Check 6: Old buggy code removed verified
+
+================================================================================
+PRÓXIMOS PASOS
+================================================================================
+
+1. REINICIAR BOT:
+   python main.py
+   
+2. MONITOREAR LOGS PARA PUT SIGNALS:
+   Buscar en los logs:
+   - "[Oscillator] OVERBOUGHT signal for PUT"
+   - "[Callback] ✓ Fallback PUT in uptrend"
+   - "[REAL-TIME] Signal detected for GBP/USD: PUT"
+   - "[TRADE_EXEC] PUT button clicked successfully"
+   
+3. VERIFICAR EJECUCIÓN:
+   - Contar trades PUT vs CALL
+   - Verificar que PUT signals se ejecutan incluso si RSI está en rango normal
+   - Confirmar que win_rate mejora
+   
+4. MONITOREAR REENTRENAMIENTO ML:
+   - "[MAINT] 🧠 Retraining ML model..." (Sin errores)
+   - "[MAINT] Retrieved X signals from database"
+   - Sin error: "'sqlite3.Row' object has no attribute 'get'"
+
+================================================================================
+ARCHIVOS RELACIONADOS
+================================================================================
+
+Documentación:
+- CRITICAL_FIXES_AUTO_MODE_PUT_SIGNALS.md  (Análisis detallado)
+- VERIFY_FIXES.py                           (Script de verificación)
+- RESUMEN_FIXES_MODO_AUTO.txt              (Este archivo)
+
+Código arreglado:
+- database.py                               (1 línea modificada)
+- main.py                                   (4 secciones modificadas)
+
+================================================================================
+CONCLUSIÓN
+================================================================================
+
+El bot en modo AUTO now debería:
+✓ Generar PUT signals correctamente
+✓ Ejecutarlas cuando la tendencia está alineada (RSI > 65, Price > EMA)
+✓ No filtrar agresivamente con ML model en AUTO mode
+✓ Mantener estadísticas precisas para reentrenamiento
+
+Win rate debería mejorar con más datos de signals reales siendo ejecutadas.
+
+================================================================================

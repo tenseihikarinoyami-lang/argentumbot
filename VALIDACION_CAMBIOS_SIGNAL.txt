@@ -1,0 +1,193 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║             VALIDACIÓN DE CAMBIOS - LÓGICA CALL/PUT                            ║
+║                    CHECKLIST DE VERIFICACIÓN                                   ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+
+PASO 1: VERIFICAR ARCHIVOS MODIFICADOS
+───────────────────────────────────────
+
+✓ Archivo modificado: signal_generator.py
+
+   Cambios esperados:
+   [ ] Línea 312: (rsi_value < 30 and stoch_k < 25)
+   [ ] Línea 317: (rsi_value > 70 and stoch_k > 75)
+   [ ] Línea 340: rsi_val < 25 and stoch_k_val < 20
+   [ ] Línea 345: rsi_val > 75 and stoch_k_val > 80
+   [ ] Línea 397: rsi_value > 40
+   [ ] Línea 402: rsi_value < 60
+   [ ] Línea 519: rsi < 30 and (stoch_k < 25 and stoch_d < 25)
+   [ ] Línea 529: rsi > 70 and (stoch_k > 75 and stoch_d > 75)
+
+Verificar comando:
+   grep -n "< 30 and stoch_k" signal_generator.py
+   → Debe mostrar línea 312
+
+═══════════════════════════════════════════════════════════════════════════════
+
+PASO 2: VERIFICAR SINTAXIS PYTHON
+──────────────────────────────────
+
+Comando para validar que no hay errores sintácticos:
+
+   python -m py_compile signal_generator.py
+   
+Resultado esperado:
+   (Sin errores, sin output)
+
+Si hay error:
+   → El archivo tiene problemas sintácticos
+   → Revisar los cambios
+
+═══════════════════════════════════════════════════════════════════════════════
+
+PASO 3: REINICIAR BOT
+─────────────────────
+
+1. Detener bot actual (si está corriendo)
+   - Ctrl+C en PowerShell
+
+2. Esperar 5 segundos
+
+3. Reiniciar:
+   
+   cd "c:\Users\usuario\Documents\2"
+   python main.py
+
+═══════════════════════════════════════════════════════════════════════════════
+
+PASO 4: MONITOREAR LOS PRIMEROS 20 TRADES
+──────────────────────────────────────────
+
+Buscar en los logs patrones como:
+
+✅ [Rango] REVERSIÓN (CALL) - RSI: XX.X, K: XX.X
+   → RSI debe estar ALREDEDOR de < 30
+   
+✅ [Rango] REVERSIÓN (PUT) - RSI: XX.X, K: XX.X
+   → RSI debe estar ALREDEDOR de > 70
+
+✅ [Oscillator] OVERSOLD signal for CALL - RSI: XX.X, K: XX.X
+   → RSI debe estar < 30
+   → K debe estar < 25
+
+✅ [Oscillator] OVERBOUGHT signal for PUT - RSI: XX.X, K: XX.X
+   → RSI debe estar > 70
+   → K debe estar > 75
+
+═══════════════════════════════════════════════════════════════════════════════
+
+PASO 5: COMPARACIÓN CALL vs PUT
+────────────────────────────────
+
+Después de 50 operaciones:
+
+Esperar ver aproximadamente:
+   - 25 CALL trades
+   - 25 PUT trades
+   
+Si ve:
+   - 40 CALL, 10 PUT → Aún hay sesgo (revisar logs)
+   - 25 CALL, 25 PUT → ✓ Perfecto
+
+Cómo contar:
+   En los logs, buscar líneas que digan:
+   "[TRADE_EXEC] 🎯 Placing trade #XXXX: ASSET CALL/PUT"
+
+═══════════════════════════════════════════════════════════════════════════════
+
+PASO 6: VALIDAR DIRECCIONES VISUALMENTE
+─────────────────────────────────────────
+
+Después de 10 trades, verificar algunos manualmente:
+
+1. Tomar un trade CALL del log
+2. Mirar el gráfico en esa fecha/hora
+3. Verificar: ¿Estaba el precio en OVERSOLD? ¿Confirmó?
+
+1. Tomar un trade PUT del log
+2. Mirar el gráfico en esa fecha/hora
+3. Verificar: ¿Estaba el precio en OVERBOUGHT? ¿Confirmó?
+
+═══════════════════════════════════════════════════════════════════════════════
+
+PASO 7: MÉTRICAS DE ÉXITO (DESPUÉS DE 100+ TRADES)
+───────────────────────────────────────────────────
+
+Métrica                    Antes      Después     ✓ Aceptable
+─────────────────────────────────────────────────────────
+Total Operaciones          1394       1494+       Más operaciones
+Win Rate                   37.3%      43%+        +5-10%
+Win Count                  520        644+        Más wins
+Loss Count                 874        850-        Menos losses
+Profit                     -$125.55   $0+         Positivo
+Average Trade Profit       -$0.09     $0.1+       Positivo
+
+═══════════════════════════════════════════════════════════════════════════════
+
+PASO 8: LOGS PARA VERIFICAR PROBLEMAS
+──────────────────────────────────────
+
+Si algo sale mal, buscar estos patrones:
+
+⚠️ "Error in signal generation" → Problema en el código
+⚠️ "ValueError" → Problema con datos
+⚠️ "No signal generated" → Demasiado restrictivo (ajustar umbrales)
+⚠️ Muchas CALL seguidas → Aún hay sesgo
+
+═══════════════════════════════════════════════════════════════════════════════
+
+PASO 9: AJUSTES SI ES NECESARIO
+────────────────────────────────
+
+Si después de 100 trades:
+
+CASO A: Win Rate = 37-40% (No mejoró)
+   Posibles causas:
+   - Umbrales aún demasiado relajados
+   - Problema en otro módulo (no en signal_generator.py)
+   Acción:
+   - Revisar si hay cambios en otros archivos
+   - Considerar más cambios
+
+CASO B: Win Rate = 50%+ (Excelente)
+   ✓ Los cambios funcionan
+   Acción:
+   - Mantener configuración
+   - Considerar pequeños ajustes fine-tune
+
+CASO C: Muchos "No signal generated"
+   Problema:
+   - Umbrales demasiado estrictos
+   Acción:
+   - Relajar un poco los umbrales
+   - Ejemplo: RSI < 30 → RSI < 32
+
+═══════════════════════════════════════════════════════════════════════════════
+
+PASO 10: DOCUMENTO FINAL
+────────────────────────
+
+Documentar:
+   □ Fecha de implementación: ________________
+   □ Win rate antes: 37.3%
+   □ Win rate después: _________________
+   □ Cambio porcentual: _________________
+   □ Cambios adicionales requeridos: _________________
+
+═══════════════════════════════════════════════════════════════════════════════
+
+APOYO RÁPIDO:
+─────────────
+
+Pregunta: ¿Cómo sé si está funcionando?
+Respuesta: Compara win_rate después de 200 trades
+
+Pregunta: ¿Cuánto tiempo hasta ver resultados?
+Respuesta: Mínimo 100 trades (3-4 horas si trades rápidos)
+
+Pregunta: ¿Qué si empeora?
+Respuesta: Revertir cambios o aumentar umbrales ligeramente
+
+═══════════════════════════════════════════════════════════════════════════════

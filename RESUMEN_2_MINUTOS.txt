@@ -1,0 +1,39 @@
+================================================================================
+                         RESUMEN 2 MINUTOS
+================================================================================
+
+PROBLEMA:
+  403 operaciones, TODAS en "OPEN", 0% win rate, historial vacío
+
+CAUSA RAÍZ (3 bugs):
+  1. database.py: Métodos anidados inaccesibles → no guarda historial
+  2. signal_evaluator.py: Loop infinito → trades no cierran
+  3. ml_model.py: Features débiles → no aprende
+
+SOLUCIÓN APLICADA:
+  ✅ Desanidados métodos en database.py (líneas 717-815)
+  ✅ Arreglado _monitor_loop en signal_evaluator.py (líneas 107-150)
+  ✅ Proporcionado guideline de ML avanzado (para después)
+
+ACCIÓN AHORA (15 minutos):
+  1. Remove-Item 'trading_model_*.pkl' -Force
+  2. python main.py
+  3. Espera 200 trades (24-48 horas)
+  4. Aplicar mejora ML (semana 2)
+
+RESULTADO ESPERADO:
+  • Historial se rellena
+  • Trades cierran correctamente
+  • Win rate sube a 60%+
+
+DOCUMENTACIÓN:
+  • 00_LEER_ESTO_PRIMERO_CORRECCIONES.txt ← COMIENZA AQUÍ
+  • CHECKLIST_ACCION_INMEDIATA.md ← Pasos exactos
+  • CORRECCION_COMPLETA_IMPLEMENTADA.md ← Detalles técnicos
+  • MEJORA_ML_ADVANCED_FEATURES.md ← ML profesional
+  • CAMBIOS_APLICADOS_DETALLADOS.md ← Qué cambió exactamente
+
+================================================================================
+                              COMIENZA AQUÍ
+                    Lee: 00_LEER_ESTO_PRIMERO_CORRECCIONES.txt
+================================================================================

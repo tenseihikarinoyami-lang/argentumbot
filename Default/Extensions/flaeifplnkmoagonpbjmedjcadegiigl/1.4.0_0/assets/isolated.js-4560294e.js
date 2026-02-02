@@ -1,0 +1,1 @@
+import{g as n}from"./storeAction-f0511a96.js";const r=t=>!(!t||t!==window.location.origin);window.addEventListener("message",async t=>{const{data:e,origin:i}=t;r(i)&&await chrome.runtime.sendMessage(chrome.runtime.id,e)});async function s(){await n()&&window.postMessage({from:"ContentScriptIsolated",data:"DisableWebRtc"},"*")}s();
